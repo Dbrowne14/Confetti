@@ -58,63 +58,47 @@ The mobile application should feel like a genuine native mobile application rath
 
 The existing visual identity, branding, colours, typography and overall design philosophy should be preserved.
 
-## Phase 0 — Codebase audit and technical planning
+Phase 0 — Understand the existing application
 
-Before implementing anything, thoroughly inspect the existing repository.
+Before implementing anything, inspect the existing Confetti repository to familiarise yourself with its architecture, functionality, database structure and design.
 
-Review:
+The following technical decisions have already been made:
 
-- Application architecture and folder structure
-- Existing features and their implementation
-- Supabase client configuration
-- Database schema and relationships
-- Authentication and session management
-- RLS policies
-- Server Actions and data-fetching architecture
-- TypeScript types
-- Validation and error handling
-- Reusable business logic
-- Date and birthday calculation utilities
-- Design tokens, typography and UI components
-- Dependencies and compatibility
-- Security vulnerabilities
-- Technical debt
-- Deployment configuration
+Next.js for the existing web application
 
-Identify which parts of the application can be shared between web and mobile and which need platform-specific implementations.
+Expo and React Native for the mobile application
 
-Evaluate whether the repository should become a pnpm monorepo.
+TypeScript across both applications
 
-My preferred architecture to investigate is:
+pnpm as the package manager
 
-```text
-confetti/
-  apps/
-    web/
-    mobile/
-  packages/
-    shared/
-    types/
-    validation/
-    design-tokens/
-  supabase/
-  package.json
-  pnpm-workspace.yaml
-  CLAUDE.md
-```
+pnpm monorepo for managing both applications
 
-This is a proposed architecture, not a mandatory structure. Avoid unnecessary abstraction or restructuring if a simpler approach is more appropriate.
+Existing Supabase backend shared across web and mobile
 
-Produce:
+Expo Router for mobile navigation
 
-- Codebase audit
-- Recommended architecture
-- Identified risks and technical debt
-- Detailed implementation plan
-- Estimated complexity for each phase
-- Decisions requiring my approval
+Vercel for web deployment
 
-Do not modify any files during this phase.
+Focus your initial review on:
+
+Understanding the existing features and how they are implemented.
+
+Reviewing the current authentication implementation, database schema and RLS policies in preparation for supporting multiple users.
+
+Identifying types, utilities, business logic and design tokens that can be shared between web and mobile.
+
+Understanding the existing visual identity and design system.
+
+Identifying any significant issues that could obstruct the remaining development.
+
+Planning the transition to a monorepo without disrupting the existing Vercel deployment.
+
+Keep the proposed repository structure simple. Only introduce shared packages where there is a genuine benefit.
+
+Provide a concise summary of your findings, any significant concerns and your recommended approach to the next phase.
+
+Do not modify any files yet. Once this review is complete, we will proceed with completing the authentication system.
 
 ## Phase 1 — Complete web authentication
 
