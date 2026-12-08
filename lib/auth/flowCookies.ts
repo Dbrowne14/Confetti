@@ -65,3 +65,22 @@ export const clearAuthFlowCookies = async () => {
 export const clearRecoveryFlag = async () => {
   (await cookies()).delete(RECOVERY_COOKIE);
 };
+
+export const RESEND_COOLDOWN_SECONDS = 60;
+
+// Seconds left before another email can be sent (matches Supabase's default
+// 60-second per-user limit on signup and recovery emails).
+export const cooldownFrom = (sentAt: number | null) =>
+  sentAt === null
+    ? 0
+    : Math.max(
+        0,
+        Math.ceil(RESEND_COOLDOWN_SECONDS - (Date.now() - sentAt) / 1000),
+      );
+
+export const clearPendingSignup = async () => {
+  (await cookies()).delete(SIGNUP_COOKIE);
+};
+
+export const hasRecoveryFlag = async () =>
+  (await cookies()).get(RECOVERY_COOKIE)?.value === "1";
