@@ -6,11 +6,9 @@ import { FootLink } from "@/components/auth/FootLink";
 import { ResendButton } from "@/components/auth/ResendButton";
 import { resendPasswordReset } from "@/lib/actions/auth/requestPasswordReset";
 import { cooldownFrom, getPendingReset } from "@/lib/auth/flowCookies";
-import { redirectIfSignedIn } from "@/lib/auth/session";
 
 // Reads the same whether or not the account exists.
 export default async function ResetSentPage() {
-  await redirectIfSignedIn();
   const pending = await getPendingReset();
   if (!pending) redirect("/forgot");
 

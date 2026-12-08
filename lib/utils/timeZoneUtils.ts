@@ -41,9 +41,17 @@ export type TimeZoneGroup = {
 };
 
 // Canonical IANA zones grouped by region for a native <select>. Etc/ and other
-// non-geographic entries are folded into "Other" next to UTC.
-export const getTimeZoneGroups = (at: Date): TimeZoneGroup[] => {
-  const zones = Intl.supportedValuesOf("timeZone");
+// non-geographic entries are folded into "Other" next to UTC. `include` adds
+// zones the runtime lists under another name (e.g. a saved alias) so the
+// user's current choice is always selectable.
+export const getTimeZoneGroups = (
+  at: Date,
+  include: string[] = [],
+): TimeZoneGroup[] => {
+  const zones = [
+    ...Intl.supportedValuesOf("timeZone"),
+    ...include.filter(isValidTimeZone),
+  ];
   const groups = new Map<string, TimeZoneGroup["zones"]>();
 
   for (const zone of [DEFAULT_TIME_ZONE, ...zones]) {

@@ -71,4 +71,11 @@ describe("time zones", () => {
     expect(new Set(all).size).toBe(all.length);
     expect(all.every(isValidTimeZone)).toBe(true);
   });
+  it("keeps a saved zone selectable even if it isn't canonical", () => {
+    const all = getTimeZoneGroups(winter, ["Europe/Kiev", "Not/AZone"]).flatMap(
+      (g) => g.zones.map((z) => z.value),
+    );
+    expect(all).toContain("Europe/Kiev");
+    expect(all).not.toContain("Not/AZone");
+  });
 });
