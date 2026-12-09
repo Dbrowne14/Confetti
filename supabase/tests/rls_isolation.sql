@@ -9,9 +9,6 @@
 
 begin;
 
-create temp table _rls_users on commit drop as
-select id from auth.users order by created_at limit 2;
-
 do $$
 declare
   user_a uuid;
@@ -19,9 +16,10 @@ declare
   b_circle bigint;
   n integer;
 begin
-  select id into user_a from _rls_users order by id limit 1;
-  select id into user_b from _rls_users order by id desc limit 1;
-  if user_a is null or user_a = user_b then
+  -- The two oldest users (read while still privileged).
+  select id into user_a from auth.users order by created_at, id limit 1;
+  select id into user_b from auth.users order by created_at, id offset 1 limit 1;
+  if user_a is null or user_b is null then
     raise exception 'Need at least two users in auth.users';
   end if;
 
