@@ -1,44 +1,28 @@
-"use client";
+import { LoginForm } from "@/components/auth/LoginForm";
+import { redirectIfSignedIn } from "@/lib/auth/session";
 
-import { createClient } from "@/lib/supabase/client";
-import { LoginForm } from "@/components/login/LoginForm";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+const notices = {
+  deleted: {
+    tone: "success",
+    message: "Your account and all its data have been deleted.",
+  },
+  "link-invalid": {
+    tone: "error",
+    message:
+      "That link has expired or was already used. Log in to send a new one.",
+  },
+} as const;
 
-const Page = () => {
-  const supabase = createClient();
-  const router = useRouter();
+export default async function LoginPage({
+  searchParams,
+}: PageProps<"/login">) {
+  await redirectIfSignedIn();
+  const { notice } = await searchParams;
+  const key = typeof notice === "string" ? notice : undefined;
 
-  const [error, setError] = useState<string | null>(null);
-
-  const handleSubmit = async (
-    event: React.SyntheticEvent<HTMLFormElement, SubmitEvent>,
-  ) => {
-    event.preventDefault();
-
-    setError(null);
-
-    const formData = new FormData(event.currentTarget);
-    const email = formData.get("email") as string;
-    const password = formData.get("password") as string;
-
-    const { data, error: authError } =
-      await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-    if (authError) {
-      setError(authError.message);
-      return;
-    }
-
-    if (data.user) {
-      router.push("/");
-    }
-  };
-
-  return <LoginForm onSubmit={handleSubmit} error={error} />;
-};
-
-export default Page;
+  return (
+    <LoginForm
+      notice={key && key in notices ? notices[key as keyof typeof notices] : undefined}
+    />
+  );
+}

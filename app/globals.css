@@ -11,6 +11,12 @@
   --color-confetti-coral: #ee8369; /* coral accent (Add birthday) */
   --color-confetti-danger: #c2462c; /* destructive text (Delete) */
 
+  /* --- Auth & account additions (design handoff) ------------------------ */
+  --color-confetti-placeholder: #a39789; /* input placeholder text */
+  --color-confetti-group: #fbf3e8; /* settings row groups */
+  --color-confetti-success: #6e9e6a; /* success dot + banner border */
+  --color-confetti-danger-strong: #7e2a18; /* error banner text */
+
   /* --- Circle colours (defined for future use) -------------------------- */
   --color-circle-pink: #f2b6c6;
   --color-circle-blue: #a7c5e9;
@@ -52,5 +58,17 @@ body {
 
   to {
     opacity: 1;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--toast-from, -0.5rem));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

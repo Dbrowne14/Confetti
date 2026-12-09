@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Design references (handoff HTML/JS), not application code.
+    "docs/**",
   ]),
 ]);
 
