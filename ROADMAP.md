@@ -53,8 +53,9 @@ Approved plan:
 6. [x] Checks and a manual test checklist (`docs/phase-2-testing.md`).
 
 Waiting on the owner:
-- [ ] Run `supabase/checks/find_invalid_rows.sql`, then migration
-  `20261210120000_people_circles_checks.sql` (steps in `docs/phase-2-testing.md`).
+- [x] Run `supabase/checks/find_invalid_rows.sql`, then migration
+  `20261210120000_people_circles_checks.sql`: applied 10 Dec 2026; all 9
+  new checks present, alongside 2 older checks from the original schema.
 - [ ] Manual checklist in `docs/phase-2-testing.md`.
 - [ ] Review and merge branch `feature/phase-2-web-stabilise`.
 
