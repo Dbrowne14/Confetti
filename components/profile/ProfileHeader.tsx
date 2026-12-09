@@ -21,7 +21,6 @@ export const ProfileHeader = ({person}:{person:Person}) => {
       <button
         type="button"
         onClick={() => {
-          console.log(person.id)
           openEditBirthday(person.id);
           closeProfile();
         }}

@@ -32,6 +32,7 @@ export const CalendarDay = ({
     <button
       type="button"
       aria-pressed={isSelected}
+      aria-current={isToday ? "date" : undefined}
       aria-label={
         birthdays.length > 0
           ? `${label}, ${formatBirthdayCount(birthdays.length)}`

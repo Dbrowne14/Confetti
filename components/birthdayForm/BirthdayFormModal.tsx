@@ -8,6 +8,7 @@ import { BottomSheet } from "@/components/ui/BottomSheet";
 import { useIsDesktop } from "@/lib/hooks/useIsDesktop";
 import { Person } from "@/lib/data/people";
 import { EditBirthday } from "./EditBirthday";
+import { DesktopFormDialog } from "./DesktopFormDialog";
 
 // One form, two presentations: a centred modal on desktop, and a near
 // full-height sheet that slides up from the bottom on mobile.
@@ -33,17 +34,12 @@ export const BirthdayFormModal = ({
     if (!isOpen) return null;
 
     return (
-      <>
-        <div
-          aria-hidden
-          className="fixed inset-0 z-50 bg-black/10"
-          onClick={closeBirthdayForm}
-        />
-
-        <div className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(27rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl border border-confetti-border bg-confetti-bg shadow-raised">
-          {content}
-        </div>
-      </>
+      <DesktopFormDialog
+        onClose={closeBirthdayForm}
+        labelledBy={birthdayFormTitleId}
+      >
+        {content}
+      </DesktopFormDialog>
     );
   }
 

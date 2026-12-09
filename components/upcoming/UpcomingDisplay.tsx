@@ -11,6 +11,7 @@ import {
 import { getDaysUntil } from "@/lib/utils/dateUtils";
 import { groupUpcomingBirthdays } from "./upcomingUtils";
 import { useToday } from "@/components/layout/TodayProvider";
+import { NoBirthdays } from "@/components/birthday/NoBirthdays";
 
 
 export const UpcomingDisplay = ({
@@ -30,7 +31,10 @@ export const UpcomingDisplay = ({
 
   if (upcoming.length === 0) {
     return (
-      <p className="text-[15px] text-confetti-muted">No upcoming birthdays</p>
+      <NoBirthdays
+        hasAnyBirthdays={people.length > 0}
+        circleId={selectedCircle}
+      />
     );
   }
 

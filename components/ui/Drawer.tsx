@@ -17,6 +17,7 @@ export const Drawer = ({
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const previouslyFocused = document.activeElement;
     panelRef.current?.focus();
 
     const previousOverflow = document.body.style.overflow;
@@ -24,6 +25,8 @@ export const Drawer = ({
 
     return () => {
       document.body.style.overflow = previousOverflow;
+      // Back to whatever opened it (e.g. the circle card).
+      if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus();
     };
   }, []);
 
