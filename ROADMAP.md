@@ -48,9 +48,15 @@ Approved plan:
 4. [x] Server Actions: consistent results, friendly errors, "not found" when
    nothing changed; pending states; confirmation before destructive actions;
    gift notes editable on the profile.
-5. [ ] Error/loading routes, empty states, accessibility pass, remove sample
+5. [x] Error/loading routes, empty states, accessibility pass, remove sample
    data, duplicate fetches and debug logging.
-6. [ ] Checks and a manual test checklist.
+6. [x] Checks and a manual test checklist (`docs/phase-2-testing.md`).
+
+Waiting on the owner:
+- [ ] Run `supabase/checks/find_invalid_rows.sql`, then migration
+  `20261210120000_people_circles_checks.sql` (steps in `docs/phase-2-testing.md`).
+- [ ] Manual checklist in `docs/phase-2-testing.md`.
+- [ ] Review and merge branch `feature/phase-2-web-stabilise`.
 
 ## Technical decisions
 
@@ -66,3 +72,8 @@ Approved plan:
 
 - Reminders page and the profile's reminder options are presentational only
   (Phase 7).
+- "Today" is fixed when the page loads: a tab left open past midnight shows
+  yesterday until the next navigation or save.
+- The day picker in the birthday form always lists 1–31; impossible dates are
+  caught with a message on Save rather than hidden.
+- Changing the time zone on Account updates "today" on the next page load.
