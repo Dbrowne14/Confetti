@@ -9,7 +9,7 @@ of each phase or milestone.
 |---|---|
 | 0 — Understand the existing application | Done |
 | 1 — Complete web authentication | **Done** (9 Dec 2026) |
-| 2 — Complete and stabilise the web application | **In progress** |
+| 2 — Complete and stabilise the web application | **Done** (10 Dec 2026), pending merge |
 | 3 — Shared architecture and repository preparation | Not started |
 | 4 — Native mobile application foundation | Not started |
 | 5 — Mobile authentication | Not started |
@@ -38,7 +38,7 @@ Outstanding from Phase 1 (accepted):
   verified (`docs/auth-setup.md` step 4b).
 - Unconfirmed, abandoned sign-ups are not cleaned up yet.
 
-## Phase 2 — Complete and stabilise the web application (in progress)
+## Phase 2 — Complete and stabilise the web application (done)
 
 Approved plan:
 1. [x] `ROADMAP.md` and development principles in `CLAUDE.md`.
@@ -56,7 +56,7 @@ Waiting on the owner:
 - [x] Run `supabase/checks/find_invalid_rows.sql`, then migration
   `20261210120000_people_circles_checks.sql`: applied 10 Dec 2026; all 9
   new checks present, alongside 2 older checks from the original schema.
-- [ ] Manual checklist in `docs/phase-2-testing.md`.
+- [x] Manual checklist in `docs/phase-2-testing.md`: approved by the owner.
 - [ ] Review and merge branch `feature/phase-2-web-stabilise`.
 
 ## Technical decisions
