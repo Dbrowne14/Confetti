@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>body{margin:0;font-family:Figtree,system-ui,sans-serif;color:#3B2419;-webkit-font-smoothing:antialiased}*{box-sizing:border-box}a{color:#C0492F}a:hover{color:#8F3220}button{font-family:inherit}input,select,textarea{font-family:inherit}::-webkit-scrollbar{width:0;height:0}@keyframes cfIn{from{transform:translateX(100%)}to{transform:none}}@keyframes cfUp{from{transform:translateY(100%)}to{transform:none}}@keyframes cfPop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}@keyframes cfFade{from{opacity:0}to{opacity:1}}@keyframes cfToast{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}</style></helmet>
+<div style="{{ outerStyle }}">
+<div style="{{ shellStyle }}">
+
+<sc-if value="{{ phoneFrame }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;top:0;left:0;right:0;height:46px;z-index:70;display:flex;align-items:center;justify-content:space-between;padding:4px 32px 0;font:700 15px Figtree,sans-serif;color:#3B2419;pointer-events:none"><span>9:41</span><span style="font-size:11px;letter-spacing:.12em;opacity:.75">●●● ▰</span></div>
+</sc-if>
+
+<div style="{{ scrollStyle }}">
+
+<sc-if value="{{ isWeb }}" hint-placeholder-val="{{ false }}">
+<div style="position:sticky;top:0;z-index:20;background:rgba(246,239,227,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid rgba(59,36,25,.08)">
+<div style="max-width:1180px;margin:0 auto;padding:14px 40px;display:flex;align-items:center;gap:20px">
+<div style="flex:1;display:flex;align-items:center;gap:10px"><span style="width:16px;height:16px;border-radius:5px;background:#3B2419"></span><span style="font:600 26px/1 Newsreader,serif;color:#3B2419">Confetti</span></div>
+<div style="display:flex;gap:2px;padding:4px;border-radius:24px;background:rgba(255,253,249,.6);border:1px solid rgba(255,255,255,.8);box-shadow:0 4px 16px rgba(59,36,25,.07)">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+<div onClick="{{ t.go }}" style="{{ t.webStyle }}" style-hover="background:rgba(59,36,25,.08)"><span style="{{ t.icon }}"></span><span>{{ t.label }}</span></div>
+</sc-for>
+</div>
+<div style="flex:1;display:flex;justify-content:flex-end"><button onClick="{{ openAddBlank }}" style="flex:none;white-space:nowrap;height:44px;padding:0 20px 0 16px;border:none;border-radius:22px;background:#F5866B;color:#3B2419;font:700 14.5px Figtree,sans-serif;display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 6px 18px rgba(245,134,107,.35)" style-hover="background:#EE7659"><span style="font-size:22px;font-weight:400;line-height:1">+</span>Add birthday</button></div>
+</div>
+</div>
+</sc-if>
+
+<div style="{{ pageStyle }}">
+
+<sc-if value="{{ showPageHead }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ isMobile }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;align-items:center;gap:9px;padding:12px 0 14px;border-bottom:1px solid rgba(59,36,25,.08);margin-bottom:18px"><span style="width:15px;height:15px;border-radius:4px;background:#3B2419"></span><span style="font:600 24px/1 Newsreader,serif;color:#3B2419">{{ tabTitle }}</span></div>
+</sc-if>
+<sc-if value="{{ isWeb }}" hint-placeholder-val="{{ false }}">
+<div style="font:600 44px/1.05 Newsreader,serif;color:#3B2419;margin-bottom:22px">{{ tabTitle }}</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ isCal }}" hint-placeholder-val="{{ true }}">
+<div style="{{ calLayoutStyle }}">
+<div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+<sc-if value="{{ isMobile }}" hint-placeholder-val="{{ true }}">
+<div style="padding-top:10px">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:18px;height:18px;border-radius:5px;background:#3B2419"></span><span style="font:600 44px/1 Newsreader,serif;color:#3B2419;letter-spacing:-.01em">Confetti</span></div>
+<div style="font:400 15px/1.45 Figtree,sans-serif;color:rgba(59,36,25,.66);margin-top:8px">Every birthday that matters, sorted your way.</div>
+</div>
+<div>
+<div style="font:700 10px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(59,36,25,.45);margin-bottom:9px">Next up</div>
+<sc-if value="{{ hasNext }}" hint-placeholder-val="{{ true }}">
+<div onClick="{{ next.open }}" style="display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;background:rgba(255,253,249,.7);border:1px solid rgba(59,36,25,.07);border-radius:16px;cursor:pointer" style-hover="background:#FFFDF9">
+<div style="{{ next.discSm }}"><span style="font:700 8px Figtree,sans-serif;letter-spacing:.08em;opacity:.8">{{ next.mon }}</span><span style="font:700 15px Figtree,sans-serif;margin-top:1px">{{ next.day }}</span></div>
+<div style="flex:1;min-width:0"><div style="font:700 15px Figtree,sans-serif;color:#3B2419">{{ next.name }}</div><div style="font:500 12.5px Figtree,sans-serif;color:rgba(59,36,25,.58);margin-top:1px">{{ next.sub }}</div></div>
+<div style="flex:none;text-align:right;line-height:1"><div style="font:800 22px Figtree,sans-serif;color:#3B2419">{{ next.big }}</div><div style="font:600 9.5px Figtree,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(59,36,25,.5);margin-top:3px">{{ next.unit }}</div></div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<div style="{{ railStyle }}">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="6">
+<button onClick="{{ f.pick }}" style="{{ f.style }}"><span style="{{ f.dot }}"></span>{{ f.label }}</button>
+</sc-for>
+</div>
+
+<div style="background:#FFFDF9;border:1px solid rgba(59,36,25,.07);border-radius:22px;padding:18px 16px 14px">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:0 4px">
+<div style="{{ monthLabelStyle }}">{{ monthLabel }}</div>
+<div style="display:flex;gap:6px;align-items:center">
+<sc-if value="{{ showTodayBtn }}" hint-placeholder-val="{{ false }}"><button onClick="{{ goToday }}" style="height:32px;padding:0 12px;border-radius:10px;border:1px solid rgba(59,36,25,.14);background:transparent;font:700 12.5px Figtree,sans-serif;color:#3B2419;cursor:pointer" style-hover="background:rgba(59,36,25,.05)">Today</button></sc-if>
+<button onClick="{{ prevMonth }}" style="width:34px;height:32px;border-radius:10px;border:1px solid rgba(59,36,25,.14);background:transparent;font-size:17px;color:#3B2419;cursor:pointer" style-hover="background:rgba(59,36,25,.05)">‹</button>
+<button onClick="{{ nextMonth }}" style="width:34px;height:32px;border-radius:10px;border:1px solid rgba(59,36,25,.14);background:transparent;font-size:17px;color:#3B2419;cursor:pointer" style-hover="background:rgba(59,36,25,.05)">›</button>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px">
+<sc-for list="{{ weekdays }}" as="w" hint-placeholder-count="7"><div style="text-align:center;font:700 10.5px Figtree,sans-serif;letter-spacing:.06em;color:rgba(59,36,25,.4);padding:4px 0">{{ w }}</div></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">
+<sc-for list="{{ cells }}" as="c" hint-placeholder-count="35">
+<div onClick="{{ c.tap }}" style="{{ c.style }}"><span style="{{ c.num }}">{{ c.n }}</span><div style="display:flex;gap:3px;min-height:6px"><sc-for list="{{ c.dots }}" as="d"><span style="{{ d.style }}"></span></sc-for></div></div>
+</sc-for>
+</div>
+</div>
+</div>
+
+<sc-if value="{{ isWeb }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:16px;position:sticky;top:96px">
+<div style="background:#FFFDF9;border:1px solid rgba(59,36,25,.07);border-radius:22px;padding:18px">
+<div style="font:700 10px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(59,36,25,.45);margin-bottom:10px">Next up</div>
+<sc-if value="{{ hasNext }}" hint-placeholder-val="{{ true }}">
+<div onClick="{{ next.open }}" style="display:flex;align-items:center;gap:12px;cursor:pointer">
+<div style="{{ next.discSm }}"><span style="font:700 8px Figtree,sans-serif;letter-spacing:.08em;opacity:.8">{{ next.mon }}</span><span style="font:700 15px Figtree,sans-serif;margin-top:1px">{{ next.day }}</span></div>
+<div style="flex:1;min-width:0"><div style="font:700 16px Figtree,sans-serif;color:#3B2419">{{ next.name }}</div><div style="font:500 13px Figtree,sans-serif;color:rgba(59,36,25,.58);margin-top:1px">{{ next.sub }}</div></div>
+<div style="flex:none;text-align:right;line-height:1"><div style="font:800 28px Figtree,sans-serif;color:#3B2419">{{ next.big }}</div><div style="font:600 9.5px Figtree,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(59,36,25,.5);margin-top:3px">{{ next.unit }}</div></div>
+</div>
+</sc-if>
+</div>
+<div style="background:#FFFDF9;border:1px solid rgba(59,36,25,.07);border-radius:22px;padding:20px">
+<sc-if value="{{ hasDay }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px"><div><div style="font:600 24px/1.1 Newsreader,serif;color:#3B2419">{{ day.title }}</div><div style="font:500 13px Figtree,sans-serif;color:rgba(59,36,25,.55);margin-top:4px">{{ day.sub }}</div></div><button onClick="{{ closeDay }}" style="width:34px;height:34px;border-radius:11px;border:1px solid rgba(59,36,25,.14);background:transparent;font-size:14px;color:#3B2419;cursor:pointer">✕</button></div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ day.rows }}" as="p">
+<div onClick="{{ p.open }}" style="display:flex;align-items:center;gap:13px;background:#FBF3E8;border:1px solid rgba(59,36,25,.06);border-radius:18px;padding:11px 13px;cursor:pointer" style-hover="background:#F6ECDD"><div style="{{ p.disc }}"><span style="font:700 9px Figtree,sans-serif;letter-spacing:.08em;opacity:.8">{{ p.mon }}</span><span style="font:700 18px Figtree,sans-serif;margin-top:2px">{{ p.day }}</span></div><div style="flex:1;min-width:0"><div style="font:700 16px Figtree,sans-serif;color:#3B2419">{{ p.name }}</div><div style="font:500 13px Figtree,sans-serif;color:rgba(59,36,25,.6);margin-top:2px">{{ p.sub }}</div></div><span style="flex:none;font-size:18px;color:rgba(59,36,25,.35)">›</span></div>
+</sc-for>
+</div>
+<button onClick="{{ day.add }}" style="{{ day.btnStyle }}">+ {{ day.btnLabel }}</button>
+</sc-if>
+<sc-if value="{{ noDay }}" hint-placeholder-val="{{ true }}">
+<div style="font:600 20px/1.2 Newsreader,serif;color:#3B2419">Pick a day</div>
+<div style="font:400 14px/1.5 Figtree,sans-serif;color:rgba(59,36,25,.6);margin-top:6px">Select a date on the calendar to see who's celebrating, or to add a birthday on it.</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isUp }}" hint-placeholder-val="{{ false }}">
+<div style="{{ listWrapStyle }}">
+<div style="{{ railStyleUp }}">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="6">
+<button onClick="{{ f.pick }}" style="{{ f.style }}"><span style="{{ f.dot }}"></span>{{ f.label }}</button>
+</sc-for>
+</div>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+<div style="margin-bottom:22px">
+<div style="font:700 10.5px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(59,36,25,.45);margin-bottom:10px">{{ g.label }}</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ g.items }}" as="p" hint-placeholder-count="3">
+<div onClick="{{ p.open }}" style="display:flex;align-items:center;gap:14px;background:#FBF3E8;border:1px solid rgba(59,36,25,.06);border-radius:18px;padding:12px 14px;cursor:pointer" style-hover="background:#FFFDF9"><div style="{{ p.disc }}"><span style="font:700 9px Figtree,sans-serif;letter-spacing:.08em;opacity:.8">{{ p.mon }}</span><span style="font:700 19px Figtree,sans-serif;margin-top:2px">{{ p.day }}</span></div><div style="flex:1;min-width:0"><div style="font:700 17px Figtree,sans-serif;color:#3B2419">{{ p.name }}</div><div style="font:500 13px Figtree,sans-serif;color:rgba(59,36,25,.6);margin-top:2px">{{ p.sub }}</div></div><span style="{{ p.pillStyle }}">{{ p.pill }}</span></div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{ upEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="padding:40px 20px;text-align:center;border:1px dashed rgba(59,36,25,.25);border-radius:18px"><div style="font:600 22px Newsreader,serif;color:#3B2419">No birthdays here yet</div><div style="font:400 14px Figtree,sans-serif;color:rgba(59,36,25,.6);margin-top:6px">Add someone with the + button.</div></div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCircles }}" hint-placeholder-val="{{ false }}">
+<div style="font:400 14.5px/1.5 Figtree,sans-serif;color:rgba(59,36,25,.6);margin-bottom:16px">Each circle owns a colour. That colour is how the calendar reads.</div>
+<div style="{{ circleGridStyle }}">
+<sc-for list="{{ circleCards }}" as="c" hint-placeholder-count="5">
+<div onClick="{{ c.open }}" style="background:#FBF3E8;border:1px solid rgba(59,36,25,.06);border-radius:18px;padding:16px;cursor:pointer" style-hover="background:#FFFDF9">
+<span style="{{ c.swatch }}"></span>
+<div style="font:700 16px Figtree,sans-serif;color:#3B2419;margin-top:12px">{{ c.name }}</div>
+<div style="font:500 13px Figtree,sans-serif;color:rgba(59,36,25,.55);margin-top:2px">{{ c.count }}</div>
+<div style="display:flex;margin-top:12px;min-height:28px"><sc-for list="{{ c.avs }}" as="a"><span style="{{ a.style }}">{{ a.txt }}</span></sc-for></div>
+</div>
+</sc-for>
+<div onClick="{{ newCircle }}" style="border:1.5px dashed rgba(59,36,25,.28);border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;cursor:pointer;min-height:150px" style-hover="background:rgba(255,253,249,.5)"><span style="width:36px;height:36px;border-radius:12px;background:rgba(59,36,25,.07);display:flex;align-items:center;justify-content:center;font-size:20px;color:#3B2419">+</span><span style="font:700 14px Figtree,sans-serif;color:rgba(59,36,25,.7)">New circle</span></div>
+</div>
+<div onClick="{{ openUncat }}" style="margin-top:12px;background:rgba(59,36,25,.06);border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:13px;cursor:pointer" style-hover="background:rgba(59,36,25,.09)"><span style="width:32px;height:32px;border-radius:11px;background:#D9CCB8;flex:none"></span><div style="flex:1"><div style="font:700 15px Figtree,sans-serif;color:#3B2419">Uncategorized</div><div style="font:500 13px Figtree,sans-serif;color:rgba(59,36,25,.55);margin-top:1px">{{ uncatText }}</div></div><span style="font:700 13px Figtree,sans-serif;color:#C0492F">Sort</span></div>
+</sc-if>
+
+<sc-if value="{{ isRem }}" hint-placeholder-val="{{ false }}">
+<div style="{{ remLayoutStyle }}">
+<div>
+<div style="font:700 10.5px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(59,36,25,.45);margin-bottom:4px">Default schedule</div>
+<div style="font:400 13.5px/1.45 Figtree,sans-serif;color:rgba(59,36,25,.6);margin-bottom:6px">Applied to everyone you add. You can change it per person.</div>
+<sc-for list="{{ schedToggles }}" as="t" hint-placeholder-count="3">
+<div onClick="{{ t.toggle }}" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid rgba(59,36,25,.08);cursor:pointer"><div><div style="font:600 15.5px Figtree,sans-serif;color:#3B2419">{{ t.label }}</div><div style="font:400 13px Figtree,sans-serif;color:rgba(59,36,25,.55);margin-top:2px">{{ t.sub }}</div></div><span style="{{ t.track }}"><span style="{{ t.knob }}"></span></span></div>
+</sc-for>
+<div style="font:700 10.5px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(59,36,25,.45);margin:26px 0 10px">Delivery time</div>
+<select value="{{ settings.time }}" onChange="{{ setTime }}" style="width:100%;height:50px;border-radius:13px;background:#FFFDF9;border:1.5px solid rgba(59,36,25,.18);padding:0 14px;font:600 15px Figtree,sans-serif;color:#3B2419;appearance:none;cursor:pointer">
+<sc-for list="{{ timeOptions }}" as="o"><option value="{{ o }}">{{ o }}</option></sc-for>
+</select>
+<div style="font:700 10.5px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(59,36,25,.45);margin:26px 0 4px">Channels</div>
+<sc-for list="{{ chanToggles }}" as="t" hint-placeholder-count="2">
+<div onClick="{{ t.toggle }}" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid rgba(59,36,25,.08);cursor:pointer"><div><div style="font:600 15.5px Figtree,sans-serif;color:#3B2419">{{ t.label }}</div><div style="font:400 13px Figtree,sans-serif;color:rgba(59,36,25,.55);margin-top:2px">{{ t.sub }}</div></div><span style="{{ t.track }}"><span style="{{ t.knob }}"></span></span></div>
+</sc-for>
+</div>
+<div>
+<div style="padding:16px;border-radius:18px;background:rgba(59,36,25,.05);border:1px solid rgba(59,36,25,.09)">
+<div style="font:700 10.5px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(59,36,25,.45);margin-bottom:10px">Preview</div>
+<div style="background:#FFFDF9;border-radius:14px;padding:12px 14px;box-shadow:0 2px 8px rgba(59,36,25,.08);display:flex;gap:12px;align-items:flex-start"><span style="flex:none;width:34px;height:34px;border-radius:10px;background:#3B2419;display:flex;align-items:center;justify-content:center"><span style="width:12px;height:12px;border-radius:3px;background:#F5866B"></span></span><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;font:700 13px Figtree,sans-serif;color:#3B2419"><span>Confetti</span><span style="font-weight:500;color:rgba(59,36,25,.45)">{{ settings.time }}</span></div><div style="font:400 13.5px/1.4 Figtree,sans-serif;color:#4A3025;margin-top:3px">{{ previewText }}</div></div></div>
+</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</div>
+
+<sc-if value="{{ showBar }}" hint-placeholder-val="{{ true }}">
+<div style="{{ barWrapStyle }}">
+<div style="display:flex;align-items:center;gap:10px">
+<div style="flex:1;display:flex;gap:2px;background:rgba(255,253,249,.58);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(255,255,255,.7);border-radius:30px;padding:5px;box-shadow:0 8px 28px rgba(59,36,25,.10),0 1px 2px rgba(59,36,25,.06)">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+<div onClick="{{ t.go }}" style="{{ t.mobStyle }}"><span style="{{ t.icon }}"></span><span style="{{ t.mobLabel }}">{{ t.label }}</span></div>
+</sc-for>
+</div>
+<button onClick="{{ openAddBlank }}" style="flex:none;width:62px;height:62px;border:none;border-radius:50%;background:#F5866B;color:#3B2419;display:flex;align-items:center;justify-content:center;font:400 30px/1 Figtree,sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(245,134,107,.4)" style-hover="background:#EE7659">+</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showSheet }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ sheetBackdrop }}" style="position:absolute;inset:0;z-index:30;background:rgba(59,36,25,.16);display:flex;flex-direction:column;justify-content:flex-end;animation:cfFade .2s ease">
+<div style="background:#FFFDF9;border-radius:28px 28px 0 0;box-shadow:0 -10px 32px rgba(59,36,25,.14);padding:10px 22px 34px;max-height:72%;overflow-y:auto;animation:cfUp .28s cubic-bezier(.2,.8,.2,1)">
+<div onClick="{{ closeDay }}" style="width:38px;height:4px;border-radius:2px;background:rgba(59,36,25,.16);margin:0 auto 14px;cursor:pointer"></div>
+<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px"><div><div style="font:600 23px/1.1 Newsreader,serif;color:#3B2419">{{ day.title }}</div><div style="font:500 13px Figtree,sans-serif;color:rgba(59,36,25,.55);margin-top:3px">{{ day.sub }}</div></div><button onClick="{{ closeDay }}" style="width:36px;height:36px;border-radius:11px;border:1px solid rgba(59,36,25,.14);background:transparent;font-size:15px;color:#3B2419;cursor:pointer">✕</button></div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ day.rows }}" as="p">
+<div onClick="{{ p.open }}" style="display:flex;align-items:center;gap:14px;background:#FBF3E8;border:1px solid rgba(59,36,25,.06);border-radius:18px;padding:12px 14px;cursor:pointer"><div style="{{ p.disc }}"><span style="font:700 9px Figtree,sans-serif;letter-spacing:.08em;opacity:.8">{{ p.mon }}</span><span style="font:700 19px Figtree,sans-serif;margin-top:2px">{{ p.day }}</span></div><div style="flex:1;min-width:0"><div style="font:700 17px Figtree,sans-serif;color:#3B2419">{{ p.name }}</div><div style="font:500 13px Figtree,sans-serif;color:rgba(59,36,25,.6);margin-top:2px">{{ p.sub }}</div></div><span style="flex:none;font-size:18px;color:rgba(59,36,25,.35)">›</span></div>
+</sc-for>
+</div>
+<button onClick="{{ day.add }}" style="{{ day.btnStyle }}">+ {{ day.btnLabel }}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ circleOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ circleBackdrop }}" style="{{ ovWrap.circle }}">
+<div style="{{ ovPanel }}">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 22px">
+<button onClick="{{ closeCircle }}" style="width:40px;height:40px;border-radius:12px;border:1px solid rgba(59,36,25,.14);background:rgba(255,253,249,.6);font-size:18px;color:#3B2419;cursor:pointer">{{ backIcon }}</button>
+<sc-if value="{{ cd.real }}" hint-placeholder-val="{{ true }}"><button onClick="{{ cd.del }}" style="height:36px;padding:0 12px;border:none;background:transparent;font:700 13.5px Figtree,sans-serif;color:#C0492F;cursor:pointer">Delete circle</button></sc-if>
+</div>
+<div style="padding:6px 22px 40px">
+<sc-if value="{{ cd.real }}" hint-placeholder-val="{{ true }}">
+<input value="{{ cd.name }}" onChange="{{ cd.setName }}" autoFocus="{{ cd.isNew }}" placeholder="Circle name" style="width:100%;border:none;background:transparent;font:600 34px/1.1 Newsreader,serif;color:#3B2419;padding:0;outline:none" />
+</sc-if>
+<sc-if value="{{ cd.uncat }}" hint-placeholder-val="{{ false }}"><div style="font:600 34px/1.1 Newsreader,serif;color:#3B2419">Uncategorized</div></sc-if>
+<div style="font:500 14px Figtree,sans-serif;color:rgba(59,36,25,.55);margin-top:6px">{{ cd.count }}</div>
+<sc-if value="{{ cd.real }}" hint-placeholder-val="{{ true }}">
+<div style="font:700 10.5px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(59,36,25,.45);margin:26px 0 12px">Colour</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<sc-for list="{{ cd.swatches }}" as="w" hint-placeholder-count="8"><span onClick="{{ w.pick }}" style="{{ w.style }}"></span></sc-for>
+</div>
+</sc-if>
+<div style="font:700 10.5px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(59,36,25,.45);margin:28px 0 12px">People</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ cd.rows }}" as="p">
+<div onClick="{{ p.open }}" style="display:flex;align-items:center;gap:14px;background:#FBF3E8;border:1px solid rgba(59,36,25,.06);border-radius:18px;padding:12px 14px;cursor:pointer" style-hover="background:#FFFDF9"><div style="{{ p.disc }}"><span style="font:700 9px Figtree,sans-serif;letter-spacing:.08em;opacity:.8">{{ p.mon }}</span><span style="font:700 19px Figtree,sans-serif;margin-top:2px">{{ p.day }}</span></div><div style="flex:1;min-width:0"><div style="font:700 17px Figtree,sans-serif;color:#3B2419">{{ p.name }}</div><div style="font:500 13px Figtree,sans-serif;color:rgba(59,36,25,.6);margin-top:2px">{{ p.sub }}</div></div><span style="{{ p.pillStyle }}">{{ p.pill }}</span></div>
+</sc-for>
+</div>
+<button onClick="{{ cd.addPerson }}" style="width:100%;height:50px;margin-top:12px;border-radius:14px;border:1.5px dashed rgba(59,36,25,.3);background:transparent;font:700 14.5px Figtree,sans-serif;color:#3B2419;cursor:pointer" style-hover="background:rgba(255,253,249,.5)">+ Add someone to this circle</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ personOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ personBackdrop }}" style="{{ ovWrap.person }}">
+<div style="{{ ovPanel }}">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 22px">
+<button onClick="{{ closePerson }}" style="width:40px;height:40px;border-radius:12px;border:1px solid rgba(59,36,25,.14);background:rgba(255,253,249,.6);font-size:18px;color:#3B2419;cursor:pointer">{{ backIcon }}</button>
+<button onClick="{{ ps.edit }}" style="height:36px;padding:0 14px;border-radius:11px;border:1px solid rgba(59,36,25,.14);background:transparent;font:700 13.5px Figtree,sans-serif;color:#3B2419;cursor:pointer" style-hover="background:rgba(59,36,25,.05)">Edit</button>
+</div>
+<div style="padding:4px 22px 0;text-align:center">
+<div style="{{ ps.avatar }}">{{ ps.initials }}</div>
+<div style="font:600 32px/1.1 Newsreader,serif;color:#3B2419;margin-top:14px">{{ ps.name }}</div>
+<div style="{{ ps.tag }}"><span style="{{ ps.tagDot }}"></span>{{ ps.circleName }}</div>
+</div>
+<div style="padding:22px 22px 40px">
+<div style="background:#3B2419;border-radius:20px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+<div><div style="font:700 10px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,253,249,.55)">Next birthday</div><div style="font:600 24px/1.15 Newsreader,serif;color:#FFFDF9;margin-top:6px">{{ ps.dateLong }}</div><div style="font:500 13px Figtree,sans-serif;color:rgba(255,253,249,.65);margin-top:4px">{{ ps.turns }}</div></div>
+<div style="text-align:right;flex:none"><div style="font:800 40px/1 Figtree,sans-serif;color:#F5866B">{{ ps.big }}</div><div style="font:600 11px Figtree,sans-serif;color:rgba(255,253,249,.6);letter-spacing:.06em;text-transform:uppercase;margin-top:4px">{{ ps.unit }}</div></div>
+</div>
+<div style="font:700 10.5px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(59,36,25,.45);margin:26px 0 2px">Reminders</div>
+<sc-for list="{{ ps.toggles }}" as="t" hint-placeholder-count="3">
+<div onClick="{{ t.toggle }}" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid rgba(59,36,25,.08);cursor:pointer"><div style="font:600 15px Figtree,sans-serif;color:#3B2419">{{ t.label }}</div><span style="{{ t.track }}"><span style="{{ t.knob }}"></span></span></div>
+</sc-for>
+<div style="font:700 10.5px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(59,36,25,.45);margin:26px 0 10px">Gift notes</div>
+<textarea value="{{ ps.notes }}" onChange="{{ ps.setNotes }}" placeholder="Ideas, sizes, things they mentioned…" style="width:100%;min-height:96px;border-radius:14px;background:#FFFDF9;border:1.5px solid rgba(59,36,25,.14);padding:12px 14px;font:400 15px/1.45 Figtree,sans-serif;color:#3B2419;resize:vertical;outline:none"></textarea>
+<button onClick="{{ ps.del }}" style="margin-top:22px;height:40px;padding:0;border:none;background:transparent;font:700 13.5px Figtree,sans-serif;color:#C0492F;cursor:pointer">Delete {{ ps.first }}</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ formOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ formBackdrop }}" style="{{ ovWrap.form }}">
+<div style="{{ formPanel }}">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid rgba(59,36,25,.08)">
+<button onClick="{{ cancelForm }}" style="height:36px;padding:0;border:none;background:transparent;font:600 15px Figtree,sans-serif;color:rgba(59,36,25,.7);cursor:pointer">Cancel</button>
+<div style="font:600 20px Newsreader,serif;color:#3B2419">{{ form.title }}</div>
+<button onClick="{{ saveForm }}" style="height:36px;padding:0 16px;border:none;border-radius:11px;background:#3B2419;color:#FFFDF9;font:700 14px Figtree,sans-serif;cursor:pointer">Save</button>
+</div>
+<div style="padding:22px 22px 40px">
+<div style="font:700 10.5px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(59,36,25,.45);margin-bottom:8px">Name</div>
+<input value="{{ form.name }}" onChange="{{ setName }}" autoFocus="{{ true }}" placeholder="Who's celebrating?" style="{{ nameStyle }}" />
+<sc-if value="{{ form.err }}" hint-placeholder-val="{{ false }}"><div style="font:600 12.5px Figtree,sans-serif;color:#C0492F;margin-top:6px">Add a name to save.</div></sc-if>
+<div style="font:700 10.5px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(59,36,25,.45);margin:20px 0 8px">Birthday</div>
+<div style="display:grid;grid-template-columns:80px minmax(0,1fr) 96px;gap:8px">
+<select value="{{ form.day }}" onChange="{{ setDay }}" style="height:50px;border-radius:13px;background:#FFFDF9;border:1.5px solid rgba(59,36,25,.18);padding:0 12px;font:600 15px Figtree,sans-serif;color:#3B2419;appearance:none;cursor:pointer"><sc-for list="{{ dayOptions }}" as="o"><option value="{{ o }}">{{ o }}</option></sc-for></select>
+<select value="{{ form.month }}" onChange="{{ setMonth }}" style="height:50px;border-radius:13px;background:#FFFDF9;border:1.5px solid rgba(59,36,25,.18);padding:0 12px;font:600 15px Figtree,sans-serif;color:#3B2419;appearance:none;cursor:pointer"><sc-for list="{{ monthOptions }}" as="o"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select>
+<input value="{{ form.year }}" onChange="{{ setYear }}" inputMode="numeric" placeholder="Year" style="height:50px;border-radius:13px;background:#FFFDF9;border:1.5px solid rgba(59,36,25,.18);padding:0 12px;font:600 15px Figtree,sans-serif;color:#3B2419;outline:none;width:100%" />
+</div>
+<div style="font:400 12.5px Figtree,sans-serif;color:rgba(59,36,25,.5);margin-top:6px">Year is optional. Add it to see the age they're turning.</div>
+<div style="font:700 10.5px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(59,36,25,.45);margin:20px 0 8px">Circle</div>
+<div style="display:flex;flex-wrap:wrap;gap:7px">
+<sc-for list="{{ formCircles }}" as="f" hint-placeholder-count="6"><button onClick="{{ f.pick }}" style="{{ f.style }}"><span style="{{ f.dot }}"></span>{{ f.label }}</button></sc-for>
+</div>
+<div style="font:700 10.5px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(59,36,25,.45);margin:22px 0 2px">Reminders</div>
+<sc-for list="{{ formToggles }}" as="t" hint-placeholder-count="3">
+<div onClick="{{ t.toggle }}" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid rgba(59,36,25,.08);cursor:pointer"><div style="font:600 15px Figtree,sans-serif;color:#3B2419">{{ t.label }}</div><span style="{{ t.track }}"><span style="{{ t.knob }}"></span></span></div>
+</sc-for>
+<div style="font:700 10.5px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(59,36,25,.45);margin:22px 0 8px">Gift notes</div>
+<textarea value="{{ form.notes }}" onChange="{{ setNotes }}" placeholder="Optional" style="width:100%;min-height:84px;border-radius:14px;background:#FFFDF9;border:1.5px solid rgba(59,36,25,.18);padding:12px 14px;font:400 15px/1.45 Figtree,sans-serif;color:#3B2419;resize:vertical;outline:none"></textarea>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div style="{{ toastWrap }}"><div style="background:#3B2419;color:#FFFDF9;padding:12px 18px;border-radius:14px;font:600 14px Figtree,sans-serif;box-shadow:0 10px 30px rgba(59,36,25,.25);animation:cfToast .22s ease">{{ toast }}</div></div>
+</sc-if>
+
+</div>
+
+<sc-if value="{{ showSwitch }}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;left:18px;bottom:18px;z-index:200;display:flex;gap:2px;padding:4px;border-radius:14px;background:rgba(255,253,249,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(59,36,25,.12);box-shadow:0 6px 20px rgba(59,36,25,.12)">
+<sc-for list="{{ switchOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;layout&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;mobile&quot;,&quot;web&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;'auto'|'mobile'|'web'&quot;}}">
+const INK='#3B2419', CORAL='#F5866B', NOC='#D9CCB8';
+const PALETTE=['#F4B6C8','#A9C4E4','#CDBBF0','#F3D38E','#B5D6AA','#F8C6A8','#A8DCCF','#E6C3E0'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const KEY='confetti-app-v1';
+const tint=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`;};
+const sod=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const iso=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+const initials=n=>n.trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase();
+const TABS=[{id:'cal',label:'Calendar',r:'5px',h:17},{id:'up',label:'Upcoming',r:'0',h:13,lines:1},{id:'circles',label:'Circles',r:'50%',h:17},{id:'rem',label:'Reminders',r:'50% 50% 3px 3px',h:17}];
+
+function seed(){
+  const t=sod(new Date());
+  const circles=[{id:'mba',name:'MBA friends',color:'#F4B6C8'},{id:'chi',name:'Chicago friends',color:'#A9C4E4'},{id:'fam',name:'Family',color:'#CDBBF0'},{id:'dxb',name:'Dubai friends',color:'#F3D38E'},{id:'lfc',name:'LFC friends',color:'#B5D6AA'}];
+  const src=[['Shreya Kemper','chi',2,1995,'Loves anything matcha'],['Nicole Kajzer','mba',12,1997,''],['Samy','fam',13,1992,''],['Alex Hendricks','mba',15,null,''],['Priya Raman','dxb',20,1999,'Size S. Candles from that shop on Al Wasl'],['Tom Ashby','lfc',27,1993,''],['Maya Okafor','mba',41,1996,''],['Dad','fam',58,1961,'New golf gloves'],['Jonah Weiss','chi',76,1994,''],['Lena Park','dxb',103,1998,''],['Omar Haddad','mba',131,1995,''],['Grace Liu','chi',166,1996,''],['Mum','fam',190,1963,''],['Ben Carter','lfc',224,1992,''],['Aisha Noor',null,250,null,''],['Kit Morgan',null,300,1997,'']];
+  const people=src.map(([name,circle,off,year,notes],i)=>{const d=new Date(t);d.setDate(d.getDate()+off);return {id:'p'+i,name,circle,day:d.getDate(),month:d.getMonth()+1,year,notes,rem:{week:true,day:true,same:true}};});
+  return {people,circles,settings:{week:true,day:true,same:true,time:'09:00',push:true,email:false}};
+}
+
+class Component extends DCLogic {
+  state = this.init();
+  init(){
+    let data=null;
+    try{ data=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+    if(!data||!data.people) data=seed();
+    const t=new Date();
+    return {...data,tab:'cal',filter:'all',month:{y:t.getFullYear(),m:t.getMonth()},selDay:null,personId:null,circleId:null,newCircleId:null,form:null,toast:null,override:null,vw:window.innerWidth};
+  }
+  componentDidMount(){
+    this.onResize=()=>this.setState({vw:window.innerWidth});
+    this.onKey=e=>{ if(e.key!=='Escape')return; const s=this.state;
+      if(s.form) this.setState({form:null}); else if(s.personId) this.setState({personId:null}); else if(s.circleId) this.setState({circleId:null}); else if(s.selDay) this.setState({selDay:null}); };
+    window.addEventListener('resize',this.onResize); window.addEventListener('keydown',this.onKey);
+  }
+  componentWillUnmount(){ window.removeEventListener('resize',this.onResize); window.removeEventListener('keydown',this.onKey); clearTimeout(this.tt); }
+  componentDidUpdate(pp,ps){
+    const s=this.state;
+    if(ps.people!==s.people||ps.circles!==s.circles||ps.settings!==s.settings){
+      try{ localStorage.setItem(KEY,JSON.stringify({people:s.people,circles:s.circles,settings:s.settings})); }catch(e){}
+    }
+  }
+  toast(msg){ clearTimeout(this.tt); this.setState({toast:msg}); this.tt=setTimeout(()=>this.setState({toast:null}),2200); }
+  updPerson(id,patch){ this.setState(s=>({people:s.people.map(p=>p.id===id?{...p,...patch}:p)})); }
+  updCircle(id,patch){ this.setState(s=>({circles:s.circles.map(c=>c.id===id?{...c,...patch}:c)})); }
+  track(on){ return {flex:'none',width:46,height:28,borderRadius:14,background:on?CORAL:'rgba(59,36,25,.16)',position:'relative',transition:'background .18s',display:'block'}; }
+  knob(on){ return {position:'absolute',top:3,left:on?21:3,width:22,height:22,borderRadius:'50%',background:'#FFFDF9',boxShadow:'0 1px 3px rgba(59,36,25,.25)',transition:'left .18s',display:'block'}; }
+
+  renderVals(){
+    const s=this.state, set=o=>this.setState(o);
+    const layout=s.override||this.props.layout||'auto';
+    const wide=s.vw>=820;
+    const isWeb=layout==='web'||(layout==='auto'&&wide);
+    const isMobile=!isWeb;
+    const phoneFrame=isMobile&&s.vw>=500;
+    const today=sod(new Date());
+    const circ=id=>s.circles.find(c=>c.id===id);
+    const colorOf=p=>circ(p.circle)?.color||NOC;
+    const info=p=>{let d=new Date(today.getFullYear(),p.month-1,p.day);if(d<today)d=new Date(today.getFullYear()+1,p.month-1,p.day);const n=Math.round((d-today)/864e5);return {p,d,n,turns:p.year?d.getFullYear()-p.year:null};};
+    const subOf=x=>[circ(x.p.circle)?.name||'Uncategorized',x.turns?`turns ${x.turns}`:null].filter(Boolean).join(' · ');
+    const countTxt=n=>n===0?'Today':n===1?'Tomorrow':n<7?`in ${n} days`:`${n}d`;
+    const disc=(p,sz)=>({flex:'none',width:sz,height:sz,borderRadius:'50%',background:colorOf(p),color:INK,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1});
+    const openPerson=id=>e=>{e&&e.stopPropagation&&e.stopPropagation();set({personId:id});};
+    const row=(x,hl)=>({key:x.p.id,name:x.p.name,sub:subOf(x),mon:MONTHS[x.p.month-1].slice(0,3).toUpperCase(),day:x.p.day,open:openPerson(x.p.id),disc:disc(x.p,52),
+      pill:countTxt(x.n),pillStyle:{flex:'none',padding:'6px 11px',borderRadius:9,background:hl?CORAL:'rgba(59,36,25,.07)',color:hl?INK:'rgba(59,36,25,.7)',font:'700 11.5px Figtree,sans-serif',whiteSpace:'nowrap'}});
+    const visible=s.people.filter(p=>s.filter==='all'||p.circle===s.filter);
+    const sorted=visible.map(info).sort((a,b)=>a.n-b.n||a.p.name.localeCompare(b.p.name));
+
+    const openAdd=(preset={})=>set({form:{id:null,name:'',day:today.getDate(),month:today.getMonth()+1,year:'',circle:s.filter!=='all'?s.filter:null,rem:{week:s.settings.week,day:s.settings.day,same:s.settings.same},notes:'',err:false,...preset}});
+
+    // filters
+    const chip=(active,color)=>({flex:'none',height:36,padding:'0 14px',borderRadius:18,border:active?'1px solid '+INK:'1px solid rgba(59,36,25,.14)',background:active?INK:'rgba(255,253,249,.6)',color:active?'#FFFDF9':INK,font:'600 13.5px Figtree,sans-serif',display:'flex',alignItems:'center',gap:7,cursor:'pointer',whiteSpace:'nowrap'});
+    const dotS=c=>c?{width:9,height:9,borderRadius:'50%',background:c,display:'block',boxShadow:'inset 0 0 0 1px rgba(59,36,25,.12)'}:{display:'none'};
+    const filters=[{key:'all',label:'All',pick:()=>set({filter:'all'}),style:chip(s.filter==='all'),dot:dotS(null)},
+      ...s.circles.map(c=>({key:c.id,label:c.name,pick:()=>set({filter:s.filter===c.id?'all':c.id}),style:chip(s.filter===c.id),dot:dotS(c.color)}))];
+
+    // next up
+    const nx=sorted[0];
+    const next=nx?{name:nx.p.name,sub:subOf(nx),mon:MONTHS[nx.p.month-1].slice(0,3).toUpperCase(),day:nx.p.day,open:openPerson(nx.p.id),discSm:disc(nx.p,42),big:nx.n===0?'🎂'.replace('🎂','Today'):nx.n,unit:nx.n===0?'':nx.n===1?'day':'days'}:{};
+    if(nx&&nx.n===0){next.big='0';next.unit='today';}
+
+    // calendar
+    const {y,m}=s.month;
+    const lead=(new Date(y,m,1).getDay()+6)%7, dim=new Date(y,m+1,0).getDate(), total=Math.ceil((lead+dim)/7)*7;
+    const byDate={}; visible.forEach(p=>{(byDate[p.month+'-'+p.day]=byDate[p.month+'-'+p.day]||[]).push(p);});
+    const cells=[];
+    for(let i=0;i<total;i++){
+      const d=new Date(y,m,1-lead+i), k=iso(d), out=d.getMonth()!==m, bds=byDate[(d.getMonth()+1)+'-'+d.getDate()]||[];
+      const isT=+d===+today, sel=s.selDay===k, has=bds.length>0;
+      cells.push({key:k,n:d.getDate(),
+        tap:()=>{ if(out) set({month:{y:d.getFullYear(),m:d.getMonth()},selDay:k}); else set({selDay:sel?null:k}); },
+        style:{height:isWeb?76:undefined,aspectRatio:isWeb?undefined:'1',borderRadius:12,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:3,cursor:'pointer',background:sel?INK:has?tint(colorOf(bds[0]),.4):'transparent',boxShadow:isT&&!sel?'inset 0 0 0 1.5px '+INK:'none',opacity:out?.35:1,transition:'background .15s'},
+        num:{font:`${sel||isT?700:has?600:500} ${isWeb?16:14}px Figtree,sans-serif`,color:sel?'#FFFDF9':INK},
+        dots:bds.slice(0,3).map(p=>({key:p.id,style:{width:6,height:6,borderRadius:'50%',background:sel?'#FFFDF9':colorOf(p),boxShadow:sel?'none':'0 0 0 1px rgba(59,36,25,.18)',display:'block'}}))});
+    }
+    const showTodayBtn=!(y===today.getFullYear()&&m===today.getMonth());
+
+    // day
+    let day={rows:[],title:'',sub:'',add:()=>{},btnStyle:{},btnLabel:''};
+    if(s.selDay){
+      const [yy,mm,dd]=s.selDay.split('-').map(Number); const d=new Date(yy,mm-1,dd);
+      const ppl=(byDate[mm+'-'+dd]||[]).map(info);
+      const short=`${dd} ${MONTHS[mm-1]}`;
+      day={title:`${DAYS[d.getDay()]} ${short}`,sub:ppl.length?`${ppl.length} birthday${ppl.length>1?'s':''}`:'No birthdays on this day',rows:ppl.map(x=>row(x,false)),
+        add:()=>openAdd({day:dd,month:mm}),btnLabel:ppl.length?`Add another on ${short}`:`Add birthday on ${short}`,
+        btnStyle:ppl.length?{width:'100%',height:50,marginTop:12,borderRadius:14,border:'1.5px dashed rgba(59,36,25,.3)',background:'transparent',font:'700 14.5px Figtree,sans-serif',color:INK,cursor:'pointer'}:{width:'100%',height:52,marginTop:4,borderRadius:14,border:'none',background:CORAL,font:'700 15px Figtree,sans-serif',color:INK,cursor:'pointer'}};
+    }
+
+    // upcoming groups
+    const groups=[];
+    sorted.forEach((x,i)=>{const label=x.n<7?'This week':(x.d.getMonth()===today.getMonth()&&x.d.getFullYear()===today.getFullYear())?'Later this month':MONTHS[x.d.getMonth()]+(x.d.getFullYear()!==today.getFullYear()?' '+x.d.getFullYear():'');
+      let g=groups.find(q=>q.label===label); if(!g){g={key:label,label,items:[]};groups.push(g);} g.items.push(row(x,i===0));});
+
+    // circles
+    const circleCards=s.circles.map(c=>{const mem=s.people.filter(p=>p.circle===c.id);
+      const avs=mem.slice(0,3).map((p,i)=>({key:p.id,txt:initials(p.name),style:{width:28,height:28,borderRadius:10,background:tint(c.color,.55),border:'2px solid #FBF3E8',marginLeft:i?-8:0,display:'flex',alignItems:'center',justifyContent:'center',font:'700 10px Figtree,sans-serif',color:INK}}));
+      if(mem.length>3) avs.push({key:'more',txt:'+'+(mem.length-3),style:{width:28,height:28,borderRadius:10,background:INK,border:'2px solid #FBF3E8',marginLeft:-8,display:'flex',alignItems:'center',justifyContent:'center',font:'700 10px Figtree,sans-serif',color:'#FFFDF9'}});
+      return {key:c.id,name:c.name||'Untitled',count:`${mem.length} ${mem.length===1?'person':'people'}`,avs,open:()=>set({circleId:c.id,newCircleId:null}),swatch:{width:36,height:36,borderRadius:12,background:c.color,display:'block'}};});
+    const uncat=s.people.filter(p=>!circ(p.circle));
+    const newCircle=()=>{const used=s.circles.map(c=>c.color);const color=PALETTE.find(c=>!used.includes(c))||PALETTE[s.circles.length%PALETTE.length];const id='c'+Date.now();this.setState(st=>({circles:[...st.circles,{id,name:'',color}],circleId:id,newCircleId:id}));};
+
+    // circle detail
+    let cd={rows:[],swatches:[]};
+    if(s.circleId){
+      const isU=s.circleId==='__none', c=circ(s.circleId);
+      const mem=(isU?uncat:s.people.filter(p=>p.circle===s.circleId)).map(info).sort((a,b)=>a.n-b.n);
+      cd={real:!isU,uncat:isU,name:c?.name||'',isNew:s.newCircleId===s.circleId,count:`${mem.length} ${mem.length===1?'person':'people'}`,rows:mem.map(x=>row(x,false)),
+        setName:e=>this.updCircle(s.circleId,{name:e.target.value}),
+        swatches:PALETTE.map(col=>({key:col,pick:()=>this.updCircle(s.circleId,{color:col}),style:{width:40,height:40,borderRadius:'50%',background:col,cursor:'pointer',display:'block',boxShadow:c&&c.color===col?`0 0 0 3px #F2E8D5,0 0 0 5px ${INK}`:'inset 0 0 0 1px rgba(59,36,25,.1)'}})),
+        addPerson:()=>openAdd({circle:isU?null:s.circleId}),
+        del:()=>{const nm=c?.name||'Circle';this.setState(st=>({circles:st.circles.filter(x=>x.id!==st.circleId),people:st.people.map(p=>p.circle===st.circleId?{...p,circle:null}:p),circleId:null,filter:st.filter===st.circleId?'all':st.filter}));this.toast(`${nm} deleted`);}};
+    }
+    const closeCircle=()=>{const c=circ(s.circleId); if(c&&!c.name.trim()) this.updCircle(c.id,{name:'New circle'}); set({circleId:null,newCircleId:null});};
+
+    // person
+    let ps={toggles:[]};
+    const P=s.people.find(p=>p.id===s.personId);
+    if(P){const x=info(P), c=circ(P.circle);
+      ps={name:P.name,first:P.name.split(' ')[0],initials:initials(P.name),circleName:c?.name||'Uncategorized',
+        avatar:{width:96,height:96,borderRadius:'50%',margin:'0 auto',background:colorOf(P),display:'flex',alignItems:'center',justifyContent:'center',font:'600 34px Newsreader,serif',color:INK},
+        tag:{display:'inline-flex',alignItems:'center',gap:7,marginTop:10,height:30,padding:'0 12px',borderRadius:15,background:tint(colorOf(P),.4),font:'600 13px Figtree,sans-serif',color:INK},
+        tagDot:{width:8,height:8,borderRadius:'50%',background:colorOf(P),boxShadow:'0 0 0 1px rgba(59,36,25,.2)'},
+        dateLong:`${DAYS[x.d.getDay()]} ${x.d.getDate()} ${MONTHS[x.d.getMonth()]}`,turns:x.turns?`Turns ${x.turns}`:'Year not added',
+        big:x.n===0?'🎉'.replace('🎉','0'):x.n,unit:x.n===0?'Today':x.n===1?'day to go':'days to go',
+        toggles:[['week','1 week before'],['day','1 day before'],['same','On the day']].map(([k,l])=>({key:k,label:l,toggle:()=>this.updPerson(P.id,{rem:{...P.rem,[k]:!P.rem[k]}}),track:this.track(P.rem[k]),knob:this.knob(P.rem[k])})),
+        notes:P.notes||'',setNotes:e=>this.updPerson(P.id,{notes:e.target.value}),
+        edit:()=>set({form:{id:P.id,name:P.name,day:P.day,month:P.month,year:P.year?String(P.year):'',circle:P.circle,rem:{...P.rem},notes:P.notes||'',err:false}}),
+        del:()=>{this.setState(st=>({people:st.people.filter(p=>p.id!==P.id),personId:null}));this.toast(`${P.name} removed`);}};
+    }
+
+    // form
+    const F=s.form||{rem:{}};
+    const setF=patch=>this.setState(st=>({form:{...st.form,...patch}}));
+    const formCircles=[{key:'none',label:'None',pick:()=>setF({circle:null}),style:chip(!F.circle),dot:dotS(null)},...s.circles.map(c=>({key:c.id,label:c.name||'Untitled',pick:()=>setF({circle:c.id}),style:chip(F.circle===c.id),dot:dotS(c.color)}))];
+    const dimF=new Date(2024,(F.month||1),0).getDate();
+    const saveForm=()=>{
+      const f=this.state.form; if(!f.name.trim()){setF({err:true});return;}
+      const yr=parseInt(f.year,10); const rec={name:f.name.trim(),day:Math.min(f.day,new Date(2024,f.month,0).getDate()),month:f.month,year:yr>1900&&yr<=today.getFullYear()?yr:null,circle:f.circle,rem:f.rem,notes:f.notes};
+      if(f.id){this.setState(st=>({people:st.people.map(p=>p.id===f.id?{...p,...rec}:p),form:null}));this.toast('Saved');}
+      else{const id='p'+Date.now();this.setState(st=>({people:[...st.people,{id,...rec}],form:null}));this.toast(`${rec.name} added`);}
+    };
+
+    const settingsT=(list)=>list.map(([k,l,sub])=>({key:k,label:l,sub,toggle:()=>this.setState(st=>({settings:{...st.settings,[k]:!st.settings[k]}})),track:this.track(s.settings[k]),knob:this.knob(s.settings[k])}));
+    const firstName=nx?nx.p.name:'Shreya Kemper';
+    const when=s.settings.week?'is in 1 week. Time to sort a gift.':s.settings.day?'is tomorrow.':s.settings.same?'is today. Send them a message.':null;
+    const previewText=when?`${firstName}'s birthday ${when}`:'All reminders are off.';
+
+    // layout styles
+    const tabBg=s.tab==='cal'?'linear-gradient(170deg,#FBEBD9 0%,#F3EDE4 45%,#E9E8EC 100%)':'#F2E8D5';
+    const webBg='#F6EFE3';
+    const outerStyle=phoneFrame?{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',background:'#E4DBCD',padding:'28px 0'}:{minHeight:'100vh',background:isWeb?webBg:'#F2E8D5'};
+    const shellStyle=phoneFrame?{width:390,height:844,borderRadius:50,overflow:'hidden',position:'relative',background:tabBg,boxShadow:'0 0 0 10px #2A1B13, 0 30px 80px rgba(59,36,25,.3)',flex:'none'}:{width:'100%',height:'100vh',position:'relative',overflow:'hidden',background:isWeb?webBg:tabBg};
+    const scrollStyle={position:'absolute',inset:0,overflowY:'auto',paddingTop:phoneFrame?46:isMobile?12:0,paddingBottom:isMobile?140:60};
+    const pageStyle=isWeb?{maxWidth:1180,margin:'0 auto',padding:'32px 40px 0'}:{padding:'4px 22px 0'};
+    const ovWrap=k=>{const z={circle:40,person:45,form:50}[k];
+      if(isMobile) return {position:'absolute',inset:0,zIndex:z};
+      return k==='form'?{position:'fixed',inset:0,zIndex:z,background:'rgba(59,36,25,.28)',display:'flex',alignItems:'center',justifyContent:'center',padding:24,animation:'cfFade .2s ease'}:{position:'fixed',inset:0,zIndex:z,background:'rgba(59,36,25,.22)',display:'flex',justifyContent:'flex-end',animation:'cfFade .2s ease'};};
+    const ovPanel=isMobile?{position:'absolute',inset:0,background:'#F2E8D5',overflowY:'auto',paddingTop:phoneFrame?46:8,animation:'cfIn .3s cubic-bezier(.2,.8,.2,1)'}:{width:460,maxWidth:'100%',height:'100%',background:'#F6EFE3',overflowY:'auto',paddingTop:12,boxShadow:'-20px 0 60px rgba(59,36,25,.18)',animation:'cfIn .3s cubic-bezier(.2,.8,.2,1)'};
+    const formPanel=isMobile?{position:'absolute',inset:0,background:'#F2E8D5',overflowY:'auto',paddingTop:phoneFrame?46:8,animation:'cfUp .3s cubic-bezier(.2,.8,.2,1)'}:{width:540,maxWidth:'100%',maxHeight:'90vh',background:'#F6EFE3',borderRadius:24,overflowY:'auto',boxShadow:'0 30px 80px rgba(59,36,25,.3)',animation:'cfPop .22s ease'};
+    const self=fn=>e=>{if(e.target===e.currentTarget)fn();};
+    const closePerson=()=>set({personId:null});
+
+    return {
+      outerStyle,shellStyle,scrollStyle,pageStyle,phoneFrame,isWeb,isMobile,
+      tabs:TABS.map(t=>{const a=s.tab===t.id, c=a?INK:'rgba(59,36,25,.45)';
+        const icon=t.lines?{width:17,height:13,margin:'2px 0',borderTop:`1.8px solid ${c}`,borderBottom:`1.8px solid ${c}`,display:'block'}:{width:t.id==='rem'?16:17,height:t.h,borderRadius:t.r,background:a?INK:'transparent',border:a?'none':`1.8px solid ${c}`,display:'block'};
+        return {key:t.id,label:t.label,icon,go:()=>set({tab:t.id,selDay:null}),
+          mobStyle:{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:4,padding:'8px 0',borderRadius:22,cursor:'pointer',background:a?'rgba(59,36,25,.08)':'transparent'},
+          mobLabel:{font:`${a?700:500} 10px Figtree,sans-serif`,color:a?INK:'rgba(59,36,25,.55)'},
+          webStyle:{display:'flex',alignItems:'center',gap:8,height:38,padding:'0 16px',borderRadius:19,cursor:'pointer',background:a?'rgba(59,36,25,.08)':'transparent',font:`${a?700:500} 14px Figtree,sans-serif`,color:a?INK:'rgba(59,36,25,.6)'}};}),
+      openAddBlank:()=>openAdd(),
+      railStyle:{display:'flex',gap:7,overflowX:'auto',scrollbarWidth:'none',margin:isWeb?0:'0 -22px',padding:isWeb?'2px 0 4px':'2px 22px 4px'},
+      railStyleUp:{display:'flex',gap:7,overflowX:'auto',scrollbarWidth:'none',margin:isWeb?'0 0 20px':'0 -22px 20px',padding:isWeb?'2px 0 4px':'2px 22px 4px'},
+      showPageHead:s.tab!=='cal',tabTitle:TABS.find(t=>t.id===s.tab).label,
+      isCal:s.tab==='cal',isUp:s.tab==='up',isCircles:s.tab==='circles',isRem:s.tab==='rem',
+      calLayoutStyle:isWeb?{display:'grid',gridTemplateColumns:'minmax(0,1fr) 360px',gap:28,alignItems:'start'}:{display:'flex',flexDirection:'column'},
+      listWrapStyle:isWeb?{maxWidth:680}:{},
+      circleGridStyle:{display:'grid',gridTemplateColumns:isWeb?'repeat(auto-fill,minmax(210px,1fr))':'1fr 1fr',gap:isWeb?14:10},
+      remLayoutStyle:isWeb?{display:'grid',gridTemplateColumns:'minmax(0,1fr) 360px',gap:40,alignItems:'start',maxWidth:980}:{display:'flex',flexDirection:'column-reverse',gap:22},
+      filters,hasNext:!!nx,next,
+      monthLabel:`${MONTHS[m]} ${y}`,monthLabelStyle:{font:`600 ${isWeb?30:22}px/1 Newsreader,serif`,color:INK},
+      weekdays:['M','T','W','T','F','S','S'].map((d,i)=>({key:i,toString(){return d;}})).map((o,i)=>['MON','TUE','WED','THU','FRI','SAT','SUN'][i].slice(0,isWeb?3:1)),
+      cells,showTodayBtn,
+      prevMonth:()=>set({month:m===0?{y:y-1,m:11}:{y,m:m-1}}),nextMonth:()=>set({month:m===11?{y:y+1,m:0}:{y,m:m+1}}),goToday:()=>set({month:{y:today.getFullYear(),m:today.getMonth()}}),
+      hasDay:!!s.selDay,noDay:!s.selDay,day,closeDay:()=>set({selDay:null}),
+      showSheet:isMobile&&!!s.selDay&&s.tab==='cal',sheetBackdrop:self(()=>set({selDay:null})),
+      showBar:isMobile&&!(s.selDay&&s.tab==='cal'),
+      barWrapStyle:{position:'absolute',left:14,right:14,bottom:phoneFrame?26:20,zIndex:20},
+      groups,upEmpty:groups.length===0,
+      circleCards,newCircle,openUncat:()=>set({circleId:'__none'}),uncatText:uncat.length?`${uncat.length} ${uncat.length===1?'person':'people'} with no circle yet`:'Everyone has a circle',
+      schedToggles:settingsT([['week','1 week before','Time to sort a gift'],['day','1 day before','A nudge to plan the message'],['same','On the day','So you never miss it']]),
+      chanToggles:settingsT([['push','Push notification','On this device'],['email','Email','A morning summary']]),
+      settings:s.settings,setTime:e=>this.setState(st=>({settings:{...st.settings,time:e.target.value}})),
+      timeOptions:['07:00','08:00','09:00','10:00','12:00','18:00','20:00'],previewText,
+      circleOpen:!!s.circleId,cd,closeCircle,circleBackdrop:self(closeCircle),
+      personOpen:!!P,ps,closePerson,personBackdrop:self(closePerson),
+      backIcon:isMobile?'‹':'✕',
+      ovWrap:{circle:ovWrap('circle'),person:ovWrap('person'),form:ovWrap('form')},ovPanel,formPanel,
+      formOpen:!!s.form,form:{...F,title:F.id?'Edit birthday':'Add birthday'},formBackdrop:self(()=>set({form:null})),cancelForm:()=>set({form:null}),saveForm,
+      nameStyle:{width:'100%',height:50,borderRadius:13,background:'#FFFDF9',border:`1.5px solid ${F.err?'#C0492F':'rgba(59,36,25,.18)'}`,padding:'0 14px',font:'500 16px Figtree,sans-serif',color:INK,outline:'none'},
+      setName:e=>setF({name:e.target.value,err:false}),setDay:e=>setF({day:+e.target.value}),setMonth:e=>setF({month:+e.target.value}),setYear:e=>setF({year:e.target.value.replace(/\D/g,'').slice(0,4)}),setNotes:e=>setF({notes:e.target.value}),
+      dayOptions:Array.from({length:dimF},(_,i)=>i+1),monthOptions:MONTHS.map((l,i)=>({key:i,v:i+1,l})),
+      formCircles,formToggles:[['week','1 week before'],['day','1 day before'],['same','On the day']].map(([k,l])=>({key:k,label:l,toggle:()=>setF({rem:{...this.state.form.rem,[k]:!this.state.form.rem[k]}}),track:this.track(F.rem[k]),knob:this.knob(F.rem[k])})),
+      hasToast:!!s.toast,toast:s.toast,
+      toastWrap:{position:isMobile?'absolute':'fixed',left:0,right:0,bottom:isMobile?(phoneFrame?104:98):28,zIndex:90,display:'flex',justifyContent:'center',pointerEvents:'none'},
+      showSwitch:wide,
+      switchOpts:[['mobile','Mobile'],['web','Web']].map(([k,l])=>{const a=(k==='web')===isWeb;return {key:k,label:l,pick:()=>set({override:k}),style:{height:32,padding:'0 14px',borderRadius:10,border:'none',background:a?INK:'transparent',color:a?'#FFFDF9':INK,font:'700 12.5px Figtree,sans-serif',cursor:'pointer'}};})
+    };
+  }
+}
+</script>
+</body>
+</html>
