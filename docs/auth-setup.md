@@ -60,9 +60,10 @@ You need a second user. Dashboard → Authentication → Users → Add user →
 Create new user (tick Auto Confirm). Then, with at least two users, run
 `supabase/tests/rls_isolation.sql`. It acts as
 one user against the other's rows inside a transaction that is rolled back.
-It should finish with `RLS isolation checks passed`. After 1c it should also
-print `OK: assigning a person to another user's circle is blocked`. A `FINDING`
-notice means 1c step 2 hasn't been applied.
+It returns a `result` table: the first row should be
+`PASSED: RLS isolation checks passed`, followed by `OK: a person can't be put in
+another user's circle`. A `FAILED:` row names the problem. It gives the second
+user a temporary circle and birthday to test against; nothing is kept.
 
 ---
 

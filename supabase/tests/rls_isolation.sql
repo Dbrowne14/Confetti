@@ -1,13 +1,13 @@
 -- Confetti: data-isolation check between two real users.
--- Run in the Supabase SQL Editor AFTER the profiles migration, with at least
--- two users in auth.users. Everything runs inside a transaction that is
--- rolled back at the end, so no data changes are kept.
+-- Run in the Supabase SQL Editor AFTER the migrations, with at least two
+-- users in auth.users.
 --
--- Success: the script finishes with "RLS isolation checks passed" in the
--- messages. Any failure stops with an exception naming the problem.
--- NOTICE lines are findings to review, not failures.
-
-begin;
+-- It gives user B a temporary circle and birthday, then acts as user A and
+-- tries to read and change B's rows. All of it runs in a block that is always
+-- rolled back, so no data changes are kept.
+--
+-- Output: a "result" table. The first row is PASSED or FAILED; any further
+-- rows are details.
 
 do $$
 declare
@@ -15,89 +15,111 @@ declare
   user_b uuid;
   b_circle bigint;
   n integer;
+  notes text[] := '{}';
+  outcome text;
 begin
-  -- The two oldest users (read while still privileged).
-  select id into user_a from auth.users order by created_at, id limit 1;
-  select id into user_b from auth.users order by created_at, id offset 1 limit 1;
-  if user_a is null or user_b is null then
-    raise exception 'Need at least two users in auth.users';
-  end if;
-
-  -- Read one of B's circles while still privileged (may be null).
-  select id into b_circle from public.circles where user_id = user_b limit 1;
-
-  -- Act as user A, exactly as the Data API would.
-  execute 'set local role authenticated';
-  perform set_config(
-    'request.jwt.claims',
-    json_build_object('sub', user_a, 'role', 'authenticated')::text,
-    true
-  );
-
-  -- profiles: A sees only their own row and can't touch B's.
-  select count(*) into n from public.profiles;
-  if n <> 1 then raise exception 'profiles: A can see % rows (expected 1)', n; end if;
-
-  update public.profiles set display_name = 'rls-test' where id = user_b;
-  get diagnostics n = row_count;
-  if n <> 0 then raise exception 'profiles: A updated B''s profile'; end if;
-
   begin
-    insert into public.profiles (id) values (user_b);
-    raise exception 'profiles: A inserted a profile for B';
-  exception when insufficient_privilege or unique_violation then
-    null; -- blocked by RLS (or B's row already exists and stays unchanged)
-  end;
+    -- The two oldest users (read while still privileged).
+    select id into user_a from auth.users order by created_at, id limit 1;
+    select id into user_b from auth.users order by created_at, id offset 1 limit 1;
+    if user_a is null or user_b is null then
+      raise exception 'Need at least two users in auth.users';
+    end if;
 
-  begin
-    update public.profiles set id = user_b where id = user_a;
+    -- Seed rows for B while still privileged (rolled back at the end).
+    insert into public.circles (user_id, name, colour)
+    values (user_b, 'rls-test', '#000000')
+    returning id into b_circle;
+    insert into public.people (user_id, first_name, birth_day, birth_month, circle_id)
+    values (user_b, 'rls-test', 1, 1, b_circle);
+
+    -- Act as user A, exactly as the Data API would.
+    execute 'set local role authenticated';
+    perform set_config(
+      'request.jwt.claims',
+      json_build_object('sub', user_a, 'role', 'authenticated')::text,
+      true
+    );
+
+    -- profiles: A sees only their own row and can't touch B's.
+    select count(*) into n from public.profiles;
+    if n <> 1 then raise exception 'profiles: A can see % rows (expected 1)', n; end if;
+
+    update public.profiles set display_name = 'rls-test' where id = user_b;
     get diagnostics n = row_count;
-    if n <> 0 then raise exception 'profiles: A re-assigned their profile to B'; end if;
-  exception when insufficient_privilege or unique_violation then
-    null;
-  end;
+    if n <> 0 then raise exception 'profiles: A updated B''s profile'; end if;
 
-  -- people / circles: A can't read or change B's rows.
-  select count(*) into n from public.people where user_id = user_b;
-  if n <> 0 then raise exception 'people: A can read % of B''s rows', n; end if;
-  select count(*) into n from public.circles where user_id = user_b;
-  if n <> 0 then raise exception 'circles: A can read % of B''s rows', n; end if;
+    begin
+      insert into public.profiles (id) values (user_b);
+      raise exception 'profiles: A inserted a profile for B';
+    exception when insufficient_privilege or unique_violation then
+      null; -- blocked by RLS (or B's row already exists and stays unchanged)
+    end;
 
-  update public.people set first_name = first_name where user_id = user_b;
-  get diagnostics n = row_count;
-  if n <> 0 then raise exception 'people: A updated B''s rows'; end if;
-  delete from public.people where user_id = user_b;
-  get diagnostics n = row_count;
-  if n <> 0 then raise exception 'people: A deleted B''s rows'; end if;
-  update public.circles set name = name where user_id = user_b;
-  get diagnostics n = row_count;
-  if n <> 0 then raise exception 'circles: A updated B''s rows'; end if;
-  delete from public.circles where user_id = user_b;
-  get diagnostics n = row_count;
-  if n <> 0 then raise exception 'circles: A deleted B''s rows'; end if;
+    begin
+      update public.profiles set id = user_b where id = user_a;
+      get diagnostics n = row_count;
+      if n <> 0 then raise exception 'profiles: A re-assigned their profile to B'; end if;
+    exception when insufficient_privilege or unique_violation then
+      null;
+    end;
 
-  begin
-    insert into public.circles (user_id, name, colour) values (user_b, 'rls-test', '#000000');
-    raise exception 'circles: A inserted a circle owned by B';
-  exception when insufficient_privilege then null;
-  end;
+    -- people / circles: A can't read or change B's rows.
+    select count(*) into n from public.people where user_id = user_b;
+    if n <> 0 then raise exception 'people: A can read % of B''s rows', n; end if;
+    select count(*) into n from public.circles where user_id = user_b;
+    if n <> 0 then raise exception 'circles: A can read % of B''s rows', n; end if;
 
-  -- Known open question (pre-existing, not part of this change): can A put
-  -- their own person into B's circle? Reported, not failed.
-  if b_circle is not null then
+    update public.people set first_name = first_name where user_id = user_b;
+    get diagnostics n = row_count;
+    if n <> 0 then raise exception 'people: A updated B''s rows'; end if;
+    delete from public.people where user_id = user_b;
+    get diagnostics n = row_count;
+    if n <> 0 then raise exception 'people: A deleted B''s rows'; end if;
+    update public.circles set name = name where user_id = user_b;
+    get diagnostics n = row_count;
+    if n <> 0 then raise exception 'circles: A updated B''s rows'; end if;
+    delete from public.circles where user_id = user_b;
+    get diagnostics n = row_count;
+    if n <> 0 then raise exception 'circles: A deleted B''s rows'; end if;
+
+    begin
+      insert into public.circles (user_id, name, colour) values (user_b, 'rls-test', '#000000');
+      raise exception 'circles: A inserted a circle owned by B';
+    exception when insufficient_privilege then null;
+    end;
+
+    begin
+      insert into public.people (user_id, first_name, birth_day, birth_month)
+      values (user_b, 'rls-test', 1, 1);
+      raise exception 'people: A inserted a birthday owned by B';
+    exception when insufficient_privilege then null;
+    end;
+
+    -- Fixed by migration 20261209120100: A can't put a person in B's circle.
     begin
       insert into public.people (user_id, first_name, birth_day, birth_month, circle_id)
       values (user_a, 'rls-test', 1, 1, b_circle);
-      raise notice 'FINDING: A can assign their person to B''s circle (circle_id is not ownership-checked)';
-    exception when others then
-      raise notice 'OK: assigning a person to another user''s circle is blocked (%)', sqlerrm;
+      raise exception 'people: A put their person into B''s circle (run migration 20261209120100)';
+    exception when foreign_key_violation then
+      notes := array_append(notes, 'OK: a person can''t be put in another user''s circle');
     end;
-  else
-    raise notice 'Skipped cross-user circle check: B has no circles';
-  end if;
 
-  raise notice 'RLS isolation checks passed';
+    -- Always undo everything above.
+    raise exception using errcode = 'RLS01', message = 'done';
+  exception
+    when sqlstate 'RLS01' then
+      outcome := 'PASSED: RLS isolation checks passed';
+    when others then
+      outcome := 'FAILED: ' || sqlerrm;
+  end;
+
+  perform set_config(
+    'confetti.rls_result',
+    array_to_string(array[outcome] || notes, E'\n'),
+    false
+  );
 end;
 $$;
 
-rollback;
+select string_to_table(current_setting('confetti.rls_result'), E'\n') as result;
