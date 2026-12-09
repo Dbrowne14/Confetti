@@ -31,7 +31,7 @@ const getProfile = async (
   };
 };
 
-// Header avatar: name and email only.
+// Header avatar and app shell: name, email and saved time zone.
 export const getAccountSummary = async () => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
@@ -46,6 +46,7 @@ export const getAccountSummary = async () => {
   return {
     email: typeof claims.email === "string" ? claims.email : "",
     displayName: profile.displayName,
+    timeZone: profile.timeZone,
   };
 };
 

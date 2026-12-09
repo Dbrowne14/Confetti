@@ -1,27 +1,28 @@
 "use server";
-import { createClient } from "../supabase/server";
-import { revalidatePath } from "next/cache";
-import { ActionResult } from "./actionResult";
 
-export const deletePerson = async (
-  personId: number,
-): Promise<ActionResult> => {
-  const supabase = await createClient();
+import { isValidId } from "./dataParsing";
+import type { ActionResult } from "./actionResult";
+import {
+  databaseError,
+  failed,
+  getSignedInClient,
+  ok,
+  SESSION_ENDED,
+  PERSON_GONE,
+} from "./actionHelpers";
 
-  if (!Number.isInteger(personId) || personId < 1) {
-    throw new Error("Invalid person ID");
-  }
-  const { error } = await supabase.from("people").delete().eq("id", personId);
+export const deletePerson = async (personId: number): Promise<ActionResult> => {
+  if (!isValidId(personId)) return failed(PERSON_GONE);
+  const { supabase, userId } = await getSignedInClient();
+  if (!userId) return failed(SESSION_ENDED);
 
-  if (error) {
-    return {
-      success: false,
-      error: error.message,
-    };
-  }
-  revalidatePath("/");
-  return {
-    success: true,
-    error: null,
-  };
+  const { data, error } = await supabase
+    .from("people")
+    .delete()
+    .eq("id", personId)
+    .eq("user_id", userId)
+    .select("id");
+  if (error) return databaseError("deletePerson", error);
+  if (data.length === 0) return failed(PERSON_GONE);
+  return ok();
 };

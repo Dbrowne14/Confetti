@@ -7,14 +7,23 @@ import { getCircleForPerson } from "@/lib/utils/circleUtils";
 import { getDaysUntil } from "@/lib/utils/dateUtils";
 import { getNextBirthday } from "@/lib/utils/birthdayUtils";
 import { useProfile } from "../profile/ProfileProvider";
+import { useToday } from "@/components/layout/TodayProvider";
+import { NoBirthdays } from "@/components/birthday/NoBirthdays";
 
 type NextUpProps = {
   people: Person[];
   circles: Circle[];
+  hasAnyBirthdays: boolean;
+  circleId: number | null;
 };
 
-export const NextUp = ({ people, circles }: NextUpProps) => {
-  const today = new Date();
+export const NextUp = ({
+  people,
+  circles,
+  hasAnyBirthdays,
+  circleId,
+}: NextUpProps) => {
+  const today = useToday();
   // Undefined when the current circle filter leaves nobody to show.
   const next = getNextBirthday(people, today);
   const { openProfile } = useProfile();
@@ -23,27 +32,22 @@ export const NextUp = ({ people, circles }: NextUpProps) => {
       <h2 className="text-[9px] flex sm:text-[11px] font-semibold tracking-[0.16em] text-confetti-muted uppercase">
         Next Up
       </h2>
-      <button
-        className=" w-full cursor-pointer"
-        onClick={() => {
-          if (next) {
-            openProfile(next.person.id);
-          }
-        }}
-      >
-        {next ? (
+      {next ? (
+        <button
+          type="button"
+          className="w-full cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-confetti-ink"
+          onClick={() => openProfile(next.person.id)}
+        >
           <NextBirthday
             person={next.person}
             circle={getCircleForPerson(next.person, circles)}
             date={next.date}
             daysAway={getDaysUntil(next.date, today)}
           />
-        ) : (
-          <p className="text-[15px] text-confetti-muted">
-            No upcoming birthdays
-          </p>
-        )}
-      </button>
+        </button>
+      ) : (
+        <NoBirthdays hasAnyBirthdays={hasAnyBirthdays} circleId={circleId} />
+      )}
     </section>
   );
 };

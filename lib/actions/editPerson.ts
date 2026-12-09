@@ -1,53 +1,48 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { createClient } from "../supabase/server";
-import { parsePersonFormData } from "./dataParsing";
-import { ActionResult } from "./actionResult";
+import { isValidId, parsePersonFormData } from "./dataParsing";
+import type { ActionResult } from "./actionResult";
+import {
+  databaseError,
+  failed,
+  getSignedInClient,
+  ok,
+  SESSION_ENDED,
+  PERSON_GONE,
+} from "./actionHelpers";
 
+// Name, date and circle. Gift notes have their own action (updateGiftNotes).
 export const editPerson = async (
   personId: number,
   formData: FormData,
 ): Promise<ActionResult> => {
-  const supabase = await createClient();
-  try {
-    const {
-      firstName,
-      surname,
-      birthDay,
-      birthMonth,
-      birthYear,
-      circleId,
-      giftNotes,
-    } = parsePersonFormData(formData);
+  if (!isValidId(personId)) return failed(PERSON_GONE);
+  const { supabase, userId } = await getSignedInClient();
+  if (!userId) return failed(SESSION_ENDED);
 
-    const { error } = await supabase
-      .from("people")
-      .update({
-        first_name: firstName,
-        surname: surname,
-        birth_day: birthDay,
-        birth_month: birthMonth,
-        birth_year: birthYear,
-        circle_id: circleId,
-        gift_notes: giftNotes,
-      })
-      .eq("id", personId);
-    if (error) {
-      return {
-        success: false,
-        error: error.message,
-      };
-    }
-  } catch (error) {
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Something went wrong",
-    };
+  const parsed = parsePersonFormData(formData);
+  if (!parsed.ok) return failed(parsed.error);
+  const { firstName, surname, birthDay, birthMonth, birthYear, circleId } = parsed.data;
+
+  const { data, error } = await supabase
+    .from("people")
+    .update({
+      first_name: firstName,
+      surname,
+      birth_day: birthDay,
+      birth_month: birthMonth,
+      birth_year: birthYear,
+      circle_id: circleId,
+    })
+    .eq("id", personId)
+    .eq("user_id", userId)
+    .select("id");
+  if (error) {
+    return databaseError("editPerson", error, {
+      foreignKey: "That circle no longer exists. Choose another.",
+    });
   }
-  revalidatePath("/");
-  return {
-    success: true,
-    error: null,
-  };
+  // RLS hides other users' rows, so "not yours" also lands here.
+  if (data.length === 0) return failed(PERSON_GONE);
+  return ok();
 };

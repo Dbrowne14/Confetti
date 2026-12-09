@@ -7,6 +7,8 @@ import { Profile } from "@/components/profile/Profile";
 import { getPeople } from "@/lib/fetches/getPeople";
 import { getAccountSummary } from "@/lib/fetches/getAccount";
 import { getAccountInitials } from "@/lib/utils/accountUtils";
+import { TodayProvider } from "@/components/layout/TodayProvider";
+import { getIsoDateInTimeZone } from "@/lib/utils/dateUtils";
 
 // Shell for the signed-in app: header, nav and the overlays every page can
 // open. Routes outside this group (e.g. /login) render without any of it.
@@ -14,13 +16,15 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   // Redirects to /login when there's no verified session.
   const account = await getAccountSummary();
 
-  const circles = await getCircles();
-  const people = await getPeople();
+  const [circles, people] = await Promise.all([getCircles(), getPeople()]);
+  // The calendar date in the user's saved time zone; see TodayProvider.
+  const today = getIsoDateInTimeZone(account.timeZone, new Date());
 
   return (
     // Below lg the nav floats over the bottom of the page; the bottom
     // padding keeps the end of every page clear of it.
     <div className="flex flex-1 flex-col pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <TodayProvider today={today}>
       <BirthdayFormProvider>
         <ProfileProvider>
           <Header
@@ -31,6 +35,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           {children}
         </ProfileProvider>
       </BirthdayFormProvider>
+      </TodayProvider>
     </div>
   );
 }

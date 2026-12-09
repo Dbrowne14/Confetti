@@ -11,30 +11,30 @@ import {
 } from "@/components/ui/Drawer";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { addCircle } from "@/lib/actions/addCircle";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { Spinner } from "@/components/auth/Spinner";
 
 export const NewCircle = ({ closeCircle }: { closeCircle: () => void }) => {
   const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
 
-  const handleSubmit = async (
-    event: React.SyntheticEvent<HTMLFormElement, SubmitEvent>,
-  ) => {
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pending) return;
     const formData = new FormData(event.currentTarget);
-    console.log(Object.fromEntries(formData));
-    const result = await addCircle(formData);
-
-    if (!result.success) {
-      setError(result.error);
-      return;
-    }
-    closeCircle();
+    startTransition(async () => {
+      setError(null);
+      const result = await addCircle(formData);
+      if (!result.success) {
+        setError(result.error);
+        return;
+      }
+      closeCircle();
+    });
   };
   return (
     <Drawer closeDrawer={closeCircle} ariaLabel="New circle">
       <DrawerHeader onClose={closeCircle} closeLabel="Close new circle" />
-      {/* Creating is presentational until the backend exists; this stops the
-          submit from reloading the page in the meantime. */}
       <form className="flex min-h-0 flex-1 flex-col" onSubmit={handleSubmit}>
         <DrawerBody>
           <DrawerTitle
@@ -50,7 +50,10 @@ export const NewCircle = ({ closeCircle }: { closeCircle: () => void }) => {
               name="name"
               type="text"
               required
+              maxLength={40}
               autoComplete="off"
+              readOnly={pending}
+              aria-invalid={error ? true : undefined}
               placeholder="e.g. University friends"
               className={`${fieldBase} h-11`}
             />
@@ -59,8 +62,19 @@ export const NewCircle = ({ closeCircle }: { closeCircle: () => void }) => {
           <CircleColour />
         </DrawerBody>
         <DrawerFooter>
-          <button type="submit" className={primaryButton}>
-            Create circle
+          <button
+            type="submit"
+            className={`${primaryButton} gap-2`}
+            disabled={pending}
+          >
+            {pending ? (
+              <>
+                <Spinner />
+                Creating…
+              </>
+            ) : (
+              "Create circle"
+            )}
           </button>
         </DrawerFooter>
       </form>

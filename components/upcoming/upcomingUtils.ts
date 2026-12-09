@@ -5,7 +5,8 @@ export type BirthdayGroup = {
   birthdays: UpcomingBirthday[];
 };
 
-// From today through the end of the current Monday–Sunday week.
+// From today through the end of the current Monday–Sunday week, even when the
+// week runs into next month.
 export const isThisWeek = (date: Date, today: Date) => {
   // getDay() is Sunday-first; shift it so Monday = 0.
   const daysLeftThisWeek = 6 - ((today.getDay() + 6) % 7);
@@ -17,11 +18,11 @@ export const isThisWeek = (date: Date, today: Date) => {
 export const getGroupLabel = ({ date }: UpcomingBirthday, today: Date) => {
   const month = monthNames[date.getMonth()];
   const year = date.getFullYear();
-  const isThisMonth = date.getMonth() === today.getMonth();
   const isThisYear = year === today.getFullYear();
+  const isThisMonth = isThisYear && date.getMonth() === today.getMonth();
 
-  if (isThisMonth && isThisWeek(date, today)) return "This Week";
-  if (isThisMonth && isThisYear) return "Later this Month";
+  if (isThisWeek(date, today)) return "This Week";
+  if (isThisMonth) return "Later this Month";
   if (isThisYear) return month;
   return `${month} ${year}`;
 };

@@ -6,12 +6,18 @@ export const TextField = ({
   placeHolder,
   className = "",
   defaultValue,
+  maxLength,
+  inputMode,
+  autoComplete,
 }: {
   label: string;
   name: string;
   placeHolder?: string;
   className?: string;
-  defaultValue?: string | number| null;
+  defaultValue?: string | number | null;
+  maxLength?: number;
+  inputMode?: "text" | "numeric";
+  autoComplete?: string;
 }) => {
   return (
     <div className={`flex flex-col ${className}`}>
@@ -26,6 +32,9 @@ export const TextField = ({
         placeholder={placeHolder}
         className={`${fieldBase} h-10`}
         defaultValue={defaultValue ?? ""}
+        maxLength={maxLength}
+        inputMode={inputMode}
+        autoComplete={autoComplete}
       />
     </div>
   );

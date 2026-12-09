@@ -1,0 +1,80 @@
+# Confetti — Roadmap
+
+Tracks progress against `docs/ai_workflow_instructions.md`. Updated at the end
+of each phase or milestone.
+
+## Status
+
+| Phase | Status |
+|---|---|
+| 0 — Understand the existing application | Done |
+| 1 — Complete web authentication | **Done** (9 Dec 2026) |
+| 2 — Complete and stabilise the web application | **Done** (10 Dec 2026), pending merge |
+| 3 — Shared architecture and repository preparation | Not started |
+| 4 — Native mobile application foundation | Not started |
+| 5 — Mobile authentication | Not started |
+| 6 — Mobile feature parity | Not started |
+| 7 — Birthday reminders and notifications | Not started |
+| 8 — Production readiness | Not started |
+| 9 — Testing and beta distribution | Not started |
+| 10 — Public release | Not started |
+
+## Phase 1 — Complete web authentication (done)
+
+- Sign up, email verification, log in, log out, forgotten password, reset,
+  persistent sessions, redirects, account settings (name, time zone), change
+  password, account deletion.
+- `profiles` table (owner-only RLS, created by trigger at sign-up).
+- User data cascades from `auth.users`; people can only be placed in circles
+  with the same owner (composite foreign key).
+- RLS isolation script (`supabase/tests/rls_isolation.sql`) run with two users.
+- Supabase Auth, Resend SMTP (test sender), templates and redirect URLs
+  configured; `SUPABASE_SECRET_KEY` and `ACCOUNT_DELETION_ENABLED` set locally
+  and on Vercel.
+- Manual end-to-end checklist in `docs/auth-setup.md` fully ticked.
+
+Outstanding from Phase 1 (accepted):
+- Auth emails only reach the Resend account's inbox until a sending domain is
+  verified (`docs/auth-setup.md` step 4b).
+- Unconfirmed, abandoned sign-ups are not cleaned up yet.
+
+## Phase 2 — Complete and stabilise the web application (done)
+
+Approved plan:
+1. [x] `ROADMAP.md` and development principles in `CLAUDE.md`.
+2. [x] Shared date logic with tests: leap-day rule, date validation, "today"
+   in the user's saved time zone, Upcoming grouping fix.
+3. [x] Database checks: reject impossible dates and out-of-range years.
+4. [x] Server Actions: consistent results, friendly errors, "not found" when
+   nothing changed; pending states; confirmation before destructive actions;
+   gift notes editable on the profile.
+5. [x] Error/loading routes, empty states, accessibility pass, remove sample
+   data, duplicate fetches and debug logging.
+6. [x] Checks and a manual test checklist (`docs/phase-2-testing.md`).
+
+Waiting on the owner:
+- [x] Run `supabase/checks/find_invalid_rows.sql`, then migration
+  `20261210120000_people_circles_checks.sql`: applied 10 Dec 2026; all 9
+  new checks present, alongside 2 older checks from the original schema.
+- [x] Manual checklist in `docs/phase-2-testing.md`: approved by the owner.
+- [ ] Review and merge branch `feature/phase-2-web-stabilise`.
+
+## Technical decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| Dec 2026 | Server Actions for all writes; RLS as the security boundary | Server-side checks, no privileged keys in the browser |
+| Dec 2026 | Account deletion = delete auth user; data cascades in one transaction | All-or-nothing deletion |
+| Dec 2026 | 29 Feb birthdays are shown on **28 Feb** in non-leap years | Most common expectation; stays in February |
+| Dec 2026 | "Today" is taken from the **time zone saved on Account** (`profiles.time_zone`), not the device or server | Same result on every device and on the server; reminders (Phase 7) will use the same zone |
+| Dec 2026 | Gift notes are edited **on the profile** (own section and Server Action `updateGiftNotes`). Add birthday keeps an optional notes field for quick capture; Edit birthday no longer has one | Profile becomes the home for gifts, so AI gift suggestions and structured gift ideas (likely a separate `gift_ideas` table) can grow there without touching the birthday form |
+
+## Known issues
+
+- Reminders page and the profile's reminder options are presentational only
+  (Phase 7).
+- "Today" is fixed when the page loads: a tab left open past midnight shows
+  yesterday until the next navigation or save.
+- The day picker in the birthday form always lists 1–31; impossible dates are
+  caught with a message on Save rather than hidden.
+- Changing the time zone on Account updates "today" on the next page load.

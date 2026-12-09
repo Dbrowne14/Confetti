@@ -15,6 +15,8 @@ export const NameField = ({
         placeHolder="Who's celebrating?"
         className="flex-1"
         defaultValue={firstNameDefault}
+        maxLength={60}
+        autoComplete="off"
       />
       <TextField
         label="Last Name"
@@ -22,6 +24,8 @@ export const NameField = ({
         placeHolder="Last name"
         className="flex-1"
         defaultValue={surnameDefault}
+        maxLength={60}
+        autoComplete="off"
       />
     </div>
   );

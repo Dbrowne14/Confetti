@@ -4,6 +4,7 @@ import { ArrowButton } from "@/components/ui/ArrowButton";
 import type { Circle } from "@/lib/data/circles";
 import type { Person } from "@/lib/data/people";
 import { CalendarDay } from "./CalendarDay";
+import { useToday } from "@/components/layout/TodayProvider";
 import { monthNames } from "@/lib/utils/dateUtils";
 import { weekdayLabels } from "./calendarConstants";
 import {
@@ -28,7 +29,7 @@ export const MonthCalendar = ({
   selectedDay,
   onSelectDay,
 }: MonthCalendarProps) => {
-  const today = new Date();
+  const today = useToday();
   const firstMonth = new Date(today.getFullYear(), today.getMonth(), 1);
   const lastMonth = new Date(
     today.getFullYear(),

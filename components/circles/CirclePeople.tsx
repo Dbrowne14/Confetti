@@ -6,6 +6,7 @@ import { getUpcomingBirthdays } from "@/lib/utils/birthdayUtils";
 import { UpcomingBirthdayRow } from "@/components/birthday/UpcomingBirthdayRow";
 import { FormSection } from "@/components/ui/FormSection";
 import { useBirthdayForm } from "../birthdayForm/BirthdayFormProvider";
+import { useToday } from "@/components/layout/TodayProvider";
 
 // The people in an existing circle, plus the action to add someone to it.
 export const CirclePeople = ({
@@ -45,7 +46,7 @@ export const PeopleBirthdayList = ({
   circle: Circle | undefined;
   emptyMessage: string;
 }) => {
-  const today = new Date();
+  const today = useToday();
   const upComingBirthdays = getUpcomingBirthdays(people, today);
 
   if (upComingBirthdays.length === 0) {
