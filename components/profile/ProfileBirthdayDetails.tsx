@@ -12,7 +12,7 @@ export const ProfileBirthdayDetails = ({
   person: Person;
 }) => {
   const daysAway = getDaysUntil(next, today);
-  const { birthDay, birthMonth, birthYear } = person;
+  const { birthYear } = person;
   const day = next.toLocaleDateString("en-GB", {
     weekday: "long",
   });
@@ -23,7 +23,7 @@ export const ProfileBirthdayDetails = ({
           Next birthday
         </h3>
         <p className="font-serif text-xl leading-tight font-semibold">
-          {day} {birthDay} {monthNames[birthMonth - 1]}
+          {day} {next.getDate()} {monthNames[next.getMonth()]}
         </p>
         {birthYear !== null && (
           <p className="text-xs text-confetti-surface/70">

@@ -1,4 +1,5 @@
 import type { Person } from "@/lib/data/people";
+import { isBirthdayOn } from "@/lib/utils/birthdayUtils";
 
 // ---- Dates ------------------------------------------------------------------
 
@@ -26,15 +27,9 @@ export const getCalendarWeeks = (year: number, month: number): Date[][] => {
 };
 
 // ---- Birthdays --------------------------------------------------------------
-// Person.birthMonth is 1-based; Date months are 0-based, so convert with ±1
-// (lib/utils/birthdayUtils does the same when building birthday dates).
-
+// Leap-day aware: 29 February birthdays show on 28 February in other years.
 export const getBirthdaysForDate = (people: Person[], date: Date) =>
-  people.filter(
-    (person) =>
-      person.birthDay === date.getDate() &&
-      person.birthMonth === date.getMonth() + 1,
-  );
+  people.filter((person) => isBirthdayOn(person, date));
 
 export const formatBirthdayCount = (count: number) =>
   `${count} birthday${count === 1 ? "" : "s"}`;

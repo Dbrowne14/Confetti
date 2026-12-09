@@ -7,6 +7,7 @@ import { getCircleForPerson } from "@/lib/utils/circleUtils";
 import { getDaysUntil } from "@/lib/utils/dateUtils";
 import { getNextBirthday } from "@/lib/utils/birthdayUtils";
 import { useProfile } from "../profile/ProfileProvider";
+import { useToday } from "@/components/layout/TodayProvider";
 
 type NextUpProps = {
   people: Person[];
@@ -14,7 +15,7 @@ type NextUpProps = {
 };
 
 export const NextUp = ({ people, circles }: NextUpProps) => {
-  const today = new Date();
+  const today = useToday();
   // Undefined when the current circle filter leaves nobody to show.
   const next = getNextBirthday(people, today);
   const { openProfile } = useProfile();

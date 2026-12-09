@@ -10,6 +10,7 @@ import {
 } from "@/lib/utils/circleUtils";
 import { getDaysUntil } from "@/lib/utils/dateUtils";
 import { groupUpcomingBirthdays } from "./upcomingUtils";
+import { useToday } from "@/components/layout/TodayProvider";
 
 
 export const UpcomingDisplay = ({
@@ -21,7 +22,7 @@ export const UpcomingDisplay = ({
   circles: Circle[];
   selectedCircle: number | null;
 }) => {
-  const today = new Date();
+  const today = useToday();
   const upcoming = getUpcomingBirthdays(
     filterPeopleByCircle(people, selectedCircle),
     today,

@@ -11,6 +11,7 @@ import { ProfileIdentity } from "./ProfileIdentity";
 import { ProfileBirthdayDetails } from "./ProfileBirthdayDetails";
 import { deletePerson } from "@/lib/actions/deletePerson";
 import { ErrorMessage } from "../ui/ErrorMessage";
+import { useToday } from "@/components/layout/TodayProvider";
 
 export const Profile = ({
   circles,
@@ -96,7 +97,7 @@ const ProfileContent = ({
   closeProfile: () => void;
 }) => {
   const [error, setError] = useState<string | null>(null);
-  const today = new Date();
+  const today = useToday();
   const next = getNextBirthdayDate(person, today);
   const handleDelete = async () => {
     const result = await deletePerson(person.id);

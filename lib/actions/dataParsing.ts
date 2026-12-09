@@ -1,3 +1,12 @@
+import { validateBirthDate } from "@/lib/utils/birthdayUtils";
+import { getIsoDateInTimeZone, parseIsoDate } from "@/lib/utils/dateUtils";
+
+// The latest calendar date anywhere on Earth (UTC+14). Used as "today" when
+// checking that a birth date isn't in the future, so a user in any time zone
+// can save today's date.
+const getLatestToday = () =>
+  parseIsoDate(getIsoDateInTimeZone("Pacific/Kiritimati", new Date()));
+
 export const parseFormDataCircle = (formData: FormData) => {
   const nameValue = formData.get("name");
   if (typeof nameValue !== "string" || nameValue.trim() === "") {
@@ -35,33 +44,19 @@ export const parsePersonFormData = (formData: FormData) => {
       : null;
 
   const birthDay = Number(formData.get("day"));
-
-  if (!Number.isInteger(birthDay) || birthDay < 1 || birthDay > 31) {
-    throw new Error("Invalid birth day");
-  }
-
   const birthMonth = Number(formData.get("month"));
- if (
-  !Number.isInteger(birthMonth) ||
-  birthMonth < 1 ||
-  birthMonth > 12
-) {
-  throw new Error("Invalid month");
-}
-
   const yearValue = formData.get("year");
-
   const birthYear =
     typeof yearValue === "string" && yearValue.trim() !== ""
-      ? Number(yearValue)
+      ? Number(yearValue.trim())
       : null;
 
-  if (
-    birthYear !== null &&
-    (!Number.isInteger(birthYear) || birthYear < 1900)
-  ) {
-    throw new Error("Invalid year");
-  }
+  const dateError = validateBirthDate(
+    { day: birthDay, month: birthMonth, year: birthYear },
+    getLatestToday(),
+  );
+  if (dateError) throw new Error(dateError);
+
   const circleIdValue = formData.get("circleId");
 
   const circleId =

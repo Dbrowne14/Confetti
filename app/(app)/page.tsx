@@ -1,7 +1,5 @@
 import { connection } from "next/server";
 import { Calendar } from "@/components/calendar/Calendar";
-import { circles } from "@/lib/data/circles";
-import { people } from "@/lib/data/people";
 import { getPeople } from "@/lib/fetches/getPeople";
 import { getCircles } from "@/lib/fetches/getCircles";
 

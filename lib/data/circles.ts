@@ -1,25 +1,7 @@
-
-import { createClient } from "../supabase/server";
-
+// A circle, as returned from public.circles.
 export type Circle = {
   id: number;
   name: string;
-  description: string;
+  description: string | null;
   colour: string;
 };
-
-export const circles: Circle[] = [
-  {
-    id: 1,
-    name: "Family",
-    description: "Immediate and extended family",
-    colour: "#ea7862",
-  },
-  {
-    id: 2,
-    name: "Friends",
-    description: "Friends",
-    colour: "#78a08c",
-  },
-];
-
