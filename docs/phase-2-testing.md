@@ -9,12 +9,22 @@
 2. Run `supabase/migrations/20261210120000_people_circles_checks.sql`. It only
    adds checks, changes no rows, and stops without changes if any row breaks a
    rule.
-3. Verify (should list 9 constraints):
+3. Verify: the query lists every check on both tables. The 9 added here show
+   `added_in_phase_2 = true`; any `false` rows are older checks from the
+   original schema (e.g. `people_birth_month_check`) and can stay.
 
    ```sql
-   select conrelid::regclass, conname from pg_constraint
-   where contype = 'c' and conrelid in ('public.people'::regclass, 'public.circles'::regclass)
-   order by 1, 2;
+   select conrelid::regclass as table_name, conname,
+          conname in (
+            'people_first_name_length','people_surname_length','people_birth_month_range',
+            'people_birth_year_range','people_birth_day_valid','people_gift_notes_length',
+            'circles_name_length','circles_colour_hex','circles_description_length'
+          ) as added_in_phase_2,
+          pg_get_constraintdef(oid) as definition
+   from pg_constraint
+   where contype = 'c'
+     and conrelid in ('public.people'::regclass, 'public.circles'::regclass)
+   order by added_in_phase_2 desc, 1, 2;
    ```
 
 The app works before the migration too. The migration makes the same rules

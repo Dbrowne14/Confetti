@@ -92,7 +92,8 @@ alter table public.circles
 
 commit;
 
--- Check: should list the nine new constraints.
+-- Check: the nine constraints above should be listed (older checks from the
+-- original schema may appear too).
 -- select conrelid::regclass, conname from pg_constraint
 -- where conname like 'people\_%' escape '\' and contype = 'c'
 --    or conname like 'circles\_%' escape '\' and contype = 'c';
