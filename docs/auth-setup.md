@@ -276,60 +276,60 @@ dashboard (see "Temporary email restrictions").
       it, resend shows the green banner and restarts the countdown
 - [x] "Change email" returns to the form with name and email kept, password empty
 - [x] Verification link → "You're verified" → Continue → Calendar
-- [ ] Opening the same link again → Log in with "That link has expired or was
+- [x] Opening the same link again → Log in with "That link has expired or was
       already used"
 - [x] Logging in before verifying → "Check your inbox" with a working Resend
-- [ ] Signing up with an address that already has a verified account shows the
+- [x] Signing up with an address that already has a verified account shows the
       same "Check your inbox", and that inbox gets "You already have a Confetti
       account"; its link logs in and opens Calendar. After 60 s, "Resend email"
       sends that email again (not a verification email)
-- [ ] Signing up again with an address that was never verified sends the
+- [x] Signing up again with an address that was never verified sends the
       verification email again
 - [x] Account → name and time zone match what was entered/detected
 
 **Log in**
-- [ ] Wrong password and unknown email show the same banner; password field red
-- [ ] Button shows "Logging in…" with spinner; fields locked
+- [x] Wrong password and unknown email show the same banner; password field red
+- [x] Button shows "Logging in…" with spinner; fields locked
 - [ ] Show/Hide toggles; Return/Go on the keyboard submits
-- [ ] Signed in → visiting /login, /signup goes to Calendar
-- [ ] Session survives closing and reopening the browser
+- [x] Signed in → visiting /login, /signup goes to Calendar
+- [x] Session survives closing and reopening the browser
 
 **Password recovery**
-- [ ] "Forgot password?" prefills the email typed on Log in
-- [ ] Known and unknown emails both show the same "Check your inbox"
-- [ ] Reset link → "Choose a new password" (no back button)
-- [ ] While on that screen, typing `/`, `/account` etc. in the address bar
+- [x] "Forgot password?" prefills the email typed on Log in
+- [x] Known and unknown emails both show the same "Check your inbox"
+- [x] Reset link → "Choose a new password" (no back button)
+- [x] While on that screen, typing `/`, `/account` etc. in the address bar
       returns to "Choose a new password"
-- [ ] Mismatched confirmation → "Passwords don't match."
-- [ ] Update → "Password updated"; a second browser signed in as the same user
+- [x] Mismatched confirmation → "Passwords don't match."
+- [x] Update → "Password updated"; a second browser signed in as the same user
       is signed out once its access token next refreshes (up to 1 hour)
-- [ ] Old / used / expired link → "This link has expired" → "Send a new link"
+- [x] Old / used / expired link → "This link has expired" → "Send a new link"
 
 **Account**
-- [ ] Avatar at top right on phones and next to "+ Add birthday" on desktop
-- [ ] Phone: Account has its own back bar and no tab bar; Back returns
-- [ ] Edit name (sheet on phone, modal on desktop) → toast, header initials update
-- [ ] Time zone picker usable at 320 px; saving updates the row label
-- [ ] Change password: button disabled until all rules pass and confirmation
+- [x] Avatar at top right on phones and next to "+ Add birthday" on desktop
+- [x] Phone: Account has its own back bar and no tab bar; Back returns
+- [x] Edit name (sheet on phone, modal on desktop) → toast, header initials update
+- [x] Time zone picker usable at 320 px; saving updates the row label
+- [x] Change password: button disabled until all rules pass and confirmation
       matches; wrong current password → "That's not your current password.";
       success → back to Account with "Password updated" toast; other sessions
       signed out
-- [ ] Escape / ✕ / backdrop close the desktop modals; browser Back closes panels
-- [ ] Log out → Log in; Back button doesn't show app data
+- [x] Escape / ✕ / backdrop close the desktop modals; browser Back closes panels
+- [x] Log out → Log in; Back button doesn't show app data
 
 **Delete account** (only after `ACCOUNT_DELETION_ENABLED=true`)
-- [ ] Counts match the user's birthdays and circles
-- [ ] Button disabled until a password is entered; wrong password → field error
-- [ ] While deleting: spinner, sheet/modal can't be closed
-- [ ] Success → Log in with "Your account and all its data have been deleted."
-- [ ] Logging in again with that account fails; B's data is untouched
-- [ ] In Supabase: no `auth.users`, `profiles`, `people` or `circles` rows left
+- [x] Counts match the user's birthdays and circles
+- [x] Button disabled until a password is entered; wrong password → field error
+- [x] While deleting: spinner, sheet/modal can't be closed
+- [x] Success → Log in with "Your account and all its data have been deleted."
+- [x] Logging in again with that account fails; B's data is untouched
+- [x] In Supabase: no `auth.users`, `profiles`, `people` or `circles` rows left
       for the deleted user ID
 
 **Isolation and regression**
-- [ ] A never sees B's birthdays or circles on Calendar, Upcoming, Circles
-- [ ] Add / edit / delete birthday and circle still work for both accounts
-- [ ] Reminders page unchanged
+- [x] A never sees B's birthdays or circles on Calendar, Upcoming, Circles
+- [x] Add / edit / delete birthday and circle still work for both accounts
+- [x] Reminders page unchanged
 
 ---
 
