@@ -39,12 +39,30 @@ from auth.users;            -- the two numbers should match
 Until the migration runs, the app still works: Account falls back to the
 sign-up name and UTC, but saving the name or time zone will show an error.
 
-### 1c. Check data isolation
+### 1c. Cascade user data and lock circles to their owner
 
-With at least two users, run `supabase/tests/rls_isolation.sql`. It acts as
+Schema review (9 Dec 2026): `people.user_id` and `circles.user_id` reference
+`auth.users` with no `on delete` action, `people.circle_id` has no ownership
+check, there are no other public tables, no triggers, and no owned Storage
+objects. Run, in this order:
+
+1. `supabase/migrations/20261209120000_cascade_user_data.sql`: makes both
+   `user_id` foreign keys `on delete cascade` and indexes the foreign-key
+   columns. Account deletion depends on this; without it, deleting fails
+   safely and nothing is removed.
+2. `supabase/migrations/20261209120100_people_circle_ownership.sql`: a person
+   can only be put in a circle with the same owner. It stops without changes
+   if existing rows break the rule.
+
+### 1d. Check data isolation
+
+You need a second user. Dashboard → Authentication → Users → Add user →
+Create new user (tick Auto Confirm). Then, with at least two users, run
+`supabase/tests/rls_isolation.sql`. It acts as
 one user against the other's rows inside a transaction that is rolled back.
-It should finish with `RLS isolation checks passed`. Review any `FINDING`
-notices.
+It should finish with `RLS isolation checks passed`. After 1c it should also
+print `OK: assigning a person to another user's circle is blocked`. A `FINDING`
+notice means 1c step 2 hasn't been applied.
 
 ---
 
@@ -55,7 +73,7 @@ notices.
 | `NEXT_PUBLIC_SUPABASE_URL` | already set | Project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | already set | Browser-safe key |
 | `SUPABASE_SECRET_KEY` | **new, server-only** | Deleting the auth user |
-| `ACCOUNT_DELETION_ENABLED` | **new, server-only** | Leave unset until the schema review is done; then `true` |
+| `ACCOUNT_DELETION_ENABLED` | **new, server-only** | `true` once steps 1b–1d are done |
 
 Never add a `NEXT_PUBLIC_` prefix to the secret key. It is only read in
 `lib/supabase/admin.ts`, which imports `server-only` so the build fails if a
@@ -69,12 +87,12 @@ own) → copy.
 
 ```
 SUPABASE_SECRET_KEY=<paste here, not in chat>
-# ACCOUNT_DELETION_ENABLED=true   # only after approval
+ACCOUNT_DELETION_ENABLED=true   # only after steps 1b–1d
 ```
 
 **Vercel:** Project → Settings → Environment Variables → add
 `SUPABASE_SECRET_KEY` for Production and Preview, tick **Sensitive** → redeploy.
-Add `ACCOUNT_DELETION_ENABLED=true` the same way when approved.
+Add `ACCOUNT_DELETION_ENABLED=true` the same way once steps 1b–1d are done.
 
 ---
 

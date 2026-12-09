@@ -48,26 +48,20 @@ export const deleteAccount = async (
     };
   }
 
-  // 3. Delete the user's data, then the auth user. Explicit deletes cover the
-  //    data whether or not the foreign keys cascade; profiles cascades from
-  //    auth.users. Deleting the auth user also removes every session and
-  //    refresh token, signing out all devices.
-  const admin = createAdminClient();
-  for (const table of ["people", "circles"] as const) {
-    const { error } = await admin.from(table).delete().eq("user_id", user.id);
-    if (error) {
-      console.error(`deleteAccount: ${table} delete failed`, error.code, error.message);
-      return {
-        formError: "We couldn’t delete your account just now. Please try again.",
-        at: Date.now(),
-      };
-    }
-  }
-  const { error: deleteError } = await admin.auth.admin.deleteUser(user.id);
+  // 3. Delete the auth user. people, circles and profiles reference
+  //    auth.users ON DELETE CASCADE (migrations 20261208120000 and
+  //    20261209120000), so all of the user's data goes in the same database
+  //    transaction: it either all goes or nothing changes. Without those
+  //    migrations the foreign keys block the delete and nothing is removed.
+  //    Deleting the auth user also removes every session and refresh token,
+  //    signing out all devices.
+  const { error: deleteError } = await createAdminClient().auth.admin.deleteUser(
+    user.id,
+  );
   if (deleteError) {
     console.error("deleteAccount: auth delete failed", deleteError.code, deleteError.message);
     return {
-      formError: "We couldn’t finish deleting your account. Please try again.",
+      formError: "We couldn’t delete your account just now. Please try again.",
       at: Date.now(),
     };
   }
