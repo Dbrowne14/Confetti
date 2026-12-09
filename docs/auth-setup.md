@@ -206,6 +206,19 @@ long as it is in the Redirect URLs list.
 <p>If you didn't ask for this, you can ignore this email. Your password won't change.</p>
 ```
 
+**Magic Link** — subject `You already have a Confetti account`. The app only
+uses this email when someone signs up with an address that already has a
+verified account, so they always get an email without the sign-up screen
+revealing that the account exists. Its link logs them in.
+
+```html
+<h2>You already have a Confetti account</h2>
+<p>Someone tried to create a Confetti account with this email address. You already have one, so there's nothing new to set up.</p>
+<p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=magiclink">Log in to Confetti</a></p>
+<p>The link works once and expires in 1 hour. Forgotten your password? Use "Forgot password?" on the Log in screen.</p>
+<p>If this wasn't you, you can ignore this email. Your account hasn't changed.</p>
+```
+
 ---
 
 ## Temporary email restrictions (until a domain is verified)
@@ -219,7 +232,8 @@ What you'll see for any other address:
 
 | Flow | What happens |
 |---|---|
-| Sign up | Supabase reports an email-sending error; the form shows "We couldn't create your account just now." If an unconfirmed user appears under Authentication → Users anyway, delete it. |
+| Sign up (new address) | Supabase reports an email-sending error; the form shows "We couldn't create your account just now." If an unconfirmed user appears under Authentication → Users anyway, delete it. |
+| Sign up (address with an account) | Shows "Check your inbox" as designed, but the "You already have a Confetti account" email doesn't arrive. |
 | Resend verification email | Shows "Sent again" as designed (it doesn't reveal send failures), but nothing arrives. |
 | Forgot password | Shows "Check your inbox" as designed (it never reveals whether an account exists), but nothing arrives. The server log shows the send error. |
 | Log in, Account, change password, log out, delete account | Unaffected (no email involved). |
@@ -255,18 +269,23 @@ done, run the email steps with the Resend inbox only and create B in the
 dashboard (see "Temporary email restrictions").
 
 **Sign up and verification**
-- [ ] Sign up with a bad email → error under the field on blur and on submit
-- [ ] Password rules tick live; short / no-number password blocks submit
-- [ ] Valid sign-up → "Check your inbox" shows the address
-- [ ] "Resend email" is disabled with a countdown for 60 s after sign-up; after
+- [x] Sign up with a bad email → error under the field on blur and on submit
+- [x] Password rules tick live; short / no-number password blocks submit
+- [x] Valid sign-up → "Check your inbox" shows the address
+- [x] "Resend email" is disabled with a countdown for 60 s after sign-up; after
       it, resend shows the green banner and restarts the countdown
-- [ ] "Change email" returns to the form with name and email kept, password empty
-- [ ] Verification link → "You're verified" → Continue → Calendar
+- [x] "Change email" returns to the form with name and email kept, password empty
+- [x] Verification link → "You're verified" → Continue → Calendar
 - [ ] Opening the same link again → Log in with "That link has expired or was
       already used"
-- [ ] Logging in before verifying → "Check your inbox" with a working Resend
-- [ ] Signing up with an existing address shows the same "Check your inbox"
-- [ ] Account → name and time zone match what was entered/detected
+- [x] Logging in before verifying → "Check your inbox" with a working Resend
+- [ ] Signing up with an address that already has a verified account shows the
+      same "Check your inbox", and that inbox gets "You already have a Confetti
+      account"; its link logs in and opens Calendar. After 60 s, "Resend email"
+      sends that email again (not a verification email)
+- [ ] Signing up again with an address that was never verified sends the
+      verification email again
+- [x] Account → name and time zone match what was entered/detected
 
 **Log in**
 - [ ] Wrong password and unknown email show the same banner; password field red
@@ -315,6 +334,14 @@ dashboard (see "Temporary email restrictions").
 ---
 
 ## Known limitations (accepted for this phase)
+
+- **Signing up with an existing address:** the screen never says "account
+  already exists" (that would let anyone check whether an email uses
+  Confetti). Instead the owner gets a "You already have a Confetti account"
+  email with a login link. Anyone who types your address into Sign up causes
+  that email, just as with "Forgot password?". The extra email request makes
+  that sign-up slightly slower, a timing difference that's hard to
+  exploit given network noise and Supabase's sign-up rate limits.
 
 - **Abandoned unconfirmed accounts:** "Change email" during verification starts
   a new sign-up; the first, unconfirmed `auth.users` row stays. It can't sign

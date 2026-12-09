@@ -12,6 +12,7 @@ import {
 import { DEFAULT_TIME_ZONE, isValidTimeZone } from "@/lib/utils/timeZoneUtils";
 import { setPendingSignup } from "@/lib/auth/flowCookies";
 import { getAuthConfirmUrl } from "@/lib/auth/origin";
+import { sendExistingAccountEmail } from "@/lib/auth/existingAccount";
 import { FormState } from "../formState";
 
 export type SignUpField = "name" | "email" | "password";
@@ -78,8 +79,21 @@ export const signUp = async (
   // must keep it on (see docs/auth-setup.md).
   if (data.session) redirect("/");
 
-  // With confirmation on, Supabase answers the same way for new and existing
-  // addresses, so this screen never reveals whether an account exists.
-  await setPendingSignup({ email, name, sentAt: Date.now() });
+  // With confirmation on, Supabase answers an address that already has a
+  // verified account with a made-up user that has no identities, and sends
+  // nothing. Send the owner a "you already have an account" email instead, so
+  // every sign-up gets an email. The next screen is the same either way, so
+  // it never reveals whether an account exists. (An existing unverified
+  // address gets its verification email again from Supabase itself.)
+  if (data.user && data.user.identities?.length === 0) {
+    await sendExistingAccountEmail(supabase, email);
+  }
+
+  await setPendingSignup({
+    email,
+    name,
+    sentAt: Date.now(),
+    userId: data.user?.id,
+  });
   redirect("/signup/check-email");
 };

@@ -20,7 +20,15 @@ const baseOptions = {
   maxAge: ONE_HOUR,
 };
 
-export type PendingSignup = { email: string; name: string; sentAt: number | null };
+export type PendingSignup = {
+  email: string;
+  name: string;
+  sentAt: number | null;
+  // The ID from Supabase's sign-up reply. For an address that already has a
+  // verified account it's a made-up ID, indistinguishable from a real one, so
+  // the cookie doesn't reveal whether an account exists.
+  userId?: string;
+};
 export type PendingReset = { email: string; sentAt: number | null };
 
 const read = async <T>(name: string): Promise<T | null> => {

@@ -8,6 +8,11 @@ import {
   setPendingSignup,
 } from "@/lib/auth/flowCookies";
 import { getAuthConfirmUrl } from "@/lib/auth/origin";
+import {
+  lookUpPendingAccount,
+  sendExistingAccountEmail,
+} from "@/lib/auth/existingAccount";
+import { chooseResendEmail } from "@/lib/auth/resendChoice";
 import { FormState } from "../formState";
 
 export const resendVerification = async (): Promise<FormState> => {
@@ -19,12 +24,25 @@ export const resendVerification = async (): Promise<FormState> => {
   const waiting = cooldownFrom(pending.sentAt);
   if (waiting > 0) return { cooldownSeconds: waiting, at: Date.now() };
 
+  // Send whichever email the original sign-up sent: the verification email,
+  // or "you already have an account" for an existing verified address. The
+  // reply below is the same either way.
   const supabase = await createClient();
-  const { error } = await supabase.auth.resend({
-    type: "signup",
-    email: pending.email,
-    options: { emailRedirectTo: await getAuthConfirmUrl() },
-  });
+  const choice = chooseResendEmail(
+    await lookUpPendingAccount(pending.userId),
+    pending.email,
+  );
+  let error;
+  if (choice === "existing-account") {
+    error = await sendExistingAccountEmail(supabase, pending.email);
+  } else {
+    ({ error } = await supabase.auth.resend({
+      type: "signup",
+      email: pending.email,
+      options: { emailRedirectTo: await getAuthConfirmUrl() },
+    }));
+    if (error) console.error("resend signup failed", error.code, error.message);
+  }
 
   if (error && (error.status === 429 || error.code?.startsWith("over_"))) {
     return {
@@ -34,7 +52,6 @@ export const resendVerification = async (): Promise<FormState> => {
       at: Date.now(),
     };
   }
-  if (error) console.error("resend signup failed", error.code, error.message);
 
   await setPendingSignup({ ...pending, sentAt: Date.now() });
   return {
