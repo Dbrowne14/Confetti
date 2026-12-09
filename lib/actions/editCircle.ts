@@ -1,34 +1,35 @@
-'use server';
-import { revalidatePath } from "next/cache";
-import { createClient } from "../supabase/server";
-import { parseFormDataCircle } from "./dataParsing";
-import { ActionResult } from "./actionResult";
+"use server";
+
+import { isValidId, parseCircleFormData } from "./dataParsing";
+import type { ActionResult } from "./actionResult";
+import {
+  databaseError,
+  failed,
+  getSignedInClient,
+  ok,
+  SESSION_ENDED,
+  DUPLICATE_CIRCLE,
+  CIRCLE_GONE,
+} from "./actionHelpers";
 
 export const editCircle = async (
   circleId: number,
   formData: FormData,
 ): Promise<ActionResult> => {
-  const supabase = await createClient();
+  if (!isValidId(circleId)) return failed(CIRCLE_GONE);
+  const { supabase, userId } = await getSignedInClient();
+  if (!userId) return failed(SESSION_ENDED);
 
-  const { name, colour, description } = parseFormDataCircle(formData);
+  const parsed = parseCircleFormData(formData);
+  if (!parsed.ok) return failed(parsed.error);
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("circles")
-    .update({ name: name, colour: colour, description: description })
-    .eq("id", circleId);
-
-  if (error?.code === "23505") {
-    return {
-      success: false,
-      error: "You already have a circle with this name.",
-    };
-  }
-  if (error) {
-    throw new Error(`Unable to update database, error:${error.message}`);
-  }
-  revalidatePath("/");
-  return {
-    success: true,
-    error: null,
-  };
+    .update(parsed.data)
+    .eq("id", circleId)
+    .eq("user_id", userId)
+    .select("id");
+  if (error) return databaseError("editCircle", error, { duplicate: DUPLICATE_CIRCLE });
+  if (data.length === 0) return failed(CIRCLE_GONE);
+  return ok();
 };

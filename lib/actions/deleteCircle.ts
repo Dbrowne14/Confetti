@@ -1,28 +1,30 @@
 "use server";
 
-import { createClient } from "../supabase/server";
-import { revalidatePath } from "next/cache";
-import { ActionResult } from "./actionResult";
+import { isValidId } from "./dataParsing";
+import type { ActionResult } from "./actionResult";
+import {
+  databaseError,
+  failed,
+  getSignedInClient,
+  ok,
+  SESSION_ENDED,
+  CIRCLE_GONE,
+} from "./actionHelpers";
 
-export const deleteCircle = async (
-  circleId: number,
-): Promise<ActionResult> => {
-  const supabase = await createClient();
-  if (!Number.isInteger(circleId) || circleId < 1) {
-    throw new Error("Invalid circleId");
-  }
+// Deletes the circle only. Its people stay, as Uncategorised: the foreign key
+// is ON DELETE SET NULL (circle_id) (migration 20261209120100).
+export const deleteCircle = async (circleId: number): Promise<ActionResult> => {
+  if (!isValidId(circleId)) return failed(CIRCLE_GONE);
+  const { supabase, userId } = await getSignedInClient();
+  if (!userId) return failed(SESSION_ENDED);
 
-  const { error } = await supabase.from("circles").delete().eq("id", circleId);
-
-  if (error) {
-    return {
-      success: false,
-      error: error.message,
-    };
-  }
-  revalidatePath("/");
-  return {
-    success: true,
-    error: null,
-  };
+  const { data, error } = await supabase
+    .from("circles")
+    .delete()
+    .eq("id", circleId)
+    .eq("user_id", userId)
+    .select("id");
+  if (error) return databaseError("deleteCircle", error);
+  if (data.length === 0) return failed(CIRCLE_GONE);
+  return ok();
 };

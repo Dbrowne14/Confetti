@@ -10,7 +10,8 @@ import { useProfile } from "./ProfileProvider";
 import { ProfileIdentity } from "./ProfileIdentity";
 import { ProfileBirthdayDetails } from "./ProfileBirthdayDetails";
 import { deletePerson } from "@/lib/actions/deletePerson";
-import { ErrorMessage } from "../ui/ErrorMessage";
+import { ConfirmDialog } from "../ui/ConfirmDialog";
+import { GiftNotes } from "./GiftNotes";
 import { useToday } from "@/components/layout/TodayProvider";
 
 export const Profile = ({
@@ -96,16 +97,14 @@ const ProfileContent = ({
   circles: Circle[];
   closeProfile: () => void;
 }) => {
-  const [error, setError] = useState<string | null>(null);
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const today = useToday();
   const next = getNextBirthdayDate(person, today);
+  const fullName = [person.firstName, person.surname].filter(Boolean).join(" ");
+
   const handleDelete = async () => {
     const result = await deletePerson(person.id);
-    if (!result.success) {
-      setError(result.error);
-      return;
-    }
-    closeProfile();
+    return result.success ? null : result.error;
   };
 
   return (
@@ -115,31 +114,42 @@ const ProfileContent = ({
         <ProfileIdentity person={person} circles={circles} />
         <ProfileBirthdayDetails next={next} today={today} person={person} />
 
-        {/* Reminders, gift notes and delete are presentational until the
-            backend exists: no state, persistence or deletion behind them. */}
+        {/* Presentational until reminders are built (Phase 7). */}
         <ProfileSection label="Reminders">
           <ReminderOptions />
         </ProfileSection>
 
         <ProfileSection label="Gift notes">
-          <textarea
-            readOnly
-            aria-label="Gift notes"
-            value={person.giftNotes ?? ""}
-            placeholder="No gift notes yet"
-            className="max-h-60 min-h-20 w-full resize-y rounded-xl border border-confetti-border bg-confetti-surface px-3 py-2.5 text-sm text-confetti-ink placeholder:text-confetti-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-confetti-ink"
+          <GiftNotes
+            key={person.id}
+            personId={person.id}
+            firstName={person.firstName}
+            savedNotes={person.giftNotes}
           />
         </ProfileSection>
 
         <button
           type="button"
-          className="self-start text-sm font-semibold text-confetti-danger"
-          onClick={handleDelete}
+          className="-mx-2 min-h-11 self-start rounded-lg px-2 text-sm font-semibold text-confetti-danger transition-colors hover:text-confetti-danger/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-confetti-ink"
+          onClick={() => setIsConfirmingDelete(true)}
         >
           Delete {person.firstName}
         </button>
-        {error && <ErrorMessage message={error} />}
       </div>
+      <ConfirmDialog
+        isOpen={isConfirmingDelete}
+        onClose={() => setIsConfirmingDelete(false)}
+        title={`Delete ${fullName}?`}
+        confirmLabel="Delete birthday"
+        pendingLabel="Deleting…"
+        onConfirm={handleDelete}
+        onConfirmed={closeProfile}
+      >
+        <p className="text-confetti-muted">
+          Their birthday{person.giftNotes ? " and gift notes" : ""} will be
+          removed from Confetti. This can’t be undone.
+        </p>
+      </ConfirmDialog>
     </>
   );
 };

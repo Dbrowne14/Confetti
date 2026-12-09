@@ -54,6 +54,9 @@ export const BirthdayFields = ({
           placeHolder="Year"
           className="w-20"
           defaultValue={birthYearDefault ?? ""}
+          maxLength={4}
+          inputMode="numeric"
+          autoComplete="off"
         />
       </div>
       <p className="text-[11px] text-confetti-muted">

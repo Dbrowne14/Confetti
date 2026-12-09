@@ -10,10 +10,10 @@ import {
 import { CircleOptions } from "./CircleOptions";
 import { ReminderOptions } from "@/components/ui/ReminderOptions";
 import { FormSection, fieldBase } from "@/components/ui/FormSection";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { Circle } from "@/lib/data/circles";
 import { addPerson } from "@/lib/actions/addPerson";
-import { ErrorMessage } from "../ui/ErrorMessage";
+import { Banner } from "@/components/auth/Banner";
 
 export const AddBirthday = ({ circles }: { circles: Circle[] }) => {
   const { closeBirthdayForm, initialCircleId } = useBirthdayForm();
@@ -21,17 +21,21 @@ export const AddBirthday = ({ circles }: { circles: Circle[] }) => {
     initialCircleId,
   );
   const [error, setError] = useState<string|null>(null);
-  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
+  const [pending, startTransition] = useTransition();
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-
+    if (pending) return;
     const formData = new FormData(event.currentTarget);
 
-    const result = await addPerson(formData);
-    if (!result.success) {
-      setError(result.error);
-      return;
-    }
-    closeBirthdayForm();
+    startTransition(async () => {
+      setError(null);
+      const result = await addPerson(formData);
+      if (!result.success) {
+        setError(result.error);
+        return;
+      }
+      closeBirthdayForm();
+    });
   };
   return (
     <form
@@ -39,8 +43,19 @@ export const AddBirthday = ({ circles }: { circles: Circle[] }) => {
       className="flex min-h-0 flex-1 flex-col"
       onSubmit={handleSubmit}
     >
-      <BirthdayFormHeader title="Add birthday" onClose={closeBirthdayForm} />
-      <div className="flex min-h-0 flex-col gap-5 overflow-y-auto px-5 pt-5 pb-8">
+      <BirthdayFormHeader title="Add birthday" onClose={closeBirthdayForm}
+        pending={pending}
+      />
+      {/* Above the scrolling fields so it's seen without scrolling. */}
+      {error && (
+        <div className="shrink-0 px-5 pt-4">
+          <Banner tone="error">{error}</Banner>
+        </div>
+      )}
+      <fieldset
+        disabled={pending}
+        className="flex min-h-0 min-w-0 flex-col gap-5 overflow-y-auto px-5 pt-5 pb-8"
+      >
         <FormSection label="Name">
           <NameField />
         </FormSection>
@@ -65,12 +80,12 @@ export const AddBirthday = ({ circles }: { circles: Circle[] }) => {
           <textarea
             id="giftNotes"
             name="giftNotes"
+            maxLength={2000}
             placeholder="Gift ideas, things they’ve mentioned..."
             className={`${fieldBase} max-h-48 min-h-20 resize-y py-2.5`}
           />
         </FormSection>
-        {error && <ErrorMessage message={error} />}
-      </div>
+      </fieldset>
     </form>
   );
 };

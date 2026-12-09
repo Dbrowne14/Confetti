@@ -97,6 +97,8 @@ export const BottomSheet = ({
   // sheet, so when sheets stack only the top one responds.
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
+      // Only the top layer closes (e.g. a confirmation over the Profile drawer).
+      event.stopPropagation();
       onClose();
       return;
     }

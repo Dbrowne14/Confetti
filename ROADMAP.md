@@ -42,10 +42,10 @@ Outstanding from Phase 1 (accepted):
 
 Approved plan:
 1. [x] `ROADMAP.md` and development principles in `CLAUDE.md`.
-2. [ ] Shared date logic with tests: leap-day rule, date validation, "today"
+2. [x] Shared date logic with tests: leap-day rule, date validation, "today"
    in the user's saved time zone, Upcoming grouping fix.
-3. [ ] Database checks: reject impossible dates and out-of-range years.
-4. [ ] Server Actions: consistent results, friendly errors, "not found" when
+3. [x] Database checks: reject impossible dates and out-of-range years.
+4. [x] Server Actions: consistent results, friendly errors, "not found" when
    nothing changed; pending states; confirmation before destructive actions;
    gift notes editable on the profile.
 5. [ ] Error/loading routes, empty states, accessibility pass, remove sample
@@ -60,7 +60,7 @@ Approved plan:
 | Dec 2026 | Account deletion = delete auth user; data cascades in one transaction | All-or-nothing deletion |
 | Dec 2026 | 29 Feb birthdays are shown on **28 Feb** in non-leap years | Most common expectation; stays in February |
 | Dec 2026 | "Today" is taken from the **time zone saved on Account** (`profiles.time_zone`), not the device or server | Same result on every device and on the server; reminders (Phase 7) will use the same zone |
-| Dec 2026 | Gift notes are edited **on the profile** (their own section and Server Action), not in the birthday form | Profile becomes the home for gifts, so AI gift suggestions and structured gift ideas can grow there later without touching the birthday form |
+| Dec 2026 | Gift notes are edited **on the profile** (own section and Server Action `updateGiftNotes`). Add birthday keeps an optional notes field for quick capture; Edit birthday no longer has one | Profile becomes the home for gifts, so AI gift suggestions and structured gift ideas (likely a separate `gift_ideas` table) can grow there without touching the birthday form |
 
 ## Known issues
 

@@ -47,7 +47,9 @@ export const CircleColour = ({ initialColour }: { initialColour?: string }) => {
         <input
           id="circle-colour"
           type="color"
-          name="colour"
+          // Only submitted once picked: an untouched colour input would
+          // otherwise send #000000 and create a black circle.
+          name={colour ? "colour" : undefined}
           value={colour}
           onChange={(e) => setColour(e.target.value)}
           className="sr-only "
