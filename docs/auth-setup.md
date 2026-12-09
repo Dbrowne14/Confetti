@@ -290,7 +290,7 @@ dashboard (see "Temporary email restrictions").
 **Log in**
 - [x] Wrong password and unknown email show the same banner; password field red
 - [x] Button shows "Logging in…" with spinner; fields locked
-- [ ] Show/Hide toggles; Return/Go on the keyboard submits
+- [x] Show/Hide toggles; Return/Go on the keyboard submits
 - [x] Signed in → visiting /login, /signup goes to Calendar
 - [x] Session survives closing and reopening the browser
 

@@ -1,0 +1,68 @@
+# Confetti — Roadmap
+
+Tracks progress against `docs/ai_workflow_instructions.md`. Updated at the end
+of each phase or milestone.
+
+## Status
+
+| Phase | Status |
+|---|---|
+| 0 — Understand the existing application | Done |
+| 1 — Complete web authentication | **Done** (9 Dec 2026) |
+| 2 — Complete and stabilise the web application | **In progress** |
+| 3 — Shared architecture and repository preparation | Not started |
+| 4 — Native mobile application foundation | Not started |
+| 5 — Mobile authentication | Not started |
+| 6 — Mobile feature parity | Not started |
+| 7 — Birthday reminders and notifications | Not started |
+| 8 — Production readiness | Not started |
+| 9 — Testing and beta distribution | Not started |
+| 10 — Public release | Not started |
+
+## Phase 1 — Complete web authentication (done)
+
+- Sign up, email verification, log in, log out, forgotten password, reset,
+  persistent sessions, redirects, account settings (name, time zone), change
+  password, account deletion.
+- `profiles` table (owner-only RLS, created by trigger at sign-up).
+- User data cascades from `auth.users`; people can only be placed in circles
+  with the same owner (composite foreign key).
+- RLS isolation script (`supabase/tests/rls_isolation.sql`) run with two users.
+- Supabase Auth, Resend SMTP (test sender), templates and redirect URLs
+  configured; `SUPABASE_SECRET_KEY` and `ACCOUNT_DELETION_ENABLED` set locally
+  and on Vercel.
+- Manual end-to-end checklist in `docs/auth-setup.md` fully ticked.
+
+Outstanding from Phase 1 (accepted):
+- Auth emails only reach the Resend account's inbox until a sending domain is
+  verified (`docs/auth-setup.md` step 4b).
+- Unconfirmed, abandoned sign-ups are not cleaned up yet.
+
+## Phase 2 — Complete and stabilise the web application (in progress)
+
+Approved plan:
+1. [x] `ROADMAP.md` and development principles in `CLAUDE.md`.
+2. [ ] Shared date logic with tests: leap-day rule, date validation, "today"
+   in the user's saved time zone, Upcoming grouping fix.
+3. [ ] Database checks: reject impossible dates and out-of-range years.
+4. [ ] Server Actions: consistent results, friendly errors, "not found" when
+   nothing changed; pending states; confirmation before destructive actions;
+   gift notes editable on the profile.
+5. [ ] Error/loading routes, empty states, accessibility pass, remove sample
+   data, duplicate fetches and debug logging.
+6. [ ] Checks and a manual test checklist.
+
+## Technical decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| Dec 2026 | Server Actions for all writes; RLS as the security boundary | Server-side checks, no privileged keys in the browser |
+| Dec 2026 | Account deletion = delete auth user; data cascades in one transaction | All-or-nothing deletion |
+| Dec 2026 | 29 Feb birthdays are shown on **28 Feb** in non-leap years | Most common expectation; stays in February |
+| Dec 2026 | "Today" is taken from the **time zone saved on Account** (`profiles.time_zone`), not the device or server | Same result on every device and on the server; reminders (Phase 7) will use the same zone |
+| Dec 2026 | Gift notes are edited **on the profile** (their own section and Server Action), not in the birthday form | Profile becomes the home for gifts, so AI gift suggestions and structured gift ideas can grow there later without touching the birthday form |
+
+## Known issues
+
+- Reminders page and the profile's reminder options are presentational only
+  (Phase 7).
