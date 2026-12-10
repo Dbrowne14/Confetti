@@ -1,11 +1,10 @@
 "use server";
+import { CIRCLE_GONE_CHOOSE } from "@confetti/core/errors";
 
 import { toPersonColumns } from "@confetti/core/database";
 import { parseNewPersonFormData } from "./dataParsing";
 import type { ActionResult } from "./actionResult";
 import { databaseError, failed, getSignedInClient, ok, SESSION_ENDED } from "./actionHelpers";
-
-const circleGone = "That circle no longer exists. Choose another.";
 
 export const addPerson = async (formData: FormData): Promise<ActionResult> => {
   const { supabase, userId } = await getSignedInClient();
@@ -20,6 +19,6 @@ export const addPerson = async (formData: FormData): Promise<ActionResult> => {
     ...toPersonColumns(details),
     gift_notes: giftNotes,
   });
-  if (error) return databaseError("addPerson", error, { foreignKey: circleGone });
+  if (error) return databaseError("addPerson", error, { foreignKey: CIRCLE_GONE_CHOOSE });
   return ok();
 };
