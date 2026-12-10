@@ -21,6 +21,11 @@ Each time:
 4. Saving a file reloads the app on the phone. Shake the phone to open the
    developer menu (reload, performance monitor).
 
+Open the project from the **Camera** QR scan, not from inside Expo Go: Expo
+Go's home screen says to sign in to Expo Go and Expo CLI, but that only adds
+a project list and isn't needed. If iOS asks to let Expo Go find devices on
+the local network, allow it (Settings → Privacy & Security → Local Network).
+
 If the phone can't connect (guest or office Wi-Fi often blocks it), stop
 the server and run `pnpm --filter @confetti/mobile exec expo start --tunnel`.
 Expo may ask to install its tunnel helper the first time.
