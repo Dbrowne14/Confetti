@@ -115,6 +115,31 @@ Waiting on the owner:
   passed (10 Dec 2026).
 - [x] Review and merge: merged (PR #3).
 
+## Phase 5 — Mobile authentication (in review)
+
+Owner decisions (10 Dec 2026): emails carry a code for the app alongside the
+web link; account deletion runs on a web app endpoint.
+
+1. [x] Supabase client in the app (publishable key, shared `Database`
+   type); session in the Keychain/Keystore; foreground token refresh.
+2. [x] Protected navigation (`Stack.Protected`): auth screens, app, and a
+   locked password-reset state.
+3. [x] Log in, sign up, verify with code, resend with cooldown, forgot
+   password, reset code, choose a new password; web rules and messages.
+4. [x] Account: name, time zone, change password, log out, delete account.
+5. [x] `POST /api/account/delete` on the web (token-verified, password
+   re-checked, shared with the web's delete action).
+6. [x] Checks: typecheck, lint, test (50 core + 34 web), web build, iOS and
+   Android bundles; endpoint rejects missing/invalid tokens (401) and GET
+   (405) locally.
+
+Waiting on the owner:
+- [ ] Add the code line to the three email templates in Supabase
+  (`docs/auth-setup.md` step 5).
+- [ ] Manual test on the iPhone (Phase 5 summary), including web ↔ mobile
+  accounts.
+- [ ] Review and merge (deploys the deletion endpoint).
+
 ## Technical decisions
 
 | Date | Decision | Why |
@@ -137,6 +162,10 @@ Waiting on the owner:
 | Dec 2026 | Custom floating tab bar instead of the system tab bar | Keeps the web app's signature pill nav and coral Add button |
 | Dec 2026 | Web dialogs become native sheets; desktop drawers become pushed screens or sheets | Native interaction patterns instead of translated web components |
 
+| Dec 2026 | Mobile verification and reset use emailed codes (`{{ .Token }}`) next to the web links | Works in Expo Go and every mail app without universal links; links can open the app later (needs Apple Developer account) |
+| Dec 2026 | Mobile account deletion calls `POST /api/account/delete` on the web app with the user's access token | The secret key stays on the server; reuses the web's deletion code and settings |
+| Dec 2026 | Mobile session in SecureStore, chunked | Keychain/Keystore encryption without extra crypto dependencies; sessions exceed the ~2 KB value limit |
+
 ## Known issues
 
 - Reminders page and the profile's reminder options are presentational only
@@ -153,3 +182,9 @@ Waiting on the owner:
   the app must be upgraded then to keep opening in Expo Go.
 - Mobile: tab screens are placeholders until Phase 6; Add birthday only
   checks details. Tested on iPhone only; Android not yet tried on a device.
+- Mobile: if the app is closed between "Create account" and entering the
+  code, the pending email is forgotten; logging in again (or Forgot
+  password) restarts the flow. Same for an unfinished password reset
+  request.
+- Mobile: after verifying, the app goes straight to the Calendar (the web
+  shows a "You're verified" page).

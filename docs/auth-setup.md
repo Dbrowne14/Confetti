@@ -186,7 +186,13 @@ Dashboard → **Authentication → Emails → Templates** (editable once step 4 
 done). The links must point at `/auth/confirm` with the token hash
 (server-side verification, works on any device). `{{ .RedirectTo }}` is the
 `/auth/confirm` URL of whichever site sent the email (local or production), as
-long as it is in the Redirect URLs list.
+long as it is in the Redirect URLs list. Emails requested from the phone app
+use the production site's link.
+
+Each email also carries a one-time code (`{{ .Token }}`) for the phone app,
+where people type it instead of tapping the link (added in Phase 5; the
+links are unchanged). The code and the link expire together (1 hour by
+default) and either one works once.
 
 **Confirm signup** — subject `Confirm your Confetti account`:
 
@@ -194,6 +200,7 @@ long as it is in the Redirect URLs list.
 <h2>Welcome to Confetti</h2>
 <p>Tap the button to confirm your email and finish setting up your account.</p>
 <p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email">Confirm email address</a></p>
+<p>Using the Confetti app? Enter this code instead: <strong>{{ .Token }}</strong></p>
 <p>If you didn't create an account, you can ignore this email.</p>
 ```
 
@@ -203,18 +210,21 @@ long as it is in the Redirect URLs list.
 <h2>Choose a new password</h2>
 <p>Tap the button to choose a new password. The link works once and expires in 1 hour.</p>
 <p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery">Reset password</a></p>
+<p>Using the Confetti app? Enter this code instead: <strong>{{ .Token }}</strong></p>
 <p>If you didn't ask for this, you can ignore this email. Your password won't change.</p>
 ```
 
 **Magic Link** — subject `You already have a Confetti account`. The app only
 uses this email when someone signs up with an address that already has a
 verified account, so they always get an email without the sign-up screen
-revealing that the account exists. Its link logs them in.
+revealing that the account exists. Its link (web) or code (app) logs them
+in.
 
 ```html
 <h2>You already have a Confetti account</h2>
 <p>Someone tried to create a Confetti account with this email address. You already have one, so there's nothing new to set up.</p>
 <p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=magiclink">Log in to Confetti</a></p>
+<p>Using the Confetti app? Enter this code to log in: <strong>{{ .Token }}</strong></p>
 <p>The link works once and expires in 1 hour. Forgotten your password? Use "Forgot password?" on the Log in screen.</p>
 <p>If this wasn't you, you can ignore this email. Your account hasn't changed.</p>
 ```
