@@ -1,0 +1,96 @@
+import { useEffect } from "react";
+import { Platform, StyleSheet, View } from "react-native";
+import { Stack, type ErrorBoundaryProps } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import * as SplashScreen from "expo-splash-screen";
+import { useFonts } from "expo-font";
+// Per-weight imports: the package roots would bundle every weight and italic.
+import { Fraunces_600SemiBold } from "@expo-google-fonts/fraunces/600SemiBold";
+import { Geist_400Regular } from "@expo-google-fonts/geist/400Regular";
+import { Geist_500Medium } from "@expo-google-fonts/geist/500Medium";
+import { Geist_600SemiBold } from "@expo-google-fonts/geist/600SemiBold";
+import { Geist_700Bold } from "@expo-google-fonts/geist/700Bold";
+import { AppText } from "@/components/ui/AppText";
+import { Button } from "@/components/ui/Button";
+import { colours, fontFamily, PAGE_PADDING, space } from "@/theme";
+
+// Keep the splash screen up until the brand fonts are ready, so text never
+// flashes in the system font.
+SplashScreen.preventAutoHideAsync();
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    Fraunces_600SemiBold,
+    Geist_400Regular,
+    Geist_500Medium,
+    Geist_600SemiBold,
+    Geist_700Bold,
+  });
+  const ready = fontsLoaded || fontError !== null;
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
+
+  return (
+    <>
+      <StatusBar style="dark" />
+      <Stack
+        screenOptions={{
+          contentStyle: { backgroundColor: colours.bg },
+          // Native header for pushed screens: back swipe, minimal back button.
+          headerStyle: { backgroundColor: colours.bg },
+          headerTintColor: colours.ink,
+          headerTitleStyle: { fontFamily: fontFamily.semibold, color: colours.ink },
+          headerShadowVisible: false,
+          headerBackButtonDisplayMode: "minimal",
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        {/* Full forms: a native page sheet on iOS (swipe down to close). */}
+        <Stack.Screen name="add-birthday" options={{ presentation: "modal", headerShown: false }} />
+        <Stack.Screen name="account" options={{ presentation: "modal", headerShown: false }} />
+        {/* Quick look at one day: a half-height native sheet that can expand. */}
+        <Stack.Screen
+          name="day/[date]"
+          options={{
+            presentation: "formSheet",
+            headerShown: false,
+            sheetAllowedDetents: [0.5, 1],
+            sheetGrabberVisible: true,
+            sheetCornerRadius: 24,
+            contentStyle: { backgroundColor: colours.surface },
+          }}
+        />
+        <Stack.Screen name="person/[id]" options={{ title: "" }} />
+        <Stack.Screen name="design" options={{ title: "Design preview" }} />
+      </Stack>
+    </>
+  );
+}
+
+// Shown instead of a screen that crashed while rendering.
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return (
+    <View style={styles.error}>
+      <AppText variant="title">Something went wrong</AppText>
+      <AppText tone="muted">
+        {__DEV__ ? error.message : "Please try again. If it keeps happening, restart the app."}
+      </AppText>
+      <Button label="Try again" onPress={retry} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  error: {
+    flex: 1,
+    justifyContent: "center",
+    gap: space.lg,
+    padding: PAGE_PADDING,
+    backgroundColor: colours.bg,
+    paddingTop: Platform.OS === "ios" ? 0 : space.xxl,
+  },
+});

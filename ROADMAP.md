@@ -10,8 +10,8 @@ of each phase or milestone.
 | 0 — Understand the existing application | Done |
 | 1 — Complete web authentication | **Done** (9 Dec 2026) |
 | 2 — Complete and stabilise the web application | **Done** (10 Dec 2026) |
-| 3 — Shared architecture and repository preparation | **In review**: implemented on `feature/phase-3-shared-architecture` |
-| 4 — Native mobile application foundation | Not started |
+| 3 — Shared architecture and repository preparation | **Done** (10 Dec 2026) |
+| 4 — Native mobile application foundation | **In progress** |
 | 5 — Mobile authentication | Not started |
 | 6 — Mobile feature parity | Not started |
 | 7 — Birthday reminders and notifications | Not started |
@@ -59,7 +59,7 @@ Waiting on the owner:
 - [x] Manual checklist in `docs/phase-2-testing.md`: approved by the owner.
 - [x] Review and merge branch `feature/phase-2-web-stabilise`: merged.
 
-## Phase 3 — Shared architecture and repository preparation (in review)
+## Phase 3 — Shared architecture and repository preparation (done)
 
 Repository structure: see `README.md`.
 
@@ -80,13 +80,40 @@ Repository structure: see `README.md`.
 Waiting on the owner:
 - [x] Vercel: Root Directory set to `apps/web`; preview deployment builds.
 - [x] Manual check of the preview deployment: passed (10 Dec 2026).
-- [ ] Review and merge the pull request.
+- [x] Review and merge the pull request: merged (PR #2); production builds from `apps/web`.
 
 Rolling out without breaking the live site: the Root Directory is a
 project-wide Vercel setting, but production only rebuilds when `main`
 changes. Push the branch, change Root Directory to `apps/web`, redeploy the
 branch preview and test it, then merge. Until the merge, the live site keeps
 serving its current deployment. To undo, clear Root Directory and redeploy.
+
+## Phase 4 — Native mobile application foundation (in review)
+
+Owner decisions (10 Dec 2026): native StyleSheet + shared tokens (not
+NativeWind), Expo SDK 58 now and upgrade to 59 once stable, test on iPhone
+with Expo Go, no Apple Developer account yet.
+
+1. [x] `apps/mobile`: Expo SDK 58 (React Native 0.88, React 19.3), Expo
+   Router, TypeScript strict; `expo install --check` clean.
+2. [x] Navigation: four tabs behind the floating Confetti tab bar with the
+   coral Add button; native page sheets (Add birthday, Account); half-height
+   day sheet; pushed profile with native back swipe; error boundary;
+   not-found screen.
+3. [x] Theme from `@confetti/core` tokens: Geist and Fraunces (only used
+   weights bundled), type scale, spacing, radii, shadows, 44pt targets.
+4. [x] Reusable native components; safe-area, status bar and keyboard
+   handling; web icon set via react-native-svg.
+5. [x] Placeholder app icon and splash (`scripts/generate-icons.py`).
+6. [x] Dev-only design preview with sample data; Add birthday form runs the
+   shared validation on the phone.
+7. [x] Checks: typecheck, lint (web, core, mobile), test, web build, iOS and
+   Android bundles (`expo export`). Guide: `docs/mobile.md`.
+
+Waiting on the owner:
+- [x] Run the app on the iPhone (Expo Go) and go through the checks:
+  passed (10 Dec 2026).
+- [ ] Review and merge.
 
 ## Technical decisions
 
@@ -105,6 +132,11 @@ serving its current deployment. To undo, clear Root Directory and redeploy.
 | Dec 2026 | Design tokens live in `packages/core/src/tokens.ts`; `globals.css` repeats them for Tailwind, checked by a test | Tailwind v4 reads CSS, mobile reads TypeScript; a test is simpler than a generator |
 | Dec 2026 | Mobile writes will go directly through supabase-js with RLS (Server Actions are web-only), validated with the shared rules first | One backend and one security boundary (RLS) for both apps |
 
+| Dec 2026 | Mobile styling: React Native StyleSheet + theme built on `@confetti/core` tokens | Stable, no extra dependency, native-first; NativeWind's Tailwind v4 support is still a release candidate |
+| Dec 2026 | Expo SDK 58; upgrade to SDK 59 once stable | 59 was still a beta; upgrading early keeps Expo Go working |
+| Dec 2026 | Custom floating tab bar instead of the system tab bar | Keeps the web app's signature pill nav and coral Add button |
+| Dec 2026 | Web dialogs become native sheets; desktop drawers become pushed screens or sheets | Native interaction patterns instead of translated web components |
+
 ## Known issues
 
 - Reminders page and the profile's reminder options are presentational only
@@ -117,3 +149,7 @@ serving its current deployment. To undo, clear Root Directory and redeploy.
 - To verify in Phase 4: time zone labels use `Intl` features
   (`timeZoneName: "shortOffset"`, `Intl.supportedValuesOf`) that Hermes may
   not fully support on every platform.
+- Mobile: Expo Go on the App Store will move to SDK 59 when it is released;
+  the app must be upgraded then to keep opening in Expo Go.
+- Mobile: tab screens are placeholders until Phase 6; Add birthday only
+  checks details. Tested on iPhone only; Android not yet tried on a device.

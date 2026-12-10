@@ -48,3 +48,7 @@ concise manual test steps → wait for approval before the next major phase.
   React Native or browser/Node APIs (enforced by its tsconfig and lint).
   Server Actions, cookies, the proxy and Supabase SSR clients stay in
   `apps/web`. Run the checks from the repo root.
+- Mobile app: `apps/mobile` (Expo SDK 58, Expo Router, StyleSheet + theme
+  from core tokens). Guide: `docs/mobile.md`. Check native versions with
+  `pnpm --filter @confetti/mobile exec expo install --check` and verify it
+  bundles with `pnpm --filter @confetti/mobile bundle`.
