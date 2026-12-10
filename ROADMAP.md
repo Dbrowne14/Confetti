@@ -166,8 +166,8 @@ Waiting on the owner:
    Android bundles.
 
 Waiting on the owner:
-- [ ] Manual test on the iPhone, including changes made on the web showing
-  in the app and the other way round.
+- [x] Manual test on the iPhone, including changes made on the web showing
+  in the app and the other way round: passed (10 Dec 2026).
 - [ ] Review and merge.
 
 ## Technical decisions
