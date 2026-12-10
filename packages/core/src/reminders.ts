@@ -4,6 +4,7 @@
 // See docs/notifications.md.
 
 import { isBirthdayOn } from "./birthdays";
+import type { Tables } from "./database";
 import { formatDayMonth, parseIsoDate, toIsoDate, type IsoDate } from "./dates";
 import type { Person } from "./types";
 
@@ -99,6 +100,69 @@ export const parseDeliveryTime = (value: unknown): number | null => {
   const minutes = Number(match[1]) * 60 + Number(match[2]);
   return Number(match[1]) < 24 && Number(match[2]) < 60 && minutes % DELIVERY_STEP_MINUTES === 0
     ? minutes
+    : null;
+};
+
+// ---- Stored settings ------------------------------------------------------------
+
+// A reminder_settings row as settings; no row means the defaults.
+export const toReminderSettings = (row: Tables<"reminder_settings"> | null | undefined): ReminderSettings =>
+  row
+    ? {
+        schedule: { week_before: row.week_before, day_before: row.day_before, on_the_day: row.on_the_day },
+        deliveryMinutes: parseDeliveryTime(row.delivery_time) ?? DEFAULT_REMINDER_SETTINGS.deliveryMinutes,
+        pushEnabled: row.push_enabled,
+        emailEnabled: row.email_enabled,
+      }
+    : DEFAULT_REMINDER_SETTINGS;
+
+export const toReminderSettingsColumns = (settings: ReminderSettings) => ({
+  week_before: settings.schedule.week_before,
+  day_before: settings.schedule.day_before,
+  on_the_day: settings.schedule.on_the_day,
+  delivery_time: formatDeliveryTime(settings.deliveryMinutes),
+  push_enabled: settings.pushEnabled,
+  email_enabled: settings.emailEnabled,
+});
+
+export const toReminderOverrideColumns = (overrides: ReminderOverrides) => ({
+  remind_week_before: overrides.week_before,
+  remind_day_before: overrides.day_before,
+  remind_on_the_day: overrides.on_the_day,
+});
+
+const isBoolean = (value: unknown): value is boolean => typeof value === "boolean";
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+// Checks settings sent by a client (Server Action arguments are untrusted).
+export const parseReminderSettings = (value: unknown): ReminderSettings | null => {
+  if (!isRecord(value) || !isRecord(value.schedule)) return null;
+  const { schedule, deliveryMinutes, pushEnabled, emailEnabled } = value;
+  if (!REMINDER_KINDS.every((kind) => isBoolean(schedule[kind]))) return null;
+  if (!isBoolean(pushEnabled) || !isBoolean(emailEnabled)) return null;
+  if (typeof deliveryMinutes !== "number" || !DELIVERY_TIMES.includes(deliveryMinutes)) return null;
+  return {
+    schedule: {
+      week_before: schedule.week_before as boolean,
+      day_before: schedule.day_before as boolean,
+      on_the_day: schedule.on_the_day as boolean,
+    },
+    deliveryMinutes,
+    pushEnabled,
+    emailEnabled,
+  };
+};
+
+export const parseReminderOverrides = (value: unknown): ReminderOverrides | null => {
+  if (!isRecord(value)) return null;
+  const valid = REMINDER_KINDS.every((kind) => value[kind] === null || isBoolean(value[kind]));
+  return valid
+    ? {
+        week_before: value.week_before as boolean | null,
+        day_before: value.day_before as boolean | null,
+        on_the_day: value.on_the_day as boolean | null,
+      }
     : null;
 };
 

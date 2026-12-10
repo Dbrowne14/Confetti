@@ -4,30 +4,19 @@
 
 import { getIsoDateInTimeZone, type IsoDate } from "@confetti/core/dates";
 import {
-  DEFAULT_REMINDER_SETTINGS,
   formatReminderMessage,
   getDueDeliveryDate,
   getRemindersOn,
-  parseDeliveryTime,
   type DueReminder,
   type ReminderMessage,
   type ReminderSettings,
 } from "@confetti/core/reminders";
 import { isValidTimeZone } from "@confetti/core/timeZones";
-import type { Tables } from "@confetti/core/database";
 import type { Person } from "@confetti/core/types";
 
-export type Channel = "push" | "email";
+export { toReminderSettings } from "@confetti/core/reminders";
 
-export const toReminderSettings = (row: Tables<"reminder_settings"> | undefined): ReminderSettings =>
-  row
-    ? {
-        schedule: { week_before: row.week_before, day_before: row.day_before, on_the_day: row.on_the_day },
-        deliveryMinutes: parseDeliveryTime(row.delivery_time) ?? DEFAULT_REMINDER_SETTINGS.deliveryMinutes,
-        pushEnabled: row.push_enabled,
-        emailEnabled: row.email_enabled,
-      }
-    : DEFAULT_REMINDER_SETTINGS;
+export type Channel = "push" | "email";
 
 export type ReminderUser = {
   userId: string;

@@ -8,7 +8,6 @@ import {
   birthdayFormTitleId,
 } from "./BirthdayFormHeader";
 import { CircleOptions } from "./CircleOptions";
-import { ReminderOptions } from "@/components/ui/ReminderOptions";
 import { FormSection } from "@/components/ui/FormSection";
 import { useState, useTransition } from "react";
 import { Circle } from "@confetti/core/types";
@@ -89,9 +88,6 @@ export const EditBirthday = ({
             circles={circles}
           />
           <input type="hidden" name="circleId" value={selectedCircleId ?? ""} />
-        </FormSection>
-        <FormSection label="Reminders">
-          <ReminderOptions />
         </FormSection>
       </fieldset>
     </form>

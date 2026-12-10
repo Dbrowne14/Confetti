@@ -9,6 +9,8 @@ import {
   getZonedInstant,
   NO_OVERRIDES,
   parseDeliveryTime,
+  parseReminderOverrides,
+  parseReminderSettings,
   setPersonReminder,
   type ReminderOverrides,
 } from "../src/reminders";
@@ -124,5 +126,21 @@ describe("formatReminderMessage", () => {
     expect(msg.title).toBe("3 birthdays coming up");
     expect(msg.body).toBe("Today: Alex and Jo. In 1 week: Sam.");
     expect(msg.personId).toBeUndefined();
+  });
+});
+
+describe("parsing settings from clients", () => {
+  it("accepts valid settings and rejects anything else", () => {
+    expect(parseReminderSettings(DEFAULT_REMINDER_SETTINGS)).toEqual(DEFAULT_REMINDER_SETTINGS);
+    expect(parseReminderSettings({ ...DEFAULT_REMINDER_SETTINGS, deliveryMinutes: 545 })).toBeNull();
+    expect(parseReminderSettings({ ...DEFAULT_REMINDER_SETTINGS, pushEnabled: "yes" })).toBeNull();
+    expect(parseReminderSettings({ ...DEFAULT_REMINDER_SETTINGS, schedule: { week_before: true } })).toBeNull();
+    expect(parseReminderSettings(null)).toBeNull();
+    expect(parseReminderOverrides({ week_before: null, day_before: false, on_the_day: true })).toEqual({
+      week_before: null,
+      day_before: false,
+      on_the_day: true,
+    });
+    expect(parseReminderOverrides({ week_before: 1, day_before: null, on_the_day: null })).toBeNull();
   });
 });

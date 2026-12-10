@@ -3,6 +3,7 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { Circle } from "@confetti/core/types";
 import { Person } from "@confetti/core/types";
+import type { ReminderSchedule } from "@confetti/core/reminders";
 import { getNextBirthdayDate } from "@confetti/core/birthdays";
 import { ReminderOptions } from "@/components/ui/ReminderOptions";
 import { ProfileHeader } from "./ProfileHeader";
@@ -17,9 +18,12 @@ import { useToday } from "@/components/layout/TodayProvider";
 export const Profile = ({
   circles,
   people,
+  schedule,
 }: {
   circles: Circle[];
   people: Person[];
+  // The default reminder schedule, for the profile's reminder switches.
+  schedule: ReminderSchedule;
 }) => {
   const { isProfileOpen, personId, closeProfile } = useProfile();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -80,6 +84,7 @@ export const Profile = ({
           <ProfileContent
             person={person}
             circles={circles}
+            schedule={schedule}
             closeProfile={closeProfile}
           />
         )}
@@ -91,10 +96,12 @@ export const Profile = ({
 const ProfileContent = ({
   person,
   circles,
+  schedule,
   closeProfile,
 }: {
   person: Person;
   circles: Circle[];
+  schedule: ReminderSchedule;
   closeProfile: () => void;
 }) => {
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
@@ -114,9 +121,8 @@ const ProfileContent = ({
         <ProfileIdentity person={person} circles={circles} />
         <ProfileBirthdayDetails next={next} today={today} person={person} />
 
-        {/* Presentational until reminders are built (Phase 7). */}
         <ProfileSection label="Reminders">
-          <ReminderOptions />
+          <ReminderOptions key={person.id} person={person} schedule={schedule} />
         </ProfileSection>
 
         <ProfileSection label="Gift notes">
