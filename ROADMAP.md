@@ -9,8 +9,8 @@ of each phase or milestone.
 |---|---|
 | 0 — Understand the existing application | Done |
 | 1 — Complete web authentication | **Done** (9 Dec 2026) |
-| 2 — Complete and stabilise the web application | **Done** (10 Dec 2026), pending merge |
-| 3 — Shared architecture and repository preparation | Not started |
+| 2 — Complete and stabilise the web application | **Done** (10 Dec 2026) |
+| 3 — Shared architecture and repository preparation | **In review**: implemented on `feature/phase-3-shared-architecture` |
 | 4 — Native mobile application foundation | Not started |
 | 5 — Mobile authentication | Not started |
 | 6 — Mobile feature parity | Not started |
@@ -57,7 +57,36 @@ Waiting on the owner:
   `20261210120000_people_circles_checks.sql`: applied 10 Dec 2026; all 9
   new checks present, alongside 2 older checks from the original schema.
 - [x] Manual checklist in `docs/phase-2-testing.md`: approved by the owner.
-- [ ] Review and merge branch `feature/phase-2-web-stabilise`.
+- [x] Review and merge branch `feature/phase-2-web-stabilise`: merged.
+
+## Phase 3 — Shared architecture and repository preparation (in review)
+
+Repository structure: see `README.md`.
+
+1. [x] pnpm monorepo: web app moved unchanged into `apps/web`; root scripts
+   run checks across all packages.
+2. [x] One shared package, `@confetti/core` (`packages/core`): types,
+   database types and row mappers, date/birthday/calendar/upcoming logic,
+   auth and record validation, colour contrast, design tokens, navigation
+   names. Web imports it as `@confetti/core/<module>`.
+3. [x] Web-only kept in `apps/web`: Server Actions, FormData parsing,
+   cookies, Proxy, Supabase SSR/browser/admin clients, all UI.
+4. [x] Guardrails: core has no DOM/Node types and lint blocks React, Next.js,
+   Expo, React Native and `@supabase/ssr` imports; a test keeps
+   `globals.css` in sync with the shared tokens.
+5. [x] Supabase clients typed with the shared `Database` type.
+6. [x] Checks pass: typecheck, lint, test (48 core + 34 web), build.
+
+Waiting on the owner:
+- [x] Vercel: Root Directory set to `apps/web`; preview deployment builds.
+- [x] Manual check of the preview deployment: passed (10 Dec 2026).
+- [ ] Review and merge the pull request.
+
+Rolling out without breaking the live site: the Root Directory is a
+project-wide Vercel setting, but production only rebuilds when `main`
+changes. Push the branch, change Root Directory to `apps/web`, redeploy the
+branch preview and test it, then merge. Until the merge, the live site keeps
+serving its current deployment. To undo, clear Root Directory and redeploy.
 
 ## Technical decisions
 
@@ -69,6 +98,13 @@ Waiting on the owner:
 | Dec 2026 | "Today" is taken from the **time zone saved on Account** (`profiles.time_zone`), not the device or server | Same result on every device and on the server; reminders (Phase 7) will use the same zone |
 | Dec 2026 | Gift notes are edited **on the profile** (own section and Server Action `updateGiftNotes`). Add birthday keeps an optional notes field for quick capture; Edit birthday no longer has one | Profile becomes the home for gifts, so AI gift suggestions and structured gift ideas (likely a separate `gift_ideas` table) can grow there without touching the birthday form |
 
+| Dec 2026 | pnpm monorepo: `apps/web` + a single shared package `packages/core` | Shared code is small and pure; one package avoids build and versioning overhead. Split later only if a real need appears |
+| Dec 2026 | `@confetti/core` ships TypeScript source with subpath exports (`@confetti/core/dates`), no build step | Turbopack and Metro both compile workspace TypeScript; no stale build output |
+| Dec 2026 | Record validation takes plain values (`parsePersonInput`); web reads FormData into it | Web Server Actions and mobile forms give the same messages and limits; the database checks stay the final word |
+| Dec 2026 | Database types hand-written in `packages/core/src/database.ts` in the generated format | The original tables predate the migrations and Claude has no database access. Replace with `supabase gen types` output when convenient |
+| Dec 2026 | Design tokens live in `packages/core/src/tokens.ts`; `globals.css` repeats them for Tailwind, checked by a test | Tailwind v4 reads CSS, mobile reads TypeScript; a test is simpler than a generator |
+| Dec 2026 | Mobile writes will go directly through supabase-js with RLS (Server Actions are web-only), validated with the shared rules first | One backend and one security boundary (RLS) for both apps |
+
 ## Known issues
 
 - Reminders page and the profile's reminder options are presentational only
@@ -78,3 +114,6 @@ Waiting on the owner:
 - The day picker in the birthday form always lists 1–31; impossible dates are
   caught with a message on Save rather than hidden.
 - Changing the time zone on Account updates "today" on the next page load.
+- To verify in Phase 4: time zone labels use `Intl` features
+  (`timeZoneName: "shortOffset"`, `Intl.supportedValuesOf`) that Hermes may
+  not fully support on every platform.

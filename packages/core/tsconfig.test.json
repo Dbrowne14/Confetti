@@ -1,0 +1,6 @@
+{
+  // Tests and config files may use Node (vitest, fs); shared source may not.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["src", "tests", "*.mts"]
+}

@@ -39,6 +39,12 @@ concise manual test steps → wait for approval before the next major phase.
 - SQL migrations are applied by the owner in the Supabase SQL Editor; Claude
   has no database access. Each migration must be additive or safe to stop,
   and say how to verify it.
-- Server-only secrets live in `lib/supabase/admin.ts` (guarded by
+- Server-only secrets live in `apps/web/lib/supabase/admin.ts` (guarded by
   `server-only`). Never prefix secrets with `NEXT_PUBLIC_`.
 - Auth and email configuration: `docs/auth-setup.md`.
+- pnpm monorepo (see `README.md`): the web app is `apps/web`; shared,
+  platform-neutral logic, types and design tokens are `packages/core`
+  (`@confetti/core/<module>`). Core must not import React, Next.js, Expo,
+  React Native or browser/Node APIs (enforced by its tsconfig and lint).
+  Server Actions, cookies, the proxy and Supabase SSR clients stay in
+  `apps/web`. Run the checks from the repo root.
