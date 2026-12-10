@@ -1,3 +1,5 @@
+import { TIME_ZONES } from "./timeZoneList";
+
 // IANA time zone helpers. Pure, apart from reading the runtime's tz database
 // through Intl (available in Node, browsers and Hermes).
 
@@ -43,13 +45,18 @@ export const formatTimeZoneLabel = (timeZone: string, at: Date): string => {
   return offset ? `${getTimeZoneCity(timeZone)} (${offset})` : getTimeZoneCity(timeZone);
 };
 
-// Every zone the runtime knows, or none if it can't list them.
+// Every zone the runtime knows. Engines that can't list them (Hermes on
+// mobile) get the built-in list, filtered to the zones they can format.
 export const getSupportedTimeZones = (): string[] => {
   try {
-    return typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
+    if (typeof Intl.supportedValuesOf === "function") {
+      const zones = Intl.supportedValuesOf("timeZone");
+      if (zones.length > 0) return zones;
+    }
   } catch {
-    return [];
+    // Fall through to the built-in list.
   }
+  return TIME_ZONES.filter(isValidTimeZone);
 };
 
 export type TimeZoneGroup = {

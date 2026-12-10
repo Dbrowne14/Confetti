@@ -175,9 +175,10 @@ Waiting on the owner:
 - The day picker in the birthday form always lists 1–31; impossible dates are
   caught with a message on Save rather than hidden.
 - Changing the time zone on Account updates "today" on the next page load.
-- To verify in Phase 4: time zone labels use `Intl` features
-  (`timeZoneName: "shortOffset"`, `Intl.supportedValuesOf`) that Hermes may
-  not fully support on every platform.
+- Time zones on mobile: Hermes has no `Intl.supportedValuesOf`, so the
+  zone list falls back to a built-in list (`packages/core/src/timeZoneList.ts`,
+  regenerate when the tz database changes). If an engine can't format GMT
+  offsets, labels show the city only.
 - Mobile: Expo Go on the App Store will move to SDK 59 when it is released;
   the app must be upgraded then to keep opening in Expo Go.
 - Mobile: tab screens are placeholders until Phase 6; Add birthday only
