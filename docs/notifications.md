@@ -115,3 +115,67 @@ While there's no Apple account, the app would also schedule local
 notifications from the server's preferences. **Not recommended**: once push
 arrives, the two would duplicate unless the local path is removed again, and
 the local path still goes stale when the web changes things.
+
+## How it's built
+
+| Piece | Where |
+|---|---|
+| Tables, RLS, `register_push_device()` | `supabase/migrations/20261211120000_reminders.sql`; check with `supabase/tests/reminders_rls.sql` |
+| Schedule, due times, wording (shared) | `packages/core/src/reminders.ts` |
+| Worker | `apps/web/lib/reminders/` (`plan.ts` pure and tested; `run.ts` reads, claims and sends; `send.ts` Expo Push and Resend) |
+| Endpoint | `apps/web/app/api/reminders/run/route.ts` |
+| Cron job | `supabase/setup/reminders_cron.sql` (run once) |
+| Web settings | Reminders page; profile switches (Server Actions `saveReminderSettings`, `updatePersonReminders`) |
+| Mobile settings | Reminders tab, delivery-time sheet, profile switches; `apps/mobile/src/notifications/` registers the phone and opens the profile when a reminder is tapped |
+
+Notes:
+- Per-person reminders are set on the profile only (web and mobile), like
+  gift notes; the Add and Edit birthday forms no longer show the disabled
+  placeholder switches.
+- A push or email that fails is retried by the next runs (up to 3 attempts
+  within the 6-hour window). A run that crashes mid-send leaves the reminder
+  marked "sending" and it isn't retried: missing one is preferred over
+  sending it twice.
+- Several reminders due at once arrive as one message.
+- Push tickets are checked for `DeviceNotRegistered` (the device is removed).
+  Expo's later delivery receipts aren't checked yet.
+- The worker reads every user with a device or email on, each run. Fine for
+  thousands of users; batch by user if it grows well beyond that.
+- Anyone who knows a phone's push token could register it to their own
+  account; tokens are only ever held by that phone and the server.
+
+## Setting it up
+
+Order matters: the migration first (the new web code reads its columns),
+then merge, then the cron job.
+
+1. **Migration** (before merging): Supabase → SQL Editor → run
+   `supabase/migrations/20261211120000_reminders.sql`. Then run
+   `supabase/tests/reminders_rls.sql`; it should say PASSED.
+2. **Vercel → Settings → Environment Variables** (Production and Preview):
+   - `REMINDERS_CRON_SECRET`: a long random value, at least 32 characters
+     (e.g. from `openssl rand -hex 32`). Server-only; never `NEXT_PUBLIC_`.
+   - `RESEND_API_KEY`: a Resend API key with sending access (a new key, or
+     the one used for auth SMTP). Without it, email reminders are skipped.
+   - `REMINDER_EMAIL_FROM` (optional): defaults to
+     `Confetti <onboarding@resend.dev>`, Resend's test sender, which only
+     delivers to the Resend account's own email address until a domain is
+     verified.
+   - `EXPO_ACCESS_TOKEN` (optional): only if "enhanced push security" is
+     turned on in Expo.
+3. **Merge** the pull request (deploys the endpoint).
+4. **Cron**: Supabase → Database → Extensions → enable `pg_cron` and
+   `pg_net`. Then in the SQL Editor run `supabase/setup/reminders_cron.sql`
+   with the secret pasted in (don't commit it).
+5. **Check**: set a delivery time 15 minutes ahead on the Reminders page,
+   turn on Email, and add a birthday for tomorrow. Within 15 minutes of that
+   time the email arrives, and `net._http_response` shows status 200.
+
+### Push on iPhone (later, with the Apple Developer account)
+
+1. Join the Apple Developer Program.
+2. `pnpm --filter @confetti/mobile exec eas init` (creates the EAS project
+   and writes its ID into the app config), then `eas build --profile
+   development --platform ios`. EAS creates the push key with Apple.
+3. Install the build on the phone, open Reminders and turn on Push. The
+   phone registers itself; reminders then arrive as notifications.

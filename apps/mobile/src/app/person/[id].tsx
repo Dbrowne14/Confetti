@@ -4,6 +4,7 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { getNextBirthdayDate } from "@confetti/core/birthdays";
 import { getCircleForPerson } from "@confetti/core/circles";
 import { formatDayMonth, getDaysUntil, getWeekdayName } from "@confetti/core/dates";
+import { getPersonSchedule, REMINDER_KINDS, REMINDER_LABELS, setPersonReminder } from "@confetti/core/reminders";
 import { LIMITS } from "@confetti/core/validation/records";
 import type { Person } from "@confetti/core/types";
 import { Banner } from "@/components/auth/Banner";
@@ -13,6 +14,8 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FormSection } from "@/components/ui/FormSection";
 import { Screen } from "@/components/ui/Screen";
+import { SettingsGroup } from "@/components/ui/Settings";
+import { SwitchRow } from "@/components/ui/SwitchRow";
 import { TextField } from "@/components/ui/TextField";
 import { useData } from "@/data/DataProvider";
 import { colours, fontFamily, radius, space } from "@/theme";
@@ -93,6 +96,8 @@ export default function PersonScreen() {
 
       <NextBirthday person={person} next={next} days={getDaysUntil(next, today)} />
 
+      <PersonReminders key={`reminders-${person.id}`} person={person} />
+
       <FormSection label="Gift notes">
         {/* Keyed so another person's profile starts with their own notes. */}
         <GiftNotes key={person.id} person={person} />
@@ -135,6 +140,41 @@ const NextBirthday = ({ person, next, days }: { person: Person; next: Date; days
     )}
   </View>
 );
+
+// This person's reminders; a choice matching the default schedule is stored
+// as "follow the schedule", as on the web.
+const PersonReminders = ({ person }: { person: Person }) => {
+  const { reminderSettings, updatePersonReminders } = useData();
+  const [pending, setPending] = useState<Person["reminders"] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const overrides = pending ?? person.reminders;
+  const effective = getPersonSchedule(overrides, reminderSettings.schedule);
+
+  const toggle = async (kind: (typeof REMINDER_KINDS)[number], enabled: boolean) => {
+    const next = setPersonReminder(overrides, reminderSettings.schedule, kind, enabled);
+    setPending(next);
+    setError(null);
+    const result = await updatePersonReminders(person.id, next);
+    setPending(null);
+    if (!result.success) setError(result.error);
+  };
+
+  return (
+    <View style={styles.notes}>
+      {error ? <Banner tone="error" message={error} /> : null}
+      <SettingsGroup label="Reminders">
+        {REMINDER_KINDS.map((kind) => (
+          <SwitchRow
+            key={kind}
+            title={REMINDER_LABELS[kind].title}
+            value={effective[kind]}
+            onValueChange={(value) => toggle(kind, value)}
+          />
+        ))}
+      </SettingsGroup>
+    </View>
+  );
+};
 
 // Saved separately from the rest of the birthday, as on the web.
 const GiftNotes = ({ person }: { person: Person }) => {

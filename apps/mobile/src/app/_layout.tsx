@@ -12,6 +12,7 @@ import { Geist_600SemiBold } from "@expo-google-fonts/geist/600SemiBold";
 import { Geist_700Bold } from "@expo-google-fonts/geist/700Bold";
 import { AuthProvider, useAuth } from "@/auth/AuthProvider";
 import { DataProvider } from "@/data/DataProvider";
+import { PushSetup } from "@/notifications/PushSetup";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { colours, fontFamily, PAGE_PADDING, space } from "@/theme";
@@ -35,6 +36,7 @@ export default function RootLayout() {
       <DataProvider>
         <StatusBar style="dark" />
         <RootStack fontsReady={fontsReady} />
+        <PushSetup />
       </DataProvider>
     </AuthProvider>
   );
@@ -83,6 +85,7 @@ function RootStack({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="edit-birthday/[id]" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="circle/new" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="circle/[id]" options={{ presentation: "modal", headerShown: false }} />
+        <Stack.Screen name="reminder-time" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="account" options={{ presentation: "modal", headerShown: false }} />
         {/* Quick look at one day: a half-height native sheet that can expand. */}
         <Stack.Screen
