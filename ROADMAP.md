@@ -10,8 +10,8 @@ of each phase or milestone.
 | 0 — Understand the existing application | Done |
 | 1 — Complete web authentication | **Done** (9 Dec 2026) |
 | 2 — Complete and stabilise the web application | **Done** (10 Dec 2026) |
-| 3 — Shared architecture and repository preparation | **In review**: implemented on `feature/phase-3-shared-architecture` |
-| 4 — Native mobile application foundation | Not started |
+| 3 — Shared architecture and repository preparation | **Done** (10 Dec 2026) |
+| 4 — Native mobile application foundation | **In progress** |
 | 5 — Mobile authentication | Not started |
 | 6 — Mobile feature parity | Not started |
 | 7 — Birthday reminders and notifications | Not started |
@@ -59,7 +59,7 @@ Waiting on the owner:
 - [x] Manual checklist in `docs/phase-2-testing.md`: approved by the owner.
 - [x] Review and merge branch `feature/phase-2-web-stabilise`: merged.
 
-## Phase 3 — Shared architecture and repository preparation (in review)
+## Phase 3 — Shared architecture and repository preparation (done)
 
 Repository structure: see `README.md`.
 
@@ -80,7 +80,7 @@ Repository structure: see `README.md`.
 Waiting on the owner:
 - [x] Vercel: Root Directory set to `apps/web`; preview deployment builds.
 - [x] Manual check of the preview deployment: passed (10 Dec 2026).
-- [ ] Review and merge the pull request.
+- [x] Review and merge the pull request: merged (PR #2); production builds from `apps/web`.
 
 Rolling out without breaking the live site: the Root Directory is a
 project-wide Vercel setting, but production only rebuilds when `main`
