@@ -6,6 +6,8 @@ import {
   validateName,
   validateNewPassword,
   validatePasswordConfirmation,
+  normaliseOtpCode,
+  validateOtpCode,
 } from "../src/validation/auth";
 
 describe("validateEmail", () => {
@@ -74,5 +76,18 @@ describe("validatePasswordConfirmation", () => {
       "Passwords don’t match.",
     );
     expect(validatePasswordConfirmation("abc12345", "abc12345")).toBeNull();
+  });
+});
+
+describe("one-time codes", () => {
+  it("accepts 6 to 10 digits, ignoring spaces and dashes", () => {
+    expect(validateOtpCode("123 456")).toBeNull();
+    expect(validateOtpCode("1234-5678")).toBeNull();
+    expect(normaliseOtpCode(" 12-34 56 ")).toBe("123456");
+  });
+  it("explains empty and wrong-length codes", () => {
+    expect(validateOtpCode("  ")).toBe("Enter the code from the email.");
+    expect(validateOtpCode("12345")).toMatch(/doesn’t look right/);
+    expect(validateOtpCode("12345678901")).toMatch(/doesn’t look right/);
   });
 });

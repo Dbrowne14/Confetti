@@ -13,16 +13,22 @@ export const isValidTimeZone = (value: string): boolean => {
   }
 };
 
-// "GMT+1", "GMT-3:30", "GMT+0" for the given instant (DST-aware).
+// "GMT+1", "GMT-3:30", "GMT+0" for the given instant (DST-aware). Empty if
+// the JavaScript engine can't format offsets (some mobile engines).
 export const getGmtOffset = (timeZone: string, at: Date): string => {
-  const part = new Intl.DateTimeFormat("en-GB", {
-    timeZone,
-    timeZoneName: "shortOffset",
-  })
-    .formatToParts(at)
-    .find((p) => p.type === "timeZoneName")?.value;
+  let part: string | undefined;
+  try {
+    part = new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      timeZoneName: "shortOffset",
+    })
+      .formatToParts(at)
+      .find((p) => p.type === "timeZoneName")?.value;
+  } catch {
+    return "";
+  }
   if (!part || part === "GMT") return "GMT+0";
-  return part;
+  return part.startsWith("GMT") ? part : "";
 };
 
 // "Europe/London" -> "London", "America/Argentina/Buenos_Aires" -> "Buenos Aires"
@@ -32,8 +38,19 @@ export const getTimeZoneCity = (timeZone: string): string => {
 };
 
 // "London (GMT+0)", as on the Account screen.
-export const formatTimeZoneLabel = (timeZone: string, at: Date): string =>
-  `${getTimeZoneCity(timeZone)} (${getGmtOffset(timeZone, at)})`;
+export const formatTimeZoneLabel = (timeZone: string, at: Date): string => {
+  const offset = getGmtOffset(timeZone, at);
+  return offset ? `${getTimeZoneCity(timeZone)} (${offset})` : getTimeZoneCity(timeZone);
+};
+
+// Every zone the runtime knows, or none if it can't list them.
+export const getSupportedTimeZones = (): string[] => {
+  try {
+    return typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
+  } catch {
+    return [];
+  }
+};
 
 export type TimeZoneGroup = {
   region: string;
@@ -49,7 +66,7 @@ export const getTimeZoneGroups = (
   include: string[] = [],
 ): TimeZoneGroup[] => {
   const zones = [
-    ...Intl.supportedValuesOf("timeZone"),
+    ...getSupportedTimeZones(),
     ...include.filter(isValidTimeZone),
   ];
   const groups = new Map<string, TimeZoneGroup["zones"]>();
@@ -68,4 +85,15 @@ export const getTimeZoneGroups = (
       zones: list.sort((a, b) => a.label.localeCompare(b.label)),
     }))
     .sort((a, b) => a.region.localeCompare(b.region));
+};
+
+// The device's own time zone, if the runtime reports a valid one. Used as the
+// default for new accounts.
+export const getDeviceTimeZone = (): string => {
+  try {
+    const zone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return zone && isValidTimeZone(zone) ? zone : DEFAULT_TIME_ZONE;
+  } catch {
+    return DEFAULT_TIME_ZONE;
+  }
 };
