@@ -11,8 +11,8 @@ of each phase or milestone.
 | 1 — Complete web authentication | **Done** (9 Dec 2026) |
 | 2 — Complete and stabilise the web application | **Done** (10 Dec 2026) |
 | 3 — Shared architecture and repository preparation | **Done** (10 Dec 2026) |
-| 4 — Native mobile application foundation | **In progress** |
-| 5 — Mobile authentication | Not started |
+| 4 — Native mobile application foundation | **Done** (10 Dec 2026) |
+| 5 — Mobile authentication | **In progress** |
 | 6 — Mobile feature parity | Not started |
 | 7 — Birthday reminders and notifications | Not started |
 | 8 — Production readiness | Not started |
@@ -88,7 +88,7 @@ changes. Push the branch, change Root Directory to `apps/web`, redeploy the
 branch preview and test it, then merge. Until the merge, the live site keeps
 serving its current deployment. To undo, clear Root Directory and redeploy.
 
-## Phase 4 — Native mobile application foundation (in review)
+## Phase 4 — Native mobile application foundation (done)
 
 Owner decisions (10 Dec 2026): native StyleSheet + shared tokens (not
 NativeWind), Expo SDK 58 now and upgrade to 59 once stable, test on iPhone
@@ -113,7 +113,7 @@ with Expo Go, no Apple Developer account yet.
 Waiting on the owner:
 - [x] Run the app on the iPhone (Expo Go) and go through the checks:
   passed (10 Dec 2026).
-- [ ] Review and merge.
+- [x] Review and merge: merged (PR #3).
 
 ## Technical decisions
 
