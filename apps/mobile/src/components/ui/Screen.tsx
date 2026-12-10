@@ -17,7 +17,8 @@ import { colours, PAGE_PADDING, space } from "@/theme";
 // - "modal": a sheet. iOS sheets sit below the status bar already; Android
 //   shows them full screen, so they need the top inset there.
 // - "stack": pushed under a native header, which handles the top.
-type Variant = "tab" | "modal" | "stack";
+// - "full": a full screen with no header or tab bar (log in, sign up).
+type Variant = "tab" | "modal" | "stack" | "full";
 
 type ScreenProps = {
   children: React.ReactNode;
@@ -39,7 +40,7 @@ export const Screen = ({
 }: ScreenProps) => {
   const insets = useSafeAreaInsets();
   const top =
-    variant === "tab" || (variant === "modal" && Platform.OS === "android")
+    variant === "tab" || variant === "full" || (variant === "modal" && Platform.OS === "android")
       ? insets.top
       : 0;
   const bottom =

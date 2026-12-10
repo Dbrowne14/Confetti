@@ -10,6 +10,7 @@ import { Geist_400Regular } from "@expo-google-fonts/geist/400Regular";
 import { Geist_500Medium } from "@expo-google-fonts/geist/500Medium";
 import { Geist_600SemiBold } from "@expo-google-fonts/geist/600SemiBold";
 import { Geist_700Bold } from "@expo-google-fonts/geist/700Bold";
+import { AuthProvider, useAuth } from "@/auth/AuthProvider";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { colours, fontFamily, PAGE_PADDING, space } from "@/theme";
@@ -26,8 +27,25 @@ export default function RootLayout() {
     Geist_600SemiBold,
     Geist_700Bold,
   });
-  const ready = fontsLoaded || fontError !== null;
+  const fontsReady = fontsLoaded || fontError !== null;
 
+  return (
+    <AuthProvider>
+      <StatusBar style="dark" />
+      <RootStack fontsReady={fontsReady} />
+    </AuthProvider>
+  );
+}
+
+// Which screens exist depends on the session (Stack.Protected): signed-out
+// users only reach the (auth) screens, signed-in users the app, and a user
+// mid password reset only the reset screen.
+function RootStack({ fontsReady }: { fontsReady: boolean }) {
+  const { ready: authReady, session, recovery } = useAuth();
+  const ready = fontsReady && authReady;
+  const signedIn = session !== null;
+
+  // Keep the splash screen up until fonts and the saved session are loaded.
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
@@ -35,8 +53,6 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <>
-      <StatusBar style="dark" />
       <Stack
         screenOptions={{
           contentStyle: { backgroundColor: colours.bg },
@@ -48,6 +64,16 @@ export default function RootLayout() {
           headerBackButtonDisplayMode: "minimal",
         }}
       >
+        <Stack.Protected guard={!signedIn} redirectTo="/">
+          <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && recovery} redirectTo={signedIn ? "/" : "/login"}>
+          <Stack.Screen name="reset-password" options={{ headerShown: false, gestureEnabled: false }} />
+        </Stack.Protected>
+        <Stack.Protected
+          guard={signedIn && !recovery}
+          redirectTo={signedIn ? "/reset-password" : "/login"}
+        >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         {/* Full forms: a native page sheet on iOS (swipe down to close). */}
         <Stack.Screen name="add-birthday" options={{ presentation: "modal", headerShown: false }} />
@@ -66,8 +92,8 @@ export default function RootLayout() {
         />
         <Stack.Screen name="person/[id]" options={{ title: "" }} />
         <Stack.Screen name="design" options={{ title: "Design preview" }} />
+        </Stack.Protected>
       </Stack>
-    </>
   );
 }
 
