@@ -22,7 +22,7 @@ export default function CalendarScreen() {
 
   return (
     <Screen refreshControl={usePullToRefresh()}>
-      <TabHeader subtitle="Every birthday that matters, sorted your way." />
+      <TabHeader />
       <DataState>
         <NextUp
           people={visible}

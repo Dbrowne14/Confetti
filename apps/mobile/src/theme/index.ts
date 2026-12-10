@@ -35,8 +35,8 @@ export const typography = {
   // The Confetti wordmark.
   brand: {
     fontFamily: fontFamily.serif,
-    fontSize: 26,
-    lineHeight: 30,
+    fontSize: 30,
+    lineHeight: 36,
     letterSpacing: -0.4,
   },
   heading: { fontFamily: fontFamily.semibold, fontSize: 17, lineHeight: 22 },
@@ -45,12 +45,13 @@ export const typography = {
   small: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18 },
   smallStrong: { fontFamily: fontFamily.semibold, fontSize: 13, lineHeight: 18 },
   caption: { fontFamily: fontFamily.medium, fontSize: 11, lineHeight: 14 },
-  // Section labels ("NEXT UP", "THIS WEEK"): small caps with wide tracking.
+  // Section labels ("NEXT UP", "THIS WEEK", "COMING UP"): bold small caps
+  // with 0.14em tracking. One style everywhere.
   label: {
-    fontFamily: fontFamily.semibold,
-    fontSize: 10,
+    fontFamily: fontFamily.bold,
+    fontSize: 11,
     lineHeight: 14,
-    letterSpacing: 1.2,
+    letterSpacing: 11 * 0.14,
     textTransform: "uppercase",
   },
 } satisfies Record<string, TextStyle>;

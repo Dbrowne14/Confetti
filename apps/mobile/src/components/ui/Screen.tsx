@@ -9,11 +9,14 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { TAB_BAR_GAP, TAB_BAR_HEIGHT } from "@/components/navigation/layout";
+import { getTabBarClearance } from "@/components/navigation/layout";
+import { StatusBarFill } from "@/components/navigation/StatusBarFill";
 import { colours, PAGE_PADDING, space } from "@/theme";
 
 // Where the screen is shown decides which safe-area edges it pads:
 // - "tab": a main tab; clears the status bar and the floating tab bar.
+// Screens that start under the status bar (tab, full, Android modals) get a
+// solid fill behind it, so content scrolls under the time without clashing.
 // - "modal": a sheet. iOS sheets sit below the status bar already; Android
 //   shows them full screen, so they need the top inset there.
 // - "stack": pushed under a native header, which handles the top.
@@ -43,14 +46,18 @@ export const Screen = ({
     variant === "tab" || variant === "full" || (variant === "modal" && Platform.OS === "android")
       ? insets.top
       : 0;
-  const bottom =
-    variant === "tab"
-      ? insets.bottom + TAB_BAR_GAP + TAB_BAR_HEIGHT + space.xl
-      : insets.bottom + space.xl;
-  const padding = { paddingTop: top + space.lg, paddingBottom: bottom };
+  const bottom = variant === "tab" ? getTabBarClearance(insets.bottom) : insets.bottom + space.xl;
+  const padding = { paddingTop: top + space.sm, paddingBottom: bottom };
+  // Content scrolls under the status bar, so it gets a solid fill.
+  const fill = top > 0 ? <StatusBarFill /> : null;
 
   if (!scroll) {
-    return <View style={[styles.root, styles.content, padding, contentStyle]}>{children}</View>;
+    return (
+      <View style={[styles.root, styles.content, padding, contentStyle]}>
+        {children}
+        {fill}
+      </View>
+    );
   }
 
   const scrollView = (
@@ -70,9 +77,13 @@ export const Screen = ({
   return keyboard && Platform.OS === "android" ? (
     <KeyboardAvoidingView style={styles.root} behavior="padding">
       {scrollView}
+      {fill}
     </KeyboardAvoidingView>
   ) : (
-    scrollView
+    <View style={styles.root}>
+      {scrollView}
+      {fill}
+    </View>
   );
 };
 

@@ -14,7 +14,6 @@ export const IconButton = ({ children, variant = "surface", disabled, ...rest }:
     accessibilityRole="button"
     accessibilityState={{ disabled: Boolean(disabled) }}
     disabled={disabled}
-    hitSlop={4}
     style={({ pressed }) => [
       styles.base,
       variant === "surface" && styles.surface,
@@ -29,8 +28,8 @@ export const IconButton = ({ children, variant = "surface", disabled, ...rest }:
 
 const styles = StyleSheet.create({
   base: {
-    width: MIN_TOUCH - 4,
-    height: MIN_TOUCH - 4,
+    width: MIN_TOUCH,
+    height: MIN_TOUCH,
     borderRadius: radius.full,
     alignItems: "center",
     justifyContent: "center",
