@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "pnpm --filter @confetti/web dev",
+    "mobile": "pnpm --filter @confetti/mobile dev",
     "build": "pnpm --filter @confetti/web build",
     "start": "pnpm --filter @confetti/web start",
     "typecheck": "pnpm -r typecheck",
