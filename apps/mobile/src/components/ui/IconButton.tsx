@@ -9,14 +9,17 @@ type IconButtonProps = Omit<PressableProps, "children" | "style"> & {
 };
 
 // A round icon-only button with a full 44pt touch target.
-export const IconButton = ({ children, variant = "surface", ...rest }: IconButtonProps) => (
+export const IconButton = ({ children, variant = "surface", disabled, ...rest }: IconButtonProps) => (
   <Pressable
     accessibilityRole="button"
+    accessibilityState={{ disabled: Boolean(disabled) }}
+    disabled={disabled}
     hitSlop={4}
     style={({ pressed }) => [
       styles.base,
       variant === "surface" && styles.surface,
       pressed && styles.pressed,
+      disabled && styles.disabled,
     ]}
     {...rest}
   >
@@ -38,4 +41,5 @@ const styles = StyleSheet.create({
     borderColor: colours.border,
   },
   pressed: { backgroundColor: colours.active },
+  disabled: { opacity: 0.35 },
 });

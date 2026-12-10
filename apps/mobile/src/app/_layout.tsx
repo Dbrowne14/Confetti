@@ -11,6 +11,7 @@ import { Geist_500Medium } from "@expo-google-fonts/geist/500Medium";
 import { Geist_600SemiBold } from "@expo-google-fonts/geist/600SemiBold";
 import { Geist_700Bold } from "@expo-google-fonts/geist/700Bold";
 import { AuthProvider, useAuth } from "@/auth/AuthProvider";
+import { DataProvider } from "@/data/DataProvider";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { colours, fontFamily, PAGE_PADDING, space } from "@/theme";
@@ -31,8 +32,10 @@ export default function RootLayout() {
 
   return (
     <AuthProvider>
-      <StatusBar style="dark" />
-      <RootStack fontsReady={fontsReady} />
+      <DataProvider>
+        <StatusBar style="dark" />
+        <RootStack fontsReady={fontsReady} />
+      </DataProvider>
     </AuthProvider>
   );
 }
@@ -77,6 +80,9 @@ function RootStack({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         {/* Full forms: a native page sheet on iOS (swipe down to close). */}
         <Stack.Screen name="add-birthday" options={{ presentation: "modal", headerShown: false }} />
+        <Stack.Screen name="edit-birthday/[id]" options={{ presentation: "modal", headerShown: false }} />
+        <Stack.Screen name="circle/new" options={{ presentation: "modal", headerShown: false }} />
+        <Stack.Screen name="circle/[id]" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="account" options={{ presentation: "modal", headerShown: false }} />
         {/* Quick look at one day: a half-height native sheet that can expand. */}
         <Stack.Screen
@@ -91,6 +97,7 @@ function RootStack({ fontsReady }: { fontsReady: boolean }) {
           }}
         />
         <Stack.Screen name="person/[id]" options={{ title: "" }} />
+        <Stack.Screen name="uncategorised" options={{ title: "Uncategorised" }} />
         <Stack.Screen name="design" options={{ title: "Design preview" }} />
         </Stack.Protected>
       </Stack>
