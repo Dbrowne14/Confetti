@@ -3,9 +3,9 @@
 // (type scale, spacing, radii) are native sizes matched to the web design.
 
 import type { TextStyle } from "react-native";
-import { circleColours, colours, shadows } from "@confetti/core/tokens";
+import { colours, shadows } from "@confetti/core/tokens";
 
-export { circleColours, colours, shadows };
+export { colours, shadows };
 
 // One fontFamily per loaded weight (React Native can't synthesise weights
 // from a single family). Loaded in src/app/_layout.tsx.

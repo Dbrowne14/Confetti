@@ -1,12 +1,12 @@
 import { StyleSheet, View } from "react-native";
 import { compareColours } from "@confetti/core/colour";
 import { monthNames } from "@confetti/core/dates";
+import { UNCATEGORISED_COLOUR } from "@confetti/core/palette";
 import { onColourText } from "@confetti/core/tokens";
 import type { Circle, Person } from "@confetti/core/types";
 import { AppText } from "@/components/ui/AppText";
 import { colours, fontFamily, radius, space } from "@/theme";
 
-const UNCATEGORISED_COLOUR = "#d3d3d3"; // the web's "lightgray"
 
 // Month/day disc in the person's circle colour.
 export const BirthdayBadge = ({
@@ -18,7 +18,7 @@ export const BirthdayBadge = ({
   circle: Circle | undefined;
   size?: number;
 }) => {
-  const background = circle?.colour ?? UNCATEGORISED_COLOUR;
+  const background = circle?.colour ?? UNCATEGORISED_COLOUR.disc;
   const text = onColourText[compareColours(background)];
   return (
     <View

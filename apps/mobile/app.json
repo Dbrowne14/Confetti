@@ -7,14 +7,14 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#f6efe2",
+    "backgroundColor": "#f5eee2",
     "ios": {
       "supportsTablet": false
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#f6efe2"
+        "backgroundColor": "#f5eee2"
       }
     },
     "plugins": [
@@ -27,7 +27,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 120,
           "resizeMode": "contain",
-          "backgroundColor": "#f6efe2"
+          "backgroundColor": "#f5eee2"
         }
       ]
     ],

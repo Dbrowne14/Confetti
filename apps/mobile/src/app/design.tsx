@@ -15,7 +15,8 @@ import { Pill } from "@/components/ui/Pill";
 import { Screen } from "@/components/ui/Screen";
 import { TextField } from "@/components/ui/TextField";
 import { sampleCircles, samplePeople } from "@/dev/samples";
-import { circleColours, colours, radius, space } from "@/theme";
+import { CIRCLE_PALETTE } from "@confetti/core/palette";
+import { colours, radius, space } from "@/theme";
 
 // Development-only catalogue of the mobile building blocks, with SAMPLE data,
 // for checking the design on a real phone. Not reachable in release builds.
@@ -44,7 +45,7 @@ export default function DesignPreview() {
 
       <FormSection label="Colours">
         <View style={styles.swatches}>
-          {[...Object.values(colours), ...Object.values(circleColours)].map((value, i) => (
+          {[...Object.values(colours), ...CIRCLE_PALETTE.flatMap((entry) => [entry.colour, entry.tint])].map((value, i) => (
             <View key={`${value}-${i}`} style={[styles.swatch, { backgroundColor: value }]} />
           ))}
         </View>
