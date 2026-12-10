@@ -11,6 +11,8 @@ One-time setup:
 
 1. On the iPhone, install **Expo Go** from the App Store.
 2. On the Mac, from the repository root: `pnpm install`.
+3. Sign in to the same free Expo account on the Mac and in Expo Go (see
+   below).
 
 Each time:
 
@@ -21,10 +23,16 @@ Each time:
 4. Saving a file reloads the app on the phone. Shake the phone to open the
    developer menu (reload, performance monitor).
 
-Open the project from the **Camera** QR scan, not from inside Expo Go: Expo
-Go's home screen says to sign in to Expo Go and Expo CLI, but that only adds
-a project list and isn't needed. If iOS asks to let Expo Go find devices on
-the local network, allow it (Settings → Privacy & Security → Local Network).
+Expo Go only opens the project when the **same Expo account** is signed in
+on both sides (otherwise it shows "You need to be signed in to Expo Go and
+Expo CLI"). One-time, with a free account from https://expo.dev/signup:
+
+- Mac: `pnpm --filter @confetti/mobile exec expo login`
+- iPhone: Expo Go → Sign In, same account
+
+Once signed in, the project also appears in Expo Go's list while
+`pnpm mobile` is running. If iOS asks to let Expo Go find devices on the
+local network, allow it (Settings → Privacy & Security → Local Network).
 
 If the phone can't connect (guest or office Wi-Fi often blocks it), stop
 the server and run `pnpm --filter @confetti/mobile exec expo start --tunnel`.
