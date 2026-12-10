@@ -11,8 +11,8 @@ of each phase or milestone.
 | 1 — Complete web authentication | **Done** (9 Dec 2026) |
 | 2 — Complete and stabilise the web application | **Done** (10 Dec 2026) |
 | 3 — Shared architecture and repository preparation | **Done** (10 Dec 2026) |
-| 4 — Native mobile application foundation | **In progress** |
-| 5 — Mobile authentication | Not started |
+| 4 — Native mobile application foundation | **Done** (10 Dec 2026) |
+| 5 — Mobile authentication | **In progress** |
 | 6 — Mobile feature parity | Not started |
 | 7 — Birthday reminders and notifications | Not started |
 | 8 — Production readiness | Not started |
@@ -88,7 +88,7 @@ changes. Push the branch, change Root Directory to `apps/web`, redeploy the
 branch preview and test it, then merge. Until the merge, the live site keeps
 serving its current deployment. To undo, clear Root Directory and redeploy.
 
-## Phase 4 — Native mobile application foundation (in review)
+## Phase 4 — Native mobile application foundation (done)
 
 Owner decisions (10 Dec 2026): native StyleSheet + shared tokens (not
 NativeWind), Expo SDK 58 now and upgrade to 59 once stable, test on iPhone
@@ -113,7 +113,34 @@ with Expo Go, no Apple Developer account yet.
 Waiting on the owner:
 - [x] Run the app on the iPhone (Expo Go) and go through the checks:
   passed (10 Dec 2026).
-- [ ] Review and merge.
+- [x] Review and merge: merged (PR #3).
+
+## Phase 5 — Mobile authentication (in review)
+
+Owner decisions (10 Dec 2026): emails carry a code for the app alongside the
+web link; account deletion runs on a web app endpoint.
+
+1. [x] Supabase client in the app (publishable key, shared `Database`
+   type); session in the Keychain/Keystore; foreground token refresh.
+2. [x] Protected navigation (`Stack.Protected`): auth screens, app, and a
+   locked password-reset state.
+3. [x] Log in, sign up, verify with code, resend with cooldown, forgot
+   password, reset code, choose a new password; web rules and messages.
+4. [x] Account: name, time zone, change password, log out, delete account.
+5. [x] `POST /api/account/delete` on the web (token-verified, password
+   re-checked, shared with the web's delete action).
+6. [x] Checks: typecheck, lint, test (50 core + 34 web), web build, iOS and
+   Android bundles; endpoint rejects missing/invalid tokens (401) and GET
+   (405) locally.
+
+Waiting on the owner:
+- [ ] Add the code line to the three email templates in Supabase
+  (`docs/auth-setup.md` step 5).
+- [x] Manual test on the iPhone, including web ↔ mobile accounts: passed
+  (10 Dec 2026). Time zone list fixed after the first test.
+- [ ] After merging: delete a test account from the phone (needs the
+  deployed endpoint).
+- [ ] Review and merge (deploys the deletion endpoint).
 
 ## Technical decisions
 
@@ -137,6 +164,10 @@ Waiting on the owner:
 | Dec 2026 | Custom floating tab bar instead of the system tab bar | Keeps the web app's signature pill nav and coral Add button |
 | Dec 2026 | Web dialogs become native sheets; desktop drawers become pushed screens or sheets | Native interaction patterns instead of translated web components |
 
+| Dec 2026 | Mobile verification and reset use emailed codes (`{{ .Token }}`) next to the web links | Works in Expo Go and every mail app without universal links; links can open the app later (needs Apple Developer account) |
+| Dec 2026 | Mobile account deletion calls `POST /api/account/delete` on the web app with the user's access token | The secret key stays on the server; reuses the web's deletion code and settings |
+| Dec 2026 | Mobile session in SecureStore, chunked | Keychain/Keystore encryption without extra crypto dependencies; sessions exceed the ~2 KB value limit |
+
 ## Known issues
 
 - Reminders page and the profile's reminder options are presentational only
@@ -146,10 +177,17 @@ Waiting on the owner:
 - The day picker in the birthday form always lists 1–31; impossible dates are
   caught with a message on Save rather than hidden.
 - Changing the time zone on Account updates "today" on the next page load.
-- To verify in Phase 4: time zone labels use `Intl` features
-  (`timeZoneName: "shortOffset"`, `Intl.supportedValuesOf`) that Hermes may
-  not fully support on every platform.
+- Time zones on mobile: Hermes has no `Intl.supportedValuesOf`, so the
+  zone list falls back to a built-in list (`packages/core/src/timeZoneList.ts`,
+  regenerate when the tz database changes). If an engine can't format GMT
+  offsets, labels show the city only.
 - Mobile: Expo Go on the App Store will move to SDK 59 when it is released;
   the app must be upgraded then to keep opening in Expo Go.
 - Mobile: tab screens are placeholders until Phase 6; Add birthday only
   checks details. Tested on iPhone only; Android not yet tried on a device.
+- Mobile: if the app is closed between "Create account" and entering the
+  code, the pending email is forgotten; logging in again (or Forgot
+  password) restarts the flow. Same for an unfinished password reset
+  request.
+- Mobile: after verifying, the app goes straight to the Calendar (the web
+  shows a "You're verified" page).

@@ -74,7 +74,8 @@ export const clearRecoveryFlag = async () => {
   (await cookies()).delete(RECOVERY_COOKIE);
 };
 
-export const RESEND_COOLDOWN_SECONDS = 60;
+export { RESEND_COOLDOWN_SECONDS } from "@confetti/core/validation/auth";
+import { RESEND_COOLDOWN_SECONDS } from "@confetti/core/validation/auth";
 
 // Seconds left before another email can be sent (matches Supabase's default
 // 60-second per-user limit on signup and recovery emails).

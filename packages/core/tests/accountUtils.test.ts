@@ -79,3 +79,19 @@ describe("time zones", () => {
     expect(all).not.toContain("Not/AZone");
   });
 });
+
+describe("time zones without Intl.supportedValuesOf (mobile engines)", () => {
+  it("falls back to the built-in list", () => {
+    const original = Intl.supportedValuesOf;
+    // Simulate Hermes, which has no supportedValuesOf.
+    Object.defineProperty(Intl, "supportedValuesOf", { value: undefined, configurable: true });
+    try {
+      const zones = getTimeZoneGroups(new Date(2026, 0, 15)).flatMap((g) => g.zones);
+      expect(zones.length).toBeGreaterThan(400);
+      expect(zones.map((z) => z.value)).toContain("Europe/London");
+      expect(zones.map((z) => z.value)).toContain("America/New_York");
+    } finally {
+      Object.defineProperty(Intl, "supportedValuesOf", { value: original, configurable: true });
+    }
+  });
+});
