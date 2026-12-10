@@ -12,8 +12,8 @@ of each phase or milestone.
 | 2 — Complete and stabilise the web application | **Done** (10 Dec 2026) |
 | 3 — Shared architecture and repository preparation | **Done** (10 Dec 2026) |
 | 4 — Native mobile application foundation | **Done** (10 Dec 2026) |
-| 5 — Mobile authentication | **In progress** |
-| 6 — Mobile feature parity | Not started |
+| 5 — Mobile authentication | **Done** (10 Dec 2026) |
+| 6 — Mobile feature parity | **In progress** |
 | 7 — Birthday reminders and notifications | Not started |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
@@ -115,7 +115,7 @@ Waiting on the owner:
   passed (10 Dec 2026).
 - [x] Review and merge: merged (PR #3).
 
-## Phase 5 — Mobile authentication (in review)
+## Phase 5 — Mobile authentication (done)
 
 Owner decisions (10 Dec 2026): emails carry a code for the app alongside the
 web link; account deletion runs on a web app endpoint.
@@ -140,7 +140,7 @@ Waiting on the owner:
   (10 Dec 2026). Time zone list fixed after the first test.
 - [ ] After merging: delete a test account from the phone (needs the
   deployed endpoint).
-- [ ] Review and merge (deploys the deletion endpoint).
+- [x] Review and merge: merged (PR #4); deletion endpoint deployed.
 
 ## Technical decisions
 
