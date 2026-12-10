@@ -13,8 +13,8 @@ of each phase or milestone.
 | 3 — Shared architecture and repository preparation | **Done** (10 Dec 2026) |
 | 4 — Native mobile application foundation | **Done** (10 Dec 2026) |
 | 5 — Mobile authentication | **Done** (10 Dec 2026) |
-| 6 — Mobile feature parity | **In progress** |
-| 7 — Birthday reminders and notifications | Not started |
+| 6 — Mobile feature parity | **Done** (10 Dec 2026) |
+| 7 — Birthday reminders and notifications | **In progress** |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
 | 10 — Public release | Not started |
@@ -142,7 +142,7 @@ Waiting on the owner:
   deployed endpoint).
 - [x] Review and merge: merged (PR #4); deletion endpoint deployed.
 
-## Phase 6 — Mobile feature parity (in review)
+## Phase 6 — Mobile feature parity (done)
 
 1. [x] Data layer (`apps/mobile/src/data`): birthdays and circles read and
    saved through supabase-js under RLS, validated with the shared rules;
@@ -168,7 +168,7 @@ Waiting on the owner:
 Waiting on the owner:
 - [x] Manual test on the iPhone, including changes made on the web showing
   in the app and the other way round: passed (10 Dec 2026).
-- [ ] Review and merge.
+- [x] Review and merge: merged (PR #5).
 
 ## Technical decisions
 
