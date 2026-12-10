@@ -170,6 +170,33 @@ Waiting on the owner:
   in the app and the other way round: passed (10 Dec 2026).
 - [x] Review and merge: merged (PR #5).
 
+## Phase 7 — Birthday reminders and notifications (in review)
+
+Owner decisions (10 Dec 2026): server-scheduled reminders (Option B in
+`docs/notifications.md`), the worker as a web app endpoint called by
+Supabase Cron, email included, Apple Developer account later.
+
+1. [x] Migration `20261211120000_reminders` (additive): settings, per-person
+   overrides, push devices, deliveries (unique: no duplicates).
+2. [x] Shared rules in `@confetti/core/reminders`: schedule, time zones,
+   due checks, wording (tested in several server zones).
+3. [x] Worker `POST /api/reminders/run`: due users, claim, send (Expo Push,
+   Resend), retry failures, prune old records.
+4. [x] Web: Reminders page and profile switches save.
+5. [x] Mobile: Reminders tab, delivery time, profile switches, push
+   registration and tap-to-open.
+6. [x] Checks: typecheck, lint, test (65 core + 39 web), web build, iOS and
+   Android bundles; endpoint refuses calls until configured (503) and GET
+   (405) locally.
+
+Waiting on the owner (`docs/notifications.md` → "Setting it up"):
+- [ ] Run the migration and `supabase/tests/reminders_rls.sql` before merging.
+- [ ] Vercel env vars: `REMINDERS_CRON_SECRET`, `RESEND_API_KEY`.
+- [ ] Review and merge; then enable pg_cron/pg_net and run
+  `supabase/setup/reminders_cron.sql`.
+- [ ] Test an email reminder end to end; settings on web ↔ mobile.
+- [ ] Later: Apple Developer account → EAS development build → test push.
+
 ## Technical decisions
 
 | Date | Decision | Why |
@@ -197,12 +224,15 @@ Waiting on the owner:
 | Dec 2026 | Mobile data: one in-memory store (`DataProvider`) refetched after saves, on pull to refresh and on return to the foreground; no offline cache yet | Matches the web's revalidate-after-save model with little code; offline support can be added later without changing screens |
 | Dec 2026 | Mobile circle colours: 15 swatches plus a hex code field | No native colour picker without a new dependency; still allows any colour, as the web |
 | Dec 2026 | Mobile birthday date: tap grids for month and day (impossible days disabled) | No picker dependency; faster than wheels for a day-and-month date with an optional year |
+| Dec 2026 | Reminders are server-scheduled: Supabase Cron calls `POST /api/reminders/run` every 15 min; reminder_deliveries' unique key prevents duplicates | Always uses current data (deleted birthdays and switched-off reminders are never sent), same settings on every device, email works without a phone. Endpoint rather than Edge Function so the shared tested date rules are reused |
+| Dec 2026 | Delivery time in 15-minute steps; up to 6 hours' catch-up; several reminders in one run become one message | Matches the cron interval; a missed run still delivers, never twice; fewer notifications |
+| Dec 2026 | Per-person reminders set on the profile; null = follow the default schedule | Changing the schedule still applies to everyone who hasn't chosen otherwise |
 | Dec 2026 | Mobile session in SecureStore, chunked | Keychain/Keystore encryption without extra crypto dependencies; sessions exceed the ~2 KB value limit |
 
 ## Known issues
 
-- Reminders page and the profile's reminder options are presentational only
-  (Phase 7); the mobile profile doesn't show reminder options yet.
+- Push reminders can't be received in Expo Go; they need the Apple Developer
+  account and an EAS build (email works meanwhile).
 - "Today" is fixed when the page loads: a tab left open past midnight shows
   yesterday until the next navigation or save.
 - The day picker in the birthday form always lists 1–31; impossible dates are
