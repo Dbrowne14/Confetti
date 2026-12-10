@@ -1,0 +1,315 @@
+import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AppState } from "react-native";
+import type { PostgrestError } from "@supabase/supabase-js";
+import {
+  CIRCLE_COLUMNS,
+  PERSON_COLUMNS,
+  toCircle,
+  toPerson,
+  toPersonColumns,
+} from "@confetti/core/database";
+import { getIsoDateInTimeZone, parseIsoDate } from "@confetti/core/dates";
+import {
+  CIRCLE_GONE,
+  CIRCLE_GONE_CHOOSE,
+  describeDatabaseError,
+  DUPLICATE_CIRCLE,
+  failed,
+  GENERIC_ERROR,
+  OFFLINE_ERROR,
+  PERSON_GONE,
+  saved,
+  SESSION_ENDED,
+  type SaveResult,
+} from "@confetti/core/errors";
+import type { Circle, Person } from "@confetti/core/types";
+import {
+  isValidId,
+  parseCircleInput,
+  parseGiftNotes,
+  parsePersonInput,
+  type CircleInput,
+  type PersonInput,
+} from "@confetti/core/validation/records";
+import { useAuth } from "@/auth/AuthProvider";
+import { supabase } from "@/lib/supabase";
+
+// The signed-in user's birthdays and circles for every screen, plus the saves
+// that change them. Reads and writes go straight to Supabase; RLS limits them
+// to the user's own rows, as on the web. After each save the lists are
+// fetched again (the mobile equivalent of the web's revalidatePath), and they
+// refresh whenever the app returns to the foreground or the user pulls to
+// refresh, so changes made on the web show up here.
+
+type Status = "loading" | "ready" | "error";
+
+type DataContextValue = {
+  status: Status;
+  people: Person[];
+  circles: Circle[];
+  // Today's date in the user's saved time zone (local-midnight Date), as the
+  // web's TodayProvider. Updated when the app comes back to the foreground.
+  today: Date;
+  refreshing: boolean;
+  refresh: () => Promise<void>;
+  addPerson: (input: PersonInput & { giftNotes: unknown }) => Promise<SaveResult>;
+  editPerson: (id: number, input: PersonInput) => Promise<SaveResult>;
+  updateGiftNotes: (id: number, notes: string) => Promise<SaveResult>;
+  deletePerson: (id: number) => Promise<SaveResult>;
+  addCircle: (input: CircleInput) => Promise<SaveResult>;
+  editCircle: (id: number, input: CircleInput) => Promise<SaveResult>;
+  deleteCircle: (id: number) => Promise<SaveResult>;
+};
+
+const DataContext = createContext<DataContextValue | null>(null);
+
+const isNetworkError = (error: PostgrestError) =>
+  error.code === "" || error.message?.toLowerCase().includes("network request failed");
+
+// A save's error as a message for the user; unexpected ones are logged.
+const describe = (
+  action: string,
+  error: PostgrestError,
+  messages: { duplicate?: string; foreignKey?: string } = {},
+): SaveResult => {
+  if (isNetworkError(error)) return failed(OFFLINE_ERROR);
+  const message = describeDatabaseError(error.code, messages);
+  if (message) return failed(message);
+  if (__DEV__) console.warn(`${action} failed`, error.code, error.message);
+  return failed(GENERIC_ERROR);
+};
+
+// Both lists, or null if either request failed (offline, session ended).
+const fetchLists = async (): Promise<{ people: Person[]; circles: Circle[] } | null> => {
+  const [peopleReply, circlesReply] = await Promise.all([
+    supabase.from("people").select(PERSON_COLUMNS).order("first_name"),
+    supabase.from("circles").select(CIRCLE_COLUMNS).order("name"),
+  ]);
+  if (peopleReply.error || circlesReply.error) {
+    if (__DEV__) console.warn("load failed", peopleReply.error ?? circlesReply.error);
+    return null;
+  }
+  return { people: peopleReply.data.map(toPerson), circles: circlesReply.data.map(toCircle) };
+};
+
+const todayIn = (timeZone: string) => parseIsoDate(getIsoDateInTimeZone(timeZone, new Date()));
+
+export const DataProvider = ({ children }: { children: React.ReactNode }) => {
+  const { session, profile } = useAuth();
+  const userId = session?.user.id ?? null;
+  const timeZone = profile?.timeZone ?? "UTC";
+
+  const [status, setStatus] = useState<Status>("loading");
+  const [people, setPeople] = useState<Person[]>([]);
+  const [circles, setCircles] = useState<Circle[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
+  const [today, setToday] = useState(() => todayIn(timeZone));
+  // Ignores replies for a user who has since signed out.
+  const loadFor = useRef<string | null>(null);
+
+  // Fetches the lists for `forUser` and shows them, unless that user has
+  // since signed out (a different load has started).
+  const load = useCallback((forUser: string) => {
+    loadFor.current = forUser;
+    return fetchLists().then((lists) => {
+      if (loadFor.current !== forUser) return;
+      if (!lists) {
+        // Keep showing what we had; only a first load shows the error state.
+        setStatus((current) => (current === "ready" ? "ready" : "error"));
+        return;
+      }
+      setPeople(lists.people);
+      setCircles(lists.circles);
+      setStatus("ready");
+    });
+  }, []);
+
+  const refresh = useCallback(async () => {
+    if (!userId) return;
+    setRefreshing(true);
+    setToday(todayIn(timeZone));
+    await load(userId);
+    setRefreshing(false);
+  }, [userId, timeZone, load]);
+
+  // First load for each signed-in user.
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    loadFor.current = userId;
+    fetchLists().then((lists) => {
+      if (!active) return;
+      if (!lists) {
+        setStatus("error");
+        return;
+      }
+      setPeople(lists.people);
+      setCircles(lists.circles);
+      setStatus("ready");
+    });
+    return () => {
+      active = false;
+      loadFor.current = null;
+    };
+  }, [userId]);
+
+  // Today follows the saved time zone; refetch when the app returns to the
+  // foreground so edits from the web (or another phone) appear.
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active") return;
+      setToday(todayIn(timeZone));
+      if (userId) load(userId);
+    });
+    return () => subscription.remove();
+  }, [userId, timeZone, load]);
+
+  // Signed out (or a different user signed in): drop the previous lists.
+  const [dataUser, setDataUser] = useState(userId);
+  if (dataUser !== userId) {
+    setDataUser(userId);
+    setPeople([]);
+    setCircles([]);
+    setStatus("loading");
+  }
+
+  const [todayZone, setTodayZone] = useState(timeZone);
+  if (todayZone !== timeZone) {
+    // Time zone changed in Account: recompute today during render.
+    setTodayZone(timeZone);
+    setToday(todayIn(timeZone));
+  }
+
+  // Runs a save, then refreshes the lists on success.
+  const afterSave = useCallback(
+    async (result: SaveResult) => {
+      if (result.success && userId) await load(userId);
+      return result;
+    },
+    [userId, load],
+  );
+
+  const value = useMemo<DataContextValue>(() => {
+    const signedIn = () => userId;
+
+    return {
+      status,
+      people,
+      circles,
+      today,
+      refreshing,
+      refresh,
+
+      addPerson: async (input) => {
+        const owner = signedIn();
+        if (!owner) return failed(SESSION_ENDED);
+        const person = parsePersonInput(input);
+        if (!person.ok) return failed(person.error);
+        const notes = parseGiftNotes(input.giftNotes);
+        if (!notes.ok) return failed(notes.error);
+        const { error } = await supabase.from("people").insert({
+          user_id: owner,
+          ...toPersonColumns(person.data),
+          gift_notes: notes.data,
+        });
+        return afterSave(error ? describe("addPerson", error, { foreignKey: CIRCLE_GONE_CHOOSE }) : saved());
+      },
+
+      editPerson: async (id, input) => {
+        const owner = signedIn();
+        if (!isValidId(id)) return failed(PERSON_GONE);
+        if (!owner) return failed(SESSION_ENDED);
+        const person = parsePersonInput(input);
+        if (!person.ok) return failed(person.error);
+        const { data, error } = await supabase
+          .from("people")
+          .update(toPersonColumns(person.data))
+          .eq("id", id)
+          .eq("user_id", owner)
+          .select("id");
+        if (error) return describe("editPerson", error, { foreignKey: CIRCLE_GONE_CHOOSE });
+        // RLS hides other users' rows, so "not yours" also lands here.
+        return afterSave(data.length === 0 ? failed(PERSON_GONE) : saved());
+      },
+
+      updateGiftNotes: async (id, notes) => {
+        const owner = signedIn();
+        if (!isValidId(id)) return failed(PERSON_GONE);
+        if (!owner) return failed(SESSION_ENDED);
+        const parsed = parseGiftNotes(notes);
+        if (!parsed.ok) return failed(parsed.error);
+        const { data, error } = await supabase
+          .from("people")
+          .update({ gift_notes: parsed.data })
+          .eq("id", id)
+          .eq("user_id", owner)
+          .select("id");
+        if (error) return describe("updateGiftNotes", error);
+        return afterSave(data.length === 0 ? failed(PERSON_GONE) : saved());
+      },
+
+      deletePerson: async (id) => {
+        const owner = signedIn();
+        if (!isValidId(id)) return failed(PERSON_GONE);
+        if (!owner) return failed(SESSION_ENDED);
+        const { data, error } = await supabase
+          .from("people")
+          .delete()
+          .eq("id", id)
+          .eq("user_id", owner)
+          .select("id");
+        if (error) return describe("deletePerson", error);
+        return afterSave(data.length === 0 ? failed(PERSON_GONE) : saved());
+      },
+
+      addCircle: async (input) => {
+        const owner = signedIn();
+        if (!owner) return failed(SESSION_ENDED);
+        const circle = parseCircleInput(input);
+        if (!circle.ok) return failed(circle.error);
+        const { error } = await supabase.from("circles").insert({ user_id: owner, ...circle.data });
+        return afterSave(error ? describe("addCircle", error, { duplicate: DUPLICATE_CIRCLE }) : saved());
+      },
+
+      editCircle: async (id, input) => {
+        const owner = signedIn();
+        if (!isValidId(id)) return failed(CIRCLE_GONE);
+        if (!owner) return failed(SESSION_ENDED);
+        const circle = parseCircleInput(input);
+        if (!circle.ok) return failed(circle.error);
+        const { data, error } = await supabase
+          .from("circles")
+          .update(circle.data)
+          .eq("id", id)
+          .eq("user_id", owner)
+          .select("id");
+        if (error) return describe("editCircle", error, { duplicate: DUPLICATE_CIRCLE });
+        return afterSave(data.length === 0 ? failed(CIRCLE_GONE) : saved());
+      },
+
+      // The circle only: its people stay, as Uncategorised (the foreign key
+      // is ON DELETE SET NULL).
+      deleteCircle: async (id) => {
+        const owner = signedIn();
+        if (!isValidId(id)) return failed(CIRCLE_GONE);
+        if (!owner) return failed(SESSION_ENDED);
+        const { data, error } = await supabase
+          .from("circles")
+          .delete()
+          .eq("id", id)
+          .eq("user_id", owner)
+          .select("id");
+        if (error) return describe("deleteCircle", error);
+        return afterSave(data.length === 0 ? failed(CIRCLE_GONE) : saved());
+      },
+    };
+  }, [status, people, circles, today, refreshing, refresh, userId, afterSave]);
+
+  return <DataContext value={value}>{children}</DataContext>;
+};
+
+export const useData = () => {
+  const value = use(DataContext);
+  if (!value) throw new Error("useData must be used inside DataProvider");
+  return value;
+};

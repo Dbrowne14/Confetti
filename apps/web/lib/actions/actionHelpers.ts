@@ -4,6 +4,16 @@ import type { PostgrestError } from "@supabase/supabase-js";
 import { createClient } from "../supabase/server";
 
 import type { ActionResult } from "./actionResult";
+import { describeDatabaseError, GENERIC_ERROR } from "@confetti/core/errors";
+
+// Messages are shared with the mobile app (@confetti/core/errors).
+export {
+  CIRCLE_GONE,
+  DUPLICATE_CIRCLE,
+  GENERIC_ERROR,
+  PERSON_GONE,
+  SESSION_ENDED,
+} from "@confetti/core/errors";
 
 export const ok = (): ActionResult => {
   // Every signed-in page reads people and circles through the shared layout.
@@ -13,11 +23,6 @@ export const ok = (): ActionResult => {
 
 export const failed = (error: string): ActionResult => ({ success: false, error });
 
-export const SESSION_ENDED = "Your session has ended. Log in again.";
-export const GENERIC_ERROR = "Something went wrong. Please try again.";
-export const PERSON_GONE = "That birthday no longer exists. Refresh and try again.";
-export const CIRCLE_GONE = "That circle no longer exists. Refresh and try again.";
-export const DUPLICATE_CIRCLE = "You already have a circle with this name.";
 
 
 // The signed-in user's id from a verified session, or null. Server Actions
@@ -36,16 +41,8 @@ export const databaseError = (
   error: PostgrestError,
   messages: { duplicate?: string; foreignKey?: string } = {},
 ): ActionResult => {
-  switch (error.code) {
-    case "23505":
-      if (messages.duplicate) return failed(messages.duplicate);
-      break;
-    case "23503":
-      return failed(messages.foreignKey ?? "Something this refers to no longer exists. Refresh and try again.");
-    case "23514":
-    case "22P02":
-      return failed("Some details aren’t valid. Check them and try again.");
-  }
+  const message = describeDatabaseError(error.code, messages);
+  if (message) return failed(message);
   console.error(`${action} failed`, error.code, error.message);
   return failed(GENERIC_ERROR);
 };

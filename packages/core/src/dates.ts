@@ -74,3 +74,26 @@ export const parseIsoDate = (isoDate: IsoDate): Date => {
   const [year, month, day] = isoDate.split("-").map(Number);
   return new Date(year, month - 1, day);
 };
+
+// ---- Labels -------------------------------------------------------------------
+// Built from the English names above rather than toLocaleDateString, so they
+// read the same on every runtime (mobile engines may lack locale data).
+
+// "Thursday"
+export const getWeekdayName = (date: Date) => days[(date.getDay() + 6) % 7];
+
+// "22 October"
+export const formatDayMonth = (date: Date) =>
+  `${date.getDate()} ${monthNames[date.getMonth()]}`;
+
+// "Thursday 22 October"
+export const formatLongDate = (date: Date) =>
+  `${getWeekdayName(date)} ${formatDayMonth(date)}`;
+
+// "2026-12-09" for a local-midnight Date (the inverse of parseIsoDate).
+export const toIsoDate = (date: Date): IsoDate =>
+  [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
