@@ -63,7 +63,8 @@ const CircleCard = ({ circle, people }: { circle: Circle; people: Person[] }) =>
   <Pressable
     accessibilityRole="button"
     accessibilityLabel={`${circle.name}, ${formatPeopleCount(people.length)}`}
-    onPress={() => router.push(`/circle/${circle.id}`)}
+    accessibilityHint="Opens the circle"
+    onPress={() => router.push(`/circles/${circle.id}`)}
     style={({ pressed }) => [styles.card, pressed && styles.pressed]}
   >
     <View style={[styles.colour, { backgroundColor: circle.colour }]} />

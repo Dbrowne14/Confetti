@@ -86,7 +86,8 @@ function RootStack({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="add-birthday" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="edit-birthday/[id]" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="circle/new" options={{ presentation: "modal", headerShown: false }} />
-        <Stack.Screen name="circle/[id]" options={{ presentation: "modal", headerShown: false }} />
+        <Stack.Screen name="circle/colour/[id]" options={{ presentation: "modal", headerShown: false }} />
+        <Stack.Screen name="circle/rename/[id]" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="reminder-time" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="account" options={{ presentation: "modal", headerShown: false }} />
         {/* Quick look at one day: a half-height native sheet that can expand. */}
