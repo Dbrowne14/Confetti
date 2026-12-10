@@ -78,8 +78,9 @@ Repository structure: see `README.md`.
 6. [x] Checks pass: typecheck, lint, test (48 core + 34 web), build.
 
 Waiting on the owner:
-- [ ] Vercel: set Root Directory to `apps/web` (see "Rolling out" below).
-- [ ] Manual check of the preview deployment, then merge.
+- [x] Vercel: Root Directory set to `apps/web`; preview deployment builds.
+- [x] Manual check of the preview deployment: passed (10 Dec 2026).
+- [ ] Review and merge the pull request.
 
 Rolling out without breaking the live site: the Root Directory is a
 project-wide Vercel setting, but production only rebuilds when `main`
