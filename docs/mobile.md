@@ -54,9 +54,10 @@ apps/mobile/
 └── src/
     ├── app/                 routes (Expo Router, file-based)
     │   ├── _layout.tsx      fonts, splash, native stack, error boundary
-    │   ├── (tabs)/          Calendar (index), Upcoming, Circles, Reminders
+    │   ├── (tabs)/          Calendar (index), Upcoming, Circles, Reminders;
+    │   │                    circles/ has its own stack: index and [id]
     │   ├── add-birthday.tsx page sheet (modal); edit-birthday/[id] too
-    │   ├── circle/          new and [id] (edit): page sheets
+    │   ├── circle/          new, colour/[id], rename/[id]: page sheets
     │   ├── account/         page sheet with its own stack
     │   ├── day/[date].tsx   half-height sheet, drag to expand
     │   ├── person/[id].tsx  profile, pushed with native back swipe
@@ -65,12 +66,13 @@ apps/mobile/
     │   └── +not-found.tsx
     ├── components/
     │   ├── ui/              AppText, Button, IconButton, Pill, TextField,
-    │   │                    FormSection, Card, EmptyState, Screen
-    │   ├── navigation/      FloatingTabBar, TabHeader, SheetHeader
+    │   │                    SearchField, FormSection, Card, EmptyState, Screen
+    │   ├── navigation/      FloatingTabBar, TabBarBackdrop, StatusBarFill,
+    │   │                    TabHeader, SheetHeader, layout (bar sizes)
     │   ├── birthday/        BirthdayRow, UpcomingBirthdayRow, BirthdayForm
-    │   ├── calendar/        MonthCalendar, NextUp, CircleFilter
-    │   ├── circles/         CircleForm, PeopleList, PeopleInitials
-    │   ├── brand/           ConfettiBrand
+    │   ├── calendar/        MonthCalendar, NextUp
+    │   ├── circles/         CircleForm, PalettePicker, PeopleList, PeopleInitials
+    │   ├── brand/           ConfettiBrand, LogoMark
     │   └── icons/           the web icon set, via react-native-svg
     ├── data/                DataProvider (lists, today, saves), DataState
     ├── theme/               colours/shadows from @confetti/core, fonts,
@@ -85,8 +87,8 @@ apps/mobile/
   tokens. No styling library (chosen over NativeWind, whose Tailwind v4
   support is still a release candidate).
 - **Fonts:** Geist (body/UI) and Fraunces SemiBold (titles, wordmark), as on
-  the web. Only the five weights used are bundled; the splash screen stays
-  up until they load.
+  the web. Only the six weights used are bundled (Geist 800 is today's date
+  on the calendar); the splash screen stays up until they load.
 - **Navigation map:**
 
   | Web | Mobile |
@@ -105,11 +107,28 @@ apps/mobile/
   (iOS adjusts the scroll insets, Android pads the view); Next on the
   keyboard moves field to field; dragging the list dismisses the keyboard.
 - **Safe areas:** `Screen` pads for the notch/Dynamic Island and the home
-  indicator, and leaves room for the floating tab bar on tab screens.
+  indicator, and leaves room for the floating tab bar on tab screens
+  (`getTabBarClearance`). Screens that start under the status bar get a
+  page-colour fill with a 16pt fade (`StatusBarFill`), so content scrolls
+  under the time cleanly.
+- **Tab bar (Phase 7.5):** sand bar 30pt above the screen's bottom edge
+  (higher if the system inset needs it), tabs sized to their labels, a
+  raised selected pill, a 60pt coral Add button. A 170pt strip behind it
+  blurs content on iOS (expo-blur, masked to fade in, washed in cream); on
+  Android the strip is the cream wash only. The bar hides while the
+  keyboard is up.
+- **Calendar (Phase 7.5):** six fixed rows; markers from
+  `getDayMarkers` in `@confetti/core/calendar` (tint or neutral fill, dots
+  for 1–3 people, count bubble from 4); today solid outline, tapped day
+  dashed; every day has a spoken label with the circles.
+- **Circles:** five palette colours only (`@confetti/core/palette`). A
+  circle card opens its screen inside the Circles tab.
+- **Search:** the search button on Upcoming; pull down stays refresh.
 - **Status bar:** dark content on Confetti's light background; the app is
   light-mode only for now, as is the web app.
 - **Icons and splash:** placeholders drawn from the web mark (ink rounded
-  square on the warm background). Final artwork is a Phase 8 task.
+  square on the warm background). The new burst mark is used in the header
+  only; the app icon needs a drawing pass first (Phase 8).
 
 ## Sign-in (Phase 5)
 
@@ -156,8 +175,8 @@ works on both.
 - Lists also refresh on pull to refresh and when the app returns to the
   foreground, so web changes appear without restarting.
 - "Today" comes from the time zone saved on Account, as on the web.
-- Sheets close themselves before opening a profile or form (the day sheet,
-  Edit circle), so screens never stack inside a half-height sheet.
+- Sheets close themselves before opening a profile or form (the day sheet),
+  so screens never stack inside a half-height sheet.
 
 ## Troubleshooting
 

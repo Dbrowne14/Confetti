@@ -204,12 +204,42 @@ Deferred (owner decision, 10 Dec 2026):
 
 ## Phase 7.5 — UI tweaks (in progress)
 
-Owner-requested interface refinements before production readiness. The
-owner will list the tweaks here; each is implemented, checked and noted as
-done.
+Mobile UI polish from the design review of 10 Dec 2026. Spec and visual
+reference: `docs/phase 7.5/phase_7.5_ai_workflow.md` and
+`docs/phase 7.5/Confetti Mobile Rework (1).pdf`. Owner decisions on the
+review (10 Dec 2026): keep the Geist and Fraunces fonts (the handoff named
+Figtree and Newsreader) with the handoff's sizes and weights; adopt the new
+brand colours on web and mobile; limit circle colours to the palette on both
+apps with a migration; keep Delete on the new circle screen; open search
+from a header button only (pull down stays refresh).
 
-Tweaks:
-- [ ] _(to be added by the owner)_
+Tweaks (built; owner testing pending):
+- [x] 1. Tab bar: sand, rounded raised selected tab, tabs sized to labels, 60pt coral +
+- [x] 2. Blur behind the tab bar (iOS blur; Android shows the cream fade only) and list clearance
+- [x] 3. Status-bar fill with a 16pt fade
+- [x] 4. One-row headers; tagline removed
+- [x] 5. "Burst from the square" logo mark, aligned to the wordmark baseline
+- [x] 6. Next up as a labelled single card
+- [x] 7. Circle filter removed (Calendar, Upcoming, day sheet)
+- [x] 8. Calendar always six rows, sized to fit above the tab bar
+- [x] 9. Final birthday markers (fill, dots, count bubble, today, selected, faded)
+- [x] 10. Circle colours limited to the five-colour palette (web and mobile) and migrated
+- [x] 11. Circle screen inside the Circles tab (Colour, Rename, Delete)
+- [x] 12. Search on Upcoming
+- [x] 13. Leap-day birthdays show 28 Feb with "Born 29 Feb · celebrating 28th"
+- [x] 14. Add birthday: invalid days faded, hidden from VoiceOver, day clamped on month change
+- [x] 15. One section-label style everywhere
+
+Owner steps:
+- [ ] Apply `supabase/migrations/20261212120000_circle_palette.sql` in the
+  SQL Editor (after merging; it rewrites non-palette circle colours to the
+  nearest palette colour and adds a CHECK)
+- [ ] Test on iPhone (and Android if available)
+
+Not in this phase (from the handoff): Remembering mode (roadmap), hiding a
+circle (dropped), dark-mode markers, onboarding nudge to create circles, the
+app icon and favicon with the new mark, and the undecided review notes. The
+optional logo burst animation was not built.
 
 ## Technical decisions
 
@@ -236,7 +266,11 @@ Tweaks:
 | Dec 2026 | Mobile verification and reset use emailed codes (`{{ .Token }}`) next to the web links | Works in Expo Go and every mail app without universal links; links can open the app later (needs Apple Developer account) |
 | Dec 2026 | Mobile account deletion calls `POST /api/account/delete` on the web app with the user's access token | The secret key stays on the server; reuses the web's deletion code and settings |
 | Dec 2026 | Mobile data: one in-memory store (`DataProvider`) refetched after saves, on pull to refresh and on return to the foreground; no offline cache yet | Matches the web's revalidate-after-save model with little code; offline support can be added later without changing screens |
-| Dec 2026 | Mobile circle colours: 15 swatches plus a hex code field | No native colour picker without a new dependency; still allows any colour, as the web |
+| Dec 2026 | ~~Mobile circle colours: 15 swatches plus a hex code field~~ Replaced in Phase 7.5 | |
+| Dec 2026 | Circle colours are one of five palette colours (`packages/core/src/palette.ts`) on web and mobile, enforced by validation and a CHECK; older colours display as the nearest by hue | Each colour has a tint for calendar day fills, and five stay distinct from each other and the neutral fill |
+| Dec 2026 | Calendar marker rules live in core (`getDayMarkers`), tested | One definition of fill, dots and count bubble; the web can adopt it later |
+| Dec 2026 | Circles tab has its own stack; circle screens open inside it | Tab bar stays visible with Circles selected, as designed |
+| Dec 2026 | Tab bar blur: expo-blur on iOS; Android shows the cream gradient only | Android blur needs a BlurTargetView around the content behind, which a tab bar can't reach across screens |
 | Dec 2026 | Mobile birthday date: tap grids for month and day (impossible days disabled) | No picker dependency; faster than wheels for a day-and-month date with an optional year |
 | Dec 2026 | Reminders are server-scheduled: Supabase Cron calls `POST /api/reminders/run` every 15 min; reminder_deliveries' unique key prevents duplicates | Always uses current data (deleted birthdays and switched-off reminders are never sent), same settings on every device, email works without a phone. Endpoint rather than Edge Function so the shared tested date rules are reused |
 | Dec 2026 | Delivery time in 15-minute steps; up to 6 hours' catch-up; several reminders in one run become one message | Matches the cron interval; a missed run still delivers, never twice; fewer notifications |
@@ -249,8 +283,11 @@ Tweaks:
   account and an EAS build (email works meanwhile).
 - "Today" is fixed when the page loads: a tab left open past midnight shows
   yesterday until the next navigation or save.
-- The day picker in the birthday form always lists 1–31; impossible dates are
-  caught with a message on Save rather than hidden.
+- Web: the day picker in the birthday form always lists 1–31; impossible
+  dates are caught with a message on Save rather than hidden (mobile fades
+  and disables them).
+- Web hasn't had the Phase 7.5 mobile rework (markers, filter removal,
+  search); only the new colours and the palette-limited colour picker.
 - Changing the time zone on Account updates "today" on the next page load.
 - Time zones on mobile: Hermes has no `Intl.supportedValuesOf`, so the
   zone list falls back to a built-in list (`packages/core/src/timeZoneList.ts`,
