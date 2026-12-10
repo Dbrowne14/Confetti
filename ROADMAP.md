@@ -136,8 +136,10 @@ web link; account deletion runs on a web app endpoint.
 Waiting on the owner:
 - [ ] Add the code line to the three email templates in Supabase
   (`docs/auth-setup.md` step 5).
-- [ ] Manual test on the iPhone (Phase 5 summary), including web ↔ mobile
-  accounts.
+- [x] Manual test on the iPhone, including web ↔ mobile accounts: passed
+  (10 Dec 2026). Time zone list fixed after the first test.
+- [ ] After merging: delete a test account from the phone (needs the
+  deployed endpoint).
 - [ ] Review and merge (deploys the deletion endpoint).
 
 ## Technical decisions
