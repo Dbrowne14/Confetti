@@ -1,0 +1,102 @@
+# Confetti mobile app
+
+The native iOS and Android app in `apps/mobile`: Expo SDK 58 (React Native
+0.88), Expo Router, TypeScript. It shares types, logic, validation and design
+tokens with the web app through `@confetti/core`, and will use the same
+Supabase backend (sign-in arrives in Phase 5).
+
+## Run it on your iPhone
+
+One-time setup:
+
+1. On the iPhone, install **Expo Go** from the App Store.
+2. On the Mac, from the repository root: `pnpm install`.
+
+Each time:
+
+1. Connect the Mac and the iPhone to the **same Wi-Fi network**.
+2. From the repository root: `pnpm mobile`. A QR code appears in the terminal.
+3. Open the iPhone **Camera**, point it at the QR code and tap the
+   "Open in Expo Go" banner. The first load takes a little longer.
+4. Saving a file reloads the app on the phone. Shake the phone to open the
+   developer menu (reload, performance monitor).
+
+If the phone can't connect (guest or office Wi-Fi often blocks it), stop
+the server and run `pnpm --filter @confetti/mobile exec expo start --tunnel`.
+Expo may ask to install its tunnel helper the first time.
+
+Expo Go only runs projects on its own SDK. When Expo releases SDK 59 the App
+Store version of Expo Go moves to it and stops opening this project until
+the app is upgraded (a routine change; planned once SDK 59 is stable).
+
+## Structure
+
+```
+apps/mobile/
+├── app.json                 name, scheme (confetti://), icon, splash
+├── assets/                  icon, Android adaptive icon, splash image
+├── scripts/generate-icons.py  regenerates the placeholder icon and splash
+└── src/
+    ├── app/                 routes (Expo Router, file-based)
+    │   ├── _layout.tsx      fonts, splash, native stack, error boundary
+    │   ├── (tabs)/          Calendar (index), Upcoming, Circles, Reminders
+    │   ├── add-birthday.tsx page sheet (modal)
+    │   ├── account.tsx      page sheet (modal)
+    │   ├── day/[date].tsx   half-height sheet, drag to expand
+    │   ├── person/[id].tsx  pushed screen with native back swipe
+    │   ├── design.tsx       development-only design preview
+    │   └── +not-found.tsx
+    ├── components/
+    │   ├── ui/              AppText, Button, IconButton, Pill, TextField,
+    │   │                    FormSection, Card, EmptyState, Screen
+    │   ├── navigation/      FloatingTabBar, TabHeader, SheetHeader
+    │   ├── birthday/        BirthdayBadge, BirthdayRow
+    │   ├── brand/           ConfettiBrand
+    │   └── icons/           the web icon set, via react-native-svg
+    ├── theme/               colours/shadows from @confetti/core, fonts,
+    │                        type scale, spacing, radii, touch size
+    └── dev/samples.ts       sample data for the design preview only
+```
+
+## Design and interaction decisions
+
+- **Styling:** React Native `StyleSheet` with the theme in `src/theme`,
+  which takes colours, shadows and font families from `@confetti/core`
+  tokens. No styling library (chosen over NativeWind, whose Tailwind v4
+  support is still a release candidate).
+- **Fonts:** Geist (body/UI) and Fraunces SemiBold (titles, wordmark), as on
+  the web. Only the five weights used are bundled; the splash screen stays
+  up until they load.
+- **Navigation map:**
+
+  | Web | Mobile |
+  |---|---|
+  | Floating pill nav + coral Add button | Same look, as the native tab bar |
+  | Add/Edit birthday dialog | Native page sheet, swipe down to close |
+  | Calendar day bottom sheet | Native sheet at half height, expandable |
+  | Account page | Native page sheet from the header button |
+  | Person profile | Pushed screen, native header and back swipe |
+  | Desktop drawers (circle details) | Pushed screens or sheets; no drawers |
+
+- **Touch and text:** every control has a 44pt target; text follows the
+  phone's text-size setting (capped so layouts hold); fields use 16pt text
+  and native keyboards (number pad for dates).
+- **Keyboard:** `Screen` with `keyboard` keeps the focused field visible
+  (iOS adjusts the scroll insets, Android pads the view); Next on the
+  keyboard moves field to field; dragging the list dismisses the keyboard.
+- **Safe areas:** `Screen` pads for the notch/Dynamic Island and the home
+  indicator, and leaves room for the floating tab bar on tab screens.
+- **Status bar:** dark content on Confetti's light background; the app is
+  light-mode only for now, as is the web app.
+- **Icons and splash:** placeholders drawn from the web mark (ink rounded
+  square on the warm background). Final artwork is a Phase 8 task.
+
+## Not in Phase 4
+
+- Sign-in, sessions and the Supabase client: Phase 5 (with secure token
+  storage and deep links on the `confetti://` scheme).
+- Real data, pickers and saving: Phase 6. The tab screens are placeholders
+  and the Add birthday form only checks the details with the shared rules.
+- Notifications and native builds (EAS Build, a development build) arrive
+  with Phase 7; iPhone builds outside Expo Go need a paid Apple Developer
+  account. The iOS bundle identifier is chosen then.

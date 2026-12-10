@@ -25,7 +25,10 @@ confetti/
 │       │   └── data/        web navigation routes
 │       ├── proxy.ts         session refresh + recovery redirect (Next.js Proxy)
 │       └── tests/           web tests (FormData parsing, tokens sync, auth)
-│   (apps/mobile/            Expo app, from Phase 4)
+│   └── mobile/              Expo (React Native) app for iOS and Android
+│       ├── src/app/         routes (Expo Router)
+│       ├── src/components/  native UI components
+│       └── src/theme/       fonts, type scale, spacing (tokens from core)
 ├── packages/
 │   └── core/                @confetti/core: shared, platform-neutral TypeScript
 │       ├── src/             imported as @confetti/core/<file>
@@ -66,8 +69,8 @@ Rules for `packages/core`:
   fails if the two differ.
 
 Stays platform-specific: Server Actions, cookie handling, the Proxy, Supabase
-SSR clients and all UI. Mobile will use its own Supabase client and native
-components.
+SSR clients and all UI. Mobile has its own native components (no HTML or
+browser CSS) and will have its own Supabase client.
 
 ## Development
 
@@ -77,6 +80,7 @@ from the repository root.
 ```bash
 pnpm install
 pnpm dev          # web app on http://localhost:3000
+pnpm mobile       # mobile app in Expo Go (see docs/mobile.md)
 pnpm typecheck    # all packages
 pnpm lint
 pnpm test
@@ -100,6 +104,7 @@ Vercel project settings for the monorepo:
 ## Docs
 
 - `ROADMAP.md`: phases, progress, technical decisions, known issues
+- `docs/mobile.md`: running the mobile app on a phone, its structure and design decisions
 - `docs/auth-setup.md`: Supabase Auth, email and environment setup
 - `docs/architecture.md`: product architecture
 - `docs/ai_workflow_instructions.md`: the full development roadmap
