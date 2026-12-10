@@ -142,6 +142,34 @@ Waiting on the owner:
   deployed endpoint).
 - [x] Review and merge: merged (PR #4); deletion endpoint deployed.
 
+## Phase 6 — Mobile feature parity (in review)
+
+1. [x] Data layer (`apps/mobile/src/data`): birthdays and circles read and
+   saved through supabase-js under RLS, validated with the shared rules;
+   lists refetched after each save, on pull to refresh and when the app
+   returns to the foreground. "Today" follows the saved time zone.
+2. [x] Shared messages (`@confetti/core/errors`) and locale-free date labels
+   (`formatLongDate`, `toIsoDate`) used by the web actions and the app.
+3. [x] Calendar: Next up, circle filter, month grid with circle-coloured
+   dots, 12 months ahead; a day opens a sheet with its birthdays and
+   "Add birthday on …".
+4. [x] Upcoming: This week / This month / Next month / later months, with
+   countdowns and the circle filter.
+5. [x] Profiles: next birthday and age, gift notes (saved on the profile),
+   Edit, Delete with confirmation.
+6. [x] Add and Edit birthday: day and month grids, optional year, circle,
+   gift notes when adding; opened pre-filled from a day or a circle.
+7. [x] Circles: cards with counts and initials, New circle, Edit circle
+   (name, colour swatches or a hex code, its people, add someone, delete),
+   Uncategorised.
+8. [x] Checks: typecheck, lint, test (54 core + 34 web), web build, iOS and
+   Android bundles.
+
+Waiting on the owner:
+- [ ] Manual test on the iPhone, including changes made on the web showing
+  in the app and the other way round.
+- [ ] Review and merge.
+
 ## Technical decisions
 
 | Date | Decision | Why |
@@ -166,12 +194,15 @@ Waiting on the owner:
 
 | Dec 2026 | Mobile verification and reset use emailed codes (`{{ .Token }}`) next to the web links | Works in Expo Go and every mail app without universal links; links can open the app later (needs Apple Developer account) |
 | Dec 2026 | Mobile account deletion calls `POST /api/account/delete` on the web app with the user's access token | The secret key stays on the server; reuses the web's deletion code and settings |
+| Dec 2026 | Mobile data: one in-memory store (`DataProvider`) refetched after saves, on pull to refresh and on return to the foreground; no offline cache yet | Matches the web's revalidate-after-save model with little code; offline support can be added later without changing screens |
+| Dec 2026 | Mobile circle colours: 15 swatches plus a hex code field | No native colour picker without a new dependency; still allows any colour, as the web |
+| Dec 2026 | Mobile birthday date: tap grids for month and day (impossible days disabled) | No picker dependency; faster than wheels for a day-and-month date with an optional year |
 | Dec 2026 | Mobile session in SecureStore, chunked | Keychain/Keystore encryption without extra crypto dependencies; sessions exceed the ~2 KB value limit |
 
 ## Known issues
 
 - Reminders page and the profile's reminder options are presentational only
-  (Phase 7).
+  (Phase 7); the mobile profile doesn't show reminder options yet.
 - "Today" is fixed when the page loads: a tab left open past midnight shows
   yesterday until the next navigation or save.
 - The day picker in the birthday form always lists 1–31; impossible dates are
