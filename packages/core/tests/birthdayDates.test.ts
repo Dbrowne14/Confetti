@@ -26,6 +26,7 @@ const person = (overrides: Partial<Person>): Person => ({
   birthYear: null,
   circleId: null,
   giftNotes: null,
+  reminders: { week_before: null, day_before: null, on_the_day: null },
   ...overrides,
 });
 

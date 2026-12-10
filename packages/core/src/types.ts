@@ -11,6 +11,8 @@ export type Person = {
   birthYear: number | null; // null when the year is unknown
   circleId: number | null;
   giftNotes: string | null;
+  // Per-person reminder choices; null follows the user's schedule.
+  reminders: Record<"week_before" | "day_before" | "on_the_day", boolean | null>;
 };
 
 // A circle (public.circles).
