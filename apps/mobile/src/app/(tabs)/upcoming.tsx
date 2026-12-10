@@ -1,11 +1,9 @@
-import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { getUpcomingBirthdays } from "@confetti/core/birthdays";
-import { filterPeopleByCircle, getCircleForPerson } from "@confetti/core/circles";
+import { getCircleForPerson } from "@confetti/core/circles";
 import { groupUpcomingBirthdays } from "@confetti/core/upcoming";
 import { NoBirthdays } from "@/components/birthday/NoBirthdays";
 import { UpcomingBirthdayRow } from "@/components/birthday/UpcomingBirthdayRow";
-import { CircleFilter } from "@/components/calendar/CircleFilter";
 import { TabHeader } from "@/components/navigation/TabHeader";
 import { AppText } from "@/components/ui/AppText";
 import { Screen } from "@/components/ui/Screen";
@@ -18,17 +16,14 @@ import { space } from "@/theme";
 // later months, with a countdown on each (the shared core groups them).
 export default function UpcomingScreen() {
   const { people, circles, today } = useData();
-  const [circleId, setCircleId] = useState<number | null>(null);
-  const selected = circles.some((circle) => circle.id === circleId) ? circleId : null;
-  const upcoming = getUpcomingBirthdays(filterPeopleByCircle(people, selected), today);
+  const upcoming = getUpcomingBirthdays(people, today);
 
   return (
     <Screen refreshControl={usePullToRefresh()}>
       <TabHeader title="Upcoming" />
       <DataState>
-        <CircleFilter circles={circles} selectedCircleId={selected} onSelect={setCircleId} />
         {upcoming.length === 0 ? (
-          <NoBirthdays hasAnyBirthdays={people.length > 0} circleId={selected} />
+          <NoBirthdays />
         ) : (
           Array.from(groupUpcomingBirthdays(upcoming, today), ([label, group]) => (
             <View key={label} style={styles.group}>

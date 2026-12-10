@@ -5,20 +5,27 @@ import { getDaysUntil } from "@confetti/core/dates";
 import type { Circle } from "@confetti/core/types";
 import { AppText } from "@/components/ui/AppText";
 import { PressableCard } from "@/components/ui/Card";
-import { colours, radius, space } from "@/theme";
-import { BirthdayRow } from "./BirthdayRow";
+import { colours, fontFamily, radius, space } from "@/theme";
+import { BirthdayRow, type BirthdayDetail } from "./BirthdayRow";
 
-// A birthday with its countdown ("Tomorrow", "In 5 days"); opens the profile.
+const LATER_PILL = "#ede4d6";
+
+// The standard birthday card: disc, name, detail and countdown pill (coral
+// within a week: "in 1 day"; grey after: "22d"). Opens the profile.
 // `beforeOpen` lets a sheet close itself before the profile is pushed.
 export const UpcomingBirthdayRow = ({
   birthday,
   circle,
   today,
+  detail,
+  highlight,
   beforeOpen,
 }: {
   birthday: UpcomingBirthday;
   circle: Circle | undefined;
   today: Date;
+  detail?: BirthdayDetail;
+  highlight?: string;
   beforeOpen?: () => void;
 }) => {
   const daysAway = getDaysUntil(birthday.date, today);
@@ -30,9 +37,15 @@ export const UpcomingBirthdayRow = ({
         router.push(`/person/${birthday.person.id}`);
       }}
     >
-      <BirthdayRow person={birthday.person} circle={circle} occurrenceYear={birthday.date.getFullYear()} />
+      <BirthdayRow
+        person={birthday.person}
+        circle={circle}
+        date={birthday.date}
+        detail={detail}
+        highlight={highlight}
+      />
       <View style={[styles.days, isSoon ? styles.soon : styles.later]}>
-        <AppText variant="caption" style={styles.daysText}>
+        <AppText style={styles.daysText} maxFontSizeMultiplier={1.3}>
           {formatDaysAway(daysAway)}
         </AppText>
       </View>
@@ -41,8 +54,14 @@ export const UpcomingBirthdayRow = ({
 };
 
 const styles = StyleSheet.create({
-  days: { borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: space.xs },
+  days: { borderRadius: radius.full, paddingHorizontal: 10, paddingVertical: space.xs },
   soon: { backgroundColor: colours.coral },
-  later: { backgroundColor: colours.active },
-  daysText: { color: colours.ink, fontVariant: ["tabular-nums"] },
+  later: { backgroundColor: LATER_PILL },
+  daysText: {
+    fontFamily: fontFamily.bold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colours.ink,
+    fontVariant: ["tabular-nums"],
+  },
 });

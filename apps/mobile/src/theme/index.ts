@@ -14,6 +14,7 @@ export const fontFamily = {
   medium: "Geist_500Medium",
   semibold: "Geist_600SemiBold",
   bold: "Geist_700Bold",
+  extrabold: "Geist_800ExtraBold",
   serif: "Fraunces_600SemiBold",
 } as const;
 

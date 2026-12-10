@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { formatBirthdayCount, getBirthdaysForDate } from "@confetti/core/calendar";
-import { filterPeopleByCircle, getCircleForPerson } from "@confetti/core/circles";
+import { getCircleForPerson } from "@confetti/core/circles";
 import { formatDayMonth, formatLongDate, parseIsoDate } from "@confetti/core/dates";
 import { BirthdayRow } from "@/components/birthday/BirthdayRow";
 import { PlusIcon } from "@/components/icons/Icons";
@@ -14,14 +14,11 @@ import { colours, PAGE_PADDING, space } from "@/theme";
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 // One day's birthdays, as the web's day sheet (half-height, drag to expand).
-// Opened from the calendar with its circle filter, if any.
 export default function DaySheet() {
-  const { date, circle } = useLocalSearchParams<{ date: string; circle?: string }>();
+  const { date } = useLocalSearchParams<{ date: string }>();
   const { people, circles } = useData();
   const day = typeof date === "string" && ISO_DATE.test(date) ? parseIsoDate(date) : null;
-  const circleId = circle ? Number(circle) : null;
-  const visible = filterPeopleByCircle(people, Number.isInteger(circleId) ? circleId : null);
-  const birthdays = day ? getBirthdaysForDate(visible, day) : [];
+  const birthdays = day ? getBirthdaysForDate(people, day) : [];
   const has = birthdays.length > 0;
 
   // Close this sheet, then open the next screen from the calendar.
@@ -42,7 +39,7 @@ export default function DaySheet() {
               <BirthdayRow
                 person={person}
                 circle={getCircleForPerson(person, circles)}
-                occurrenceYear={day.getFullYear()}
+                date={day}
               />
             </PressableCard>
           ))
@@ -57,11 +54,7 @@ export default function DaySheet() {
               open(() =>
                 router.push({
                   pathname: "/add-birthday",
-                  params: {
-                    day: day.getDate(),
-                    month: day.getMonth() + 1,
-                    ...(Number.isInteger(circleId) && circleId !== null ? { circleId } : {}),
-                  },
+                  params: { day: day.getDate(), month: day.getMonth() + 1 },
                 }),
               )
             }

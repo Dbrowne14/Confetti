@@ -20,6 +20,13 @@ export const getBirthdayInYear = (
   return new Date(year, birthMonth - 1, day);
 };
 
+// Whether `date` is a 29 February birthday moved to 28 February (a
+// non-leap year), so lists can say "Born 29 Feb · celebrating 28th".
+export const isLeapDayMoved = ({ birthDay, birthMonth }: BirthDate, date: Date) =>
+  birthMonth === 2 && birthDay === 29 && date.getMonth() === 1 && date.getDate() === 28;
+
+export const LEAP_DAY_NOTE = "Born 29 Feb · celebrating 28th";
+
 // Whether the birthday is celebrated on `date` (leap-day aware).
 export const isBirthdayOn = (person: BirthDate, date: Date) =>
   getBirthdayInYear(person, date.getFullYear()).getTime() ===

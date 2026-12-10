@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Alert, Pressable, StyleSheet, View } from "react-native";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { getNextBirthdayDate } from "@confetti/core/birthdays";
+import { getNextBirthdayDate, isLeapDayMoved, LEAP_DAY_NOTE } from "@confetti/core/birthdays";
 import { getCircleForPerson } from "@confetti/core/circles";
 import { formatDayMonth, getDaysUntil, getWeekdayName } from "@confetti/core/dates";
 import { getPersonSchedule, REMINDER_KINDS, REMINDER_LABELS, setPersonReminder } from "@confetti/core/reminders";
@@ -83,13 +83,14 @@ export default function PersonScreen() {
       />
 
       <View style={styles.identity}>
-        <BirthdayBadge person={person} circle={circle} size={72} />
+        <BirthdayBadge date={next} circle={circle} size={72} />
         <View style={styles.identityText}>
           <AppText variant="title" accessibilityRole="header">
             {fullName}
           </AppText>
           <AppText variant="body" tone="muted">
             {circle?.name ?? "Uncategorised"}
+            {isLeapDayMoved(person, next) ? ` · ${LEAP_DAY_NOTE}` : ""}
           </AppText>
         </View>
       </View>
