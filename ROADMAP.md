@@ -111,8 +111,8 @@ with Expo Go, no Apple Developer account yet.
    Android bundles (`expo export`). Guide: `docs/mobile.md`.
 
 Waiting on the owner:
-- [ ] Run the app on the iPhone and go through the checks in
-  `docs/mobile.md` / the Phase 4 summary.
+- [x] Run the app on the iPhone (Expo Go) and go through the checks:
+  passed (10 Dec 2026).
 - [ ] Review and merge.
 
 ## Technical decisions
@@ -152,5 +152,4 @@ Waiting on the owner:
 - Mobile: Expo Go on the App Store will move to SDK 59 when it is released;
   the app must be upgraded then to keep opening in Expo Go.
 - Mobile: tab screens are placeholders until Phase 6; Add birthday only
-  checks details. Layout has been verified by bundling, not yet on a
-  device (no iOS Simulator on this machine).
+  checks details. Tested on iPhone only; Android not yet tried on a device.
