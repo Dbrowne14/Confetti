@@ -78,14 +78,14 @@ user a temporary circle and birthday to test against; nothing is kept.
 | `ACCOUNT_DELETION_ENABLED` | **new, server-only** | `true` once steps 1b–1d are done |
 
 Never add a `NEXT_PUBLIC_` prefix to the secret key. It is only read in
-`lib/supabase/admin.ts`, which imports `server-only` so the build fails if a
+`apps/web/lib/supabase/admin.ts`, which imports `server-only` so the build fails if a
 client component ever imports it.
 
 **Get the key:** Supabase Dashboard → Project Settings → API Keys → Secret keys
 → create one named e.g. `confetti-web` (a dedicated key can be revoked on its
 own) → copy.
 
-**Locally:** add to `.env.local` (already git-ignored), then restart `pnpm dev`:
+**Locally:** add to `apps/web/.env.local` (already git-ignored), then restart `pnpm dev`:
 
 ```
 SUPABASE_SECRET_KEY=<paste here, not in chat>
