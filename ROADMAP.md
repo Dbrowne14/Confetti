@@ -14,7 +14,8 @@ of each phase or milestone.
 | 4 — Native mobile application foundation | **Done** (10 Dec 2026) |
 | 5 — Mobile authentication | **Done** (10 Dec 2026) |
 | 6 — Mobile feature parity | **Done** (10 Dec 2026) |
-| 7 — Birthday reminders and notifications | **In progress** |
+| 7 — Birthday reminders and notifications | **Done** (10 Dec 2026; iPhone push deferred) |
+| 7.5 — UI tweaks | **In progress** |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
 | 10 — Public release | Not started |
@@ -170,7 +171,7 @@ Waiting on the owner:
   in the app and the other way round: passed (10 Dec 2026).
 - [x] Review and merge: merged (PR #5).
 
-## Phase 7 — Birthday reminders and notifications (in review)
+## Phase 7 — Birthday reminders and notifications (done)
 
 Owner decisions (10 Dec 2026): server-scheduled reminders (Option B in
 `docs/notifications.md`), the worker as a web app endpoint called by
@@ -189,13 +190,26 @@ Supabase Cron, email included, Apple Developer account later.
    Android bundles; endpoint refuses calls until configured (503) and GET
    (405) locally.
 
-Waiting on the owner (`docs/notifications.md` → "Setting it up"):
-- [ ] Run the migration and `supabase/tests/reminders_rls.sql` before merging.
-- [ ] Vercel env vars: `REMINDERS_CRON_SECRET`, `RESEND_API_KEY`.
-- [ ] Review and merge; then enable pg_cron/pg_net and run
-  `supabase/setup/reminders_cron.sql`.
-- [ ] Test an email reminder end to end; settings on web ↔ mobile.
-- [ ] Later: Apple Developer account → EAS development build → test push.
+Owner steps (`docs/notifications.md` → "Setting it up"):
+- [x] Migration and `supabase/tests/reminders_rls.sql` (PASSED).
+- [x] Vercel env vars: `REMINDERS_CRON_SECRET`, `RESEND_API_KEY`.
+- [x] Merged (PR #6); pg_cron/pg_net enabled; cron job `confetti-reminders`
+  scheduled. Calls to the endpoint return 200.
+- [x] Email reminder tested end to end (10 Dec 2026).
+
+Deferred (owner decision, 10 Dec 2026):
+- [ ] Push on iPhone: needs the Apple Developer account → EAS development
+  build → test push (steps in `docs/notifications.md`). Not getting the
+  account yet; email reminders cover it meanwhile.
+
+## Phase 7.5 — UI tweaks (in progress)
+
+Owner-requested interface refinements before production readiness. The
+owner will list the tweaks here; each is implemented, checked and noted as
+done.
+
+Tweaks:
+- [ ] _(to be added by the owner)_
 
 ## Technical decisions
 
