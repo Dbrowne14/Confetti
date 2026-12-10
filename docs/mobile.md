@@ -171,6 +171,7 @@ works on both.
   Apple Developer account and a native build; codes cover it until then.
 - Offline use: the app needs a connection; lists aren't cached between
   launches.
-- Notifications and native builds (EAS Build, a development build) arrive
-  with Phase 7; iPhone builds outside Expo Go need a paid Apple Developer
-  account. The iOS bundle identifier is chosen then.
+- Push notifications: built (Phase 7, `docs/notifications.md`) but they
+  can't arrive in Expo Go. They need an EAS development build, which on
+  iPhone needs a paid Apple Developer account. The iOS bundle identifier is
+  chosen then.

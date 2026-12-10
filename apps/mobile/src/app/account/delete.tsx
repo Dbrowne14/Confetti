@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Screen } from "@/components/ui/Screen";
 import { supabase } from "@/lib/supabase";
+import { unregisterThisDevice } from "@/notifications/push";
 import { space } from "@/theme";
 
 export default function DeleteAccountScreen() {
@@ -44,6 +45,8 @@ export default function DeleteAccountScreen() {
     // The account and every session are gone on the server; clear this
     // device and return to Log in with a confirmation.
     setNotice("Your account and all its data have been deleted.");
+    // The device row went with the account; forget the saved token too.
+    await unregisterThisDevice().catch(() => undefined);
     await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
   };
 

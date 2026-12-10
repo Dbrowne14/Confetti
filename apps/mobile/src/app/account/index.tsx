@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Screen } from "@/components/ui/Screen";
 import { SettingsGroup, SettingsRow } from "@/components/ui/Settings";
 import { supabase } from "@/lib/supabase";
+import { unregisterThisDevice } from "@/notifications/push";
 import { space } from "@/theme";
 
 export default function AccountScreen() {
@@ -22,7 +23,9 @@ export default function AccountScreen() {
 
   const logOut = async () => {
     setLoggingOut(true);
-    // This device only, as on the web; the app returns to Log in.
+    // Stop this phone getting this account's reminders, then sign out on
+    // this device only, as on the web; the app returns to Log in.
+    await unregisterThisDevice().catch(() => undefined);
     await supabase.auth.signOut({ scope: "local" });
   };
 

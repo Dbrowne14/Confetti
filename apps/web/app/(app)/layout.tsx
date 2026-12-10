@@ -4,6 +4,7 @@ import { BirthdayFormModal } from "@/components/birthdayForm/BirthdayFormModal";
 import { getCircles } from "@/lib/fetches/getCircles";
 import { ProfileProvider } from "@/components/profile/ProfileProvider";
 import { Profile } from "@/components/profile/Profile";
+import { getReminderSettings } from "@/lib/fetches/getReminderSettings";
 import { getPeople } from "@/lib/fetches/getPeople";
 import { getAccountSummary } from "@/lib/fetches/getAccount";
 import { getAccountInitials } from "@confetti/core/account";
@@ -16,7 +17,11 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   // Redirects to /login when there's no verified session.
   const account = await getAccountSummary();
 
-  const [circles, people] = await Promise.all([getCircles(), getPeople()]);
+  const [circles, people, reminderSettings] = await Promise.all([
+    getCircles(),
+    getPeople(),
+    getReminderSettings(),
+  ]);
   // The calendar date in the user's saved time zone; see TodayProvider.
   const today = getIsoDateInTimeZone(account.timeZone, new Date());
 
@@ -31,7 +36,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             initials={getAccountInitials(account.displayName, account.email)}
           />
           <BirthdayFormModal circles={circles} people={people} />
-          <Profile circles={circles} people={people} />
+          <Profile circles={circles} people={people} schedule={reminderSettings.schedule} />
           {children}
         </ProfileProvider>
       </BirthdayFormProvider>

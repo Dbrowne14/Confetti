@@ -61,9 +61,13 @@ describe("database mappers", () => {
       birth_year: 1815,
       circle_id: 3,
       gift_notes: "Books",
+      remind_week_before: null,
+      remind_day_before: false,
+      remind_on_the_day: null,
     };
     const record = toPerson(row);
     expect(record).toMatchObject({ firstName: "Ada", birthMonth: 12, giftNotes: "Books" });
+    expect(record.reminders).toEqual({ week_before: null, day_before: false, on_the_day: null });
     expect(toPersonColumns(record)).toEqual({
       first_name: "Ada",
       surname: "Lovelace",

@@ -22,6 +22,16 @@ import {
   SESSION_ENDED,
   type SaveResult,
 } from "@confetti/core/errors";
+import {
+  DEFAULT_REMINDER_SETTINGS,
+  parseReminderOverrides,
+  parseReminderSettings,
+  toReminderOverrideColumns,
+  toReminderSettings,
+  toReminderSettingsColumns,
+  type ReminderOverrides,
+  type ReminderSettings,
+} from "@confetti/core/reminders";
 import type { Circle, Person } from "@confetti/core/types";
 import {
   isValidId,
@@ -59,6 +69,10 @@ type DataContextValue = {
   addCircle: (input: CircleInput) => Promise<SaveResult>;
   editCircle: (id: number, input: CircleInput) => Promise<SaveResult>;
   deleteCircle: (id: number) => Promise<SaveResult>;
+  // Reminder schedule, delivery time and channels (shared with the web).
+  reminderSettings: ReminderSettings;
+  saveReminderSettings: (settings: ReminderSettings) => Promise<SaveResult>;
+  updatePersonReminders: (id: number, overrides: ReminderOverrides) => Promise<SaveResult>;
 };
 
 const DataContext = createContext<DataContextValue | null>(null);
@@ -79,17 +93,25 @@ const describe = (
   return failed(GENERIC_ERROR);
 };
 
-// Both lists, or null if either request failed (offline, session ended).
-const fetchLists = async (): Promise<{ people: Person[]; circles: Circle[] } | null> => {
-  const [peopleReply, circlesReply] = await Promise.all([
+type Lists = { people: Person[]; circles: Circle[]; reminderSettings: ReminderSettings };
+
+// Everything the screens show, or null if a request failed (offline,
+// session ended).
+const fetchLists = async (): Promise<Lists | null> => {
+  const [peopleReply, circlesReply, settingsReply] = await Promise.all([
     supabase.from("people").select(PERSON_COLUMNS).order("first_name"),
     supabase.from("circles").select(CIRCLE_COLUMNS).order("name"),
+    supabase.from("reminder_settings").select("*").maybeSingle(),
   ]);
-  if (peopleReply.error || circlesReply.error) {
-    if (__DEV__) console.warn("load failed", peopleReply.error ?? circlesReply.error);
+  if (peopleReply.error || circlesReply.error || settingsReply.error) {
+    if (__DEV__) console.warn("load failed", peopleReply.error ?? circlesReply.error ?? settingsReply.error);
     return null;
   }
-  return { people: peopleReply.data.map(toPerson), circles: circlesReply.data.map(toCircle) };
+  return {
+    people: peopleReply.data.map(toPerson),
+    circles: circlesReply.data.map(toCircle),
+    reminderSettings: toReminderSettings(settingsReply.data),
+  };
 };
 
 const todayIn = (timeZone: string) => parseIsoDate(getIsoDateInTimeZone(timeZone, new Date()));
@@ -102,6 +124,7 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   const [status, setStatus] = useState<Status>("loading");
   const [people, setPeople] = useState<Person[]>([]);
   const [circles, setCircles] = useState<Circle[]>([]);
+  const [reminderSettings, setReminderSettings] = useState(DEFAULT_REMINDER_SETTINGS);
   const [refreshing, setRefreshing] = useState(false);
   const [today, setToday] = useState(() => todayIn(timeZone));
   // Ignores replies for a user who has since signed out.
@@ -120,6 +143,7 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
       }
       setPeople(lists.people);
       setCircles(lists.circles);
+      setReminderSettings(lists.reminderSettings);
       setStatus("ready");
     });
   }, []);
@@ -145,6 +169,7 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
       }
       setPeople(lists.people);
       setCircles(lists.circles);
+      setReminderSettings(lists.reminderSettings);
       setStatus("ready");
     });
     return () => {
@@ -170,6 +195,7 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     setDataUser(userId);
     setPeople([]);
     setCircles([]);
+    setReminderSettings(DEFAULT_REMINDER_SETTINGS);
     setStatus("loading");
   }
 
@@ -302,8 +328,37 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
         if (error) return describe("deleteCircle", error);
         return afterSave(data.length === 0 ? failed(CIRCLE_GONE) : saved());
       },
+
+      reminderSettings,
+
+      saveReminderSettings: async (settings) => {
+        const owner = signedIn();
+        if (!owner) return failed(SESSION_ENDED);
+        const parsed = parseReminderSettings(settings);
+        if (!parsed) return failed(GENERIC_ERROR);
+        const { error } = await supabase
+          .from("reminder_settings")
+          .upsert({ user_id: owner, ...toReminderSettingsColumns(parsed) }, { onConflict: "user_id" });
+        return afterSave(error ? describe("saveReminderSettings", error) : saved());
+      },
+
+      updatePersonReminders: async (id, overrides) => {
+        const owner = signedIn();
+        if (!isValidId(id)) return failed(PERSON_GONE);
+        if (!owner) return failed(SESSION_ENDED);
+        const parsed = parseReminderOverrides(overrides);
+        if (!parsed) return failed(GENERIC_ERROR);
+        const { data, error } = await supabase
+          .from("people")
+          .update(toReminderOverrideColumns(parsed))
+          .eq("id", id)
+          .eq("user_id", owner)
+          .select("id");
+        if (error) return describe("updatePersonReminders", error);
+        return afterSave(data.length === 0 ? failed(PERSON_GONE) : saved());
+      },
     };
-  }, [status, people, circles, today, refreshing, refresh, userId, afterSave]);
+  }, [status, people, circles, reminderSettings, today, refreshing, refresh, userId, afterSave]);
 
   return <DataContext value={value}>{children}</DataContext>;
 };
