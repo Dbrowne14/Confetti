@@ -4,6 +4,7 @@ import {
   getAgeTurning,
   getBirthdayInYear,
   getNextBirthdayDate,
+  getNextBirthdays,
   getUpcomingBirthdays,
   isBirthdayOn,
   validateBirthDate,
@@ -95,6 +96,86 @@ describe("next birthday", () => {
   it("only gives an age when the birth year is known", () => {
     expect(getAgeTurning(1990, 2027)).toBe(37);
     expect(getAgeTurning(null, 2027)).toBeNull();
+  });
+});
+
+describe("next birthdays (shared date)", () => {
+  const today = new Date(2026, 11, 9);
+  const names = (people: Person[], on = today) =>
+    getNextBirthdays(people, on).map((b) => b.person.firstName);
+
+  it("is empty with no people", () => {
+    expect(getNextBirthdays([], today)).toEqual([]);
+  });
+  it("has one entry for a single soonest birthday", () => {
+    expect(
+      names([
+        person({ id: 1, firstName: "Amy", birthDay: 12, birthMonth: 12 }),
+        person({ id: 2, firstName: "Bob", birthDay: 20, birthMonth: 12 }),
+      ]),
+    ).toEqual(["Amy"]);
+  });
+  it("includes two people sharing the date, in name order", () => {
+    expect(
+      names([
+        person({ id: 1, firstName: "Zoe", birthDay: 12, birthMonth: 12 }),
+        person({ id: 2, firstName: "Amy", birthDay: 12, birthMonth: 12 }),
+        person({ id: 3, firstName: "Bob", birthDay: 13, birthMonth: 12 }),
+      ]),
+    ).toEqual(["Amy", "Zoe"]);
+  });
+  it("includes three or more, and nobody from later dates", () => {
+    expect(
+      names([
+        person({ id: 1, firstName: "Cat", birthDay: 12, birthMonth: 12 }),
+        person({ id: 2, firstName: "Amy", birthDay: 12, birthMonth: 12 }),
+        person({ id: 3, firstName: "Bob", birthDay: 12, birthMonth: 12 }),
+        person({ id: 4, firstName: "Dan", birthDay: 13, birthMonth: 12 }),
+        person({ id: 5, firstName: "Eve", birthDay: 1, birthMonth: 1 }),
+      ]),
+    ).toEqual(["Amy", "Bob", "Cat"]);
+  });
+  it("groups by next occurrence, not birth year", () => {
+    expect(
+      names([
+        person({ id: 1, firstName: "Old", birthDay: 12, birthMonth: 12, birthYear: 1950 }),
+        person({ id: 2, firstName: "Kid", birthDay: 12, birthMonth: 12, birthYear: 2020 }),
+      ]),
+    ).toEqual(["Kid", "Old"]);
+  });
+  it("prefers birthdays today", () => {
+    expect(
+      names([
+        person({ id: 1, firstName: "Amy", birthDay: 9, birthMonth: 12 }),
+        person({ id: 2, firstName: "Bob", birthDay: 9, birthMonth: 12 }),
+        person({ id: 3, firstName: "Cat", birthDay: 10, birthMonth: 12 }),
+      ]),
+    ).toEqual(["Amy", "Bob"]);
+  });
+  it("wraps past the end of the year", () => {
+    const nye = new Date(2026, 11, 31);
+    const next = getNextBirthdays(
+      [
+        person({ id: 1, firstName: "Bob", birthDay: 1, birthMonth: 1 }),
+        person({ id: 2, firstName: "Amy", birthDay: 1, birthMonth: 1 }),
+        person({ id: 3, firstName: "Cat", birthDay: 30, birthMonth: 12 }),
+      ],
+      nye,
+    );
+    expect(next.map((b) => b.person.firstName)).toEqual(["Amy", "Bob"]);
+    expect(next.every((b) => ymd(b.date) === "2027-1-1")).toBe(true);
+  });
+  it("puts 29 February with 28 February in a non-leap year", () => {
+    const feb = new Date(2027, 1, 1);
+    expect(
+      names(
+        [
+          person({ id: 1, firstName: "Leo", birthDay: 29, birthMonth: 2 }),
+          person({ id: 2, firstName: "Amy", birthDay: 28, birthMonth: 2 }),
+        ],
+        feb,
+      ),
+    ).toEqual(["Amy", "Leo"]);
   });
 });
 

@@ -229,6 +229,9 @@ Tweaks (built; owner testing pending):
 - [x] 13. Leap-day birthdays show 28 Feb with "Born 29 Feb · celebrating 28th"
 - [x] 14. Add birthday: invalid days faded, hidden from VoiceOver, day clamped on month change
 - [x] 15. One section-label style everywhere
+- [x] 16. Next up carousel (product review, 13 Dec 2026): everyone sharing the
+  soonest birthday date swipes in Next up, with dots in the label row (web
+  also has arrows for mouse users and arrow keys); one person keeps the single card
 
 Owner steps:
 - [ ] Apply `supabase/migrations/20261212120000_circle_palette.sql` in the
@@ -268,6 +271,7 @@ optional logo burst animation was not built.
 | Dec 2026 | Mobile data: one in-memory store (`DataProvider`) refetched after saves, on pull to refresh and on return to the foreground; no offline cache yet | Matches the web's revalidate-after-save model with little code; offline support can be added later without changing screens |
 | Dec 2026 | ~~Mobile circle colours: 15 swatches plus a hex code field~~ Replaced in Phase 7.5 | |
 | Dec 2026 | Circle colours are one of five palette colours (`packages/core/src/palette.ts`) on web and mobile, enforced by validation and a CHECK; older colours display as the nearest by hue | Each colour has a tint for calendar day fills, and five stay distinct from each other and the neutral fill |
+| Dec 2026 | Next up carousel: core `getNextBirthdays` picks everyone on the soonest date; web uses CSS scroll-snap, mobile a snapping horizontal ScrollView; no carousel library | Shared, tested selection; native scrolling keeps vertical page scroll and swipe feel without a dependency |
 | Dec 2026 | Calendar marker rules live in core (`getDayMarkers`), tested | One definition of fill, dots and count bubble; the web can adopt it later |
 | Dec 2026 | Circles tab has its own stack; circle screens open inside it | Tab bar stays visible with Circles selected, as designed |
 | Dec 2026 | Tab bar blur: expo-blur on iOS; Android shows the cream gradient only | Android blur needs a BlurTargetView around the content behind, which a tab bar can't reach across screens |

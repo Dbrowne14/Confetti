@@ -58,6 +58,18 @@ export const getUpcomingBirthdays = (
 export const getNextBirthday = (people: Person[], today: Date) =>
   getUpcomingBirthdays(people, today).at(0);
 
+// Everyone celebrating on the soonest upcoming date (by next occurrence, not
+// birth year), in name order. Empty when there are no people.
+export const getNextBirthdays = (
+  people: Person[],
+  today: Date,
+): UpcomingBirthday[] => {
+  const upcoming = getUpcomingBirthdays(people, today);
+  const first = upcoming.at(0);
+  if (!first) return [];
+  return upcoming.filter((b) => b.date.getTime() === first.date.getTime());
+};
+
 // Age turned on a birthday in `occurrenceYear`; null without a birth year.
 export const getAgeTurning = (
   birthYear: number | null,
