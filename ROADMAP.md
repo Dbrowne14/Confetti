@@ -327,6 +327,13 @@ Possible future features, depending on user testing (owner, 14 Dec 2026):
 
 ## Known issues
 
+- iPhone: pulling to refresh, then switching tab within about a second
+  (while the spinner is still closing) leaves the spinner frozen below the
+  status bar when you return to that tab. Cosmetic: the data refreshes
+  correctly. Likely cause: iOS stops the spinner's closing animation when
+  its tab is hidden. Three code-only fixes (ending it on return, swapping in
+  a fresh RefreshControl) didn't help; revisit with the iOS Simulator
+  (needs Xcode) or in a real EAS build (Phase 8/9), as Expo Go may differ.
 - Push reminders can't be received in Expo Go; they need the Apple Developer
   account and an EAS build (email works meanwhile).
 - "Today" is fixed when the page loads: a tab left open past midnight shows
