@@ -15,7 +15,8 @@ of each phase or milestone.
 | 5 — Mobile authentication | **Done** (10 Dec 2026) |
 | 6 — Mobile feature parity | **Done** (10 Dec 2026) |
 | 7 — Birthday reminders and notifications | **Done** (10 Dec 2026; iPhone push deferred) |
-| 7.5 — UI tweaks | **In progress** |
+| 7.5 — UI tweaks | **In progress** (circle palette migration pending) |
+| 7.6 — Adding people to circles | Not started |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
 | 10 — Public release | Not started |
@@ -243,6 +244,25 @@ Not in this phase (from the handoff): Remembering mode (roadmap), hiding a
 circle (dropped), dark-mode markers, onboarding nudge to create circles, the
 app icon and favicon with the new mark, and the undecided review notes. The
 optional logo burst animation was not built.
+
+## Phase 7.6 — Adding people to circles (not started)
+
+Follow-up to Phase 7.5 (owner request, 14 Dec 2026). Spec:
+`docs/phase 7.5/confetti_add_to_circles.md`; reference:
+`docs/phase 7.5/Confetti Add People to Circles.pdf`. Starts after Phase 7.5's
+circle palette migration. The data model is unchanged: one circle per person,
+so adding someone from another circle moves them.
+
+- [ ] 1. "Add people" on the circle screen (empty state; button by PEOPLE)
+- [ ] 2. Choice sheet: "Add from your birthdays" / "New birthday"
+- [ ] 3. Tickable list: search, sections, "Moves from…", footer summary, one batch write
+- [ ] 4. Toast with Undo (5 s) restoring previous circles
+- [ ] 5. New birthday with the circle preselected
+- [ ] 6. Swipe to remove (to Uncategorised), with Undo and an accessibility action
+- [ ] 7. New circle in two steps, with a shared-colour note
+
+Not in this phase: people in several circles, phone contacts import, more
+than five circle colours.
 
 ## Technical decisions
 
