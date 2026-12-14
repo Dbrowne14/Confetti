@@ -382,10 +382,8 @@ person:
 - A searchable tickable list: Uncategorised first, then other circles, then
   "Already in {circle}" (ticked, disabled); "Moves from {circle}" warnings and
   a footer summary; one batch write on confirm
-- A toast with Undo for 5 seconds that restores every previous circle
+- A toast confirming who was added (no Undo for now)
 - New birthday opened with the circle preselected, returning to the circle
-- Swipe left to remove a person from a circle (to Uncategorised, never
-  deleted), with Undo and an accessibility action
 - New circle in two steps: name and colour, then the tickable list (with
   "Skip for now"), noting when a colour is already used
 
@@ -393,10 +391,11 @@ The data model does not change: each person is in one circle or none, so
 adding someone from another circle moves them, and the UI says so first.
 
 Not in this phase: people in several circles, importing phone contacts, more
-than five circle colours.
+than five circle colours. Undo on the toast and swipe to remove (spec items
+4 and 6) are deferred as possible future features, depending on user
+testing.
 
-Propose a plan first, including whether the web app gets the same changes,
-and obtain approval before implementing.
+Build on both web and mobile, with the existing fonts and colour tokens.
 
 ## Phase 8 — Production readiness
 

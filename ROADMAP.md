@@ -256,13 +256,21 @@ so adding someone from another circle moves them.
 - [ ] 1. "Add people" on the circle screen (empty state; button by PEOPLE)
 - [ ] 2. Choice sheet: "Add from your birthdays" / "New birthday"
 - [ ] 3. Tickable list: search, sections, "Moves from…", footer summary, one batch write
-- [ ] 4. Toast with Undo (5 s) restoring previous circles
+- [ ] 4. Toast after adding ("3 people added to Uni"), without Undo
 - [ ] 5. New birthday with the circle preselected
-- [ ] 6. Swipe to remove (to Uncategorised), with Undo and an accessibility action
 - [ ] 7. New circle in two steps, with a shared-colour note
+
+Owner decisions (14 Dec 2026): build on web and mobile; keep the existing
+Geist/Fraunces fonts and existing colour tokens (no new colours).
 
 Not in this phase: people in several circles, phone contacts import, more
 than five circle colours.
+
+Possible future features, depending on user testing (owner, 14 Dec 2026):
+- Undo on the "added to circle" toast (spec item 4), restoring everyone's
+  previous circle
+- Swipe to remove a person from a circle (spec item 6), back to
+  Uncategorised, with an accessibility action
 
 ## Technical decisions
 
