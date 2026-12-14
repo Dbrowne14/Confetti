@@ -357,7 +357,9 @@ Owner steps (in order, guided one at a time; reference: `docs/auth-setup.md`
   limited to that domain (kept in the owner's password manager).
 - [x] Supabase → Auth → SMTP Settings: sender
   `hello@mail.nevermissaday.app` and the new key; tested (14 Dec 2026).
-- [ ] Delete the old test key in Resend (after Vercel uses the new one).
+- [x] Delete the old test key in Resend (14 Dec 2026). Only
+  `confetti-mail-nevermissaday` remains.
+- [ ] Optional: DMARC record `_dmarc` TXT `v=DMARC1; p=none;` in Vercel DNS.
 - [ ] Supabase → Auth → Rate Limits: raise the email limit to suit testing
   (Resend free plan: 100 emails a day, 3,000 a month, shared by auth and
   reminder emails).
