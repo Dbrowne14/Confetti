@@ -15,7 +15,7 @@ of each phase or milestone.
 | 5 — Mobile authentication | **Done** (10 Dec 2026) |
 | 6 — Mobile feature parity | **Done** (10 Dec 2026) |
 | 7 — Birthday reminders and notifications | **Done** (10 Dec 2026; iPhone push deferred) |
-| 7.5 — UI tweaks | **In progress** (circle palette migration pending) |
+| 7.5 — UI tweaks | **Done** (14 Dec 2026) |
 | 7.6 — Adding people to circles | Not started |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
@@ -203,7 +203,7 @@ Deferred (owner decision, 10 Dec 2026):
   build → test push (steps in `docs/notifications.md`). Not getting the
   account yet; email reminders cover it meanwhile.
 
-## Phase 7.5 — UI tweaks (in progress)
+## Phase 7.5 — UI tweaks (done)
 
 Mobile UI polish from the design review of 10 Dec 2026. Spec and visual
 reference: `docs/phase 7.5/phase_7.5_ai_workflow.md` and
@@ -214,7 +214,7 @@ brand colours on web and mobile; limit circle colours to the palette on both
 apps with a migration; keep Delete on the new circle screen; open search
 from a header button only (pull down stays refresh).
 
-Tweaks (built; owner testing pending):
+Tweaks (built and tested by the owner):
 - [x] 1. Tab bar: sand, rounded raised selected tab, tabs sized to labels, 60pt coral +
 - [x] 2. Blur behind the tab bar (iOS blur; Android shows the cream fade only) and list clearance
 - [x] 3. Status-bar fill with a 16pt fade
@@ -235,10 +235,10 @@ Tweaks (built; owner testing pending):
   also has arrows for mouse users and arrow keys); one person keeps the single card
 
 Owner steps:
-- [ ] Apply `supabase/migrations/20261212120000_circle_palette.sql` in the
-  SQL Editor (after merging; it rewrites non-palette circle colours to the
+- [x] Apply `supabase/migrations/20261212120000_circle_palette.sql` in the
+  SQL Editor (applied and verified 14 Dec 2026, after merging; it rewrites non-palette circle colours to the
   nearest palette colour and adds a CHECK)
-- [ ] Test on iPhone (and Android if available)
+- [x] Test on iPhone
 
 Not in this phase (from the handoff): Remembering mode (roadmap), hiding a
 circle (dropped), dark-mode markers, onboarding nudge to create circles, the
