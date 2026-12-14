@@ -160,7 +160,8 @@ then merge, then the cron job.
    - `REMINDER_EMAIL_FROM` (optional): defaults to
      `Confetti <onboarding@resend.dev>`, Resend's test sender, which only
      delivers to the Resend account's own email address until a domain is
-     verified.
+     verified. In Phase 7.7 (once `mail.nevermissaday.app` is verified) set
+     it to `Confetti <reminders@mail.nevermissaday.app>`.
    - `EXPO_ACCESS_TOKEN` (optional): only if "enhanced push security" is
      turned on in Expo.
 3. **Merge** the pull request (deploys the endpoint).
@@ -172,6 +173,9 @@ then merge, then the cron job.
    time the email arrives, and `net._http_response` shows status 200.
 
 ### Push on iPhone (Phase 7.8, with the Apple Developer account)
+
+Status: agreed, not done (not yet enrolled; individual enrolment assumed;
+bundle identifier `app.nevermissaday.confetti`, subject to confirmation).
 
 1. Join the Apple Developer Program.
 2. `pnpm --filter @confetti/mobile exec eas init` (creates the EAS project

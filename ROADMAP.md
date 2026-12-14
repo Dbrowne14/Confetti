@@ -17,8 +17,8 @@ of each phase or milestone.
 | 7 — Birthday reminders and notifications | **Done** (10 Dec 2026; iPhone push deferred) |
 | 7.5 — UI tweaks | **Done** (14 Dec 2026) |
 | 7.6 — Adding people to circles | **Done** (14 Dec 2026) |
-| 7.7 — Own domain and email sending | Not started (needs the domain) |
-| 7.8 — Native iOS builds, push and TestFlight | Not started (needs Apple Developer membership; after 7.7) |
+| 7.7 — Own domain and email sending | Not started (domain not yet bought) |
+| 7.8 — Native iOS builds, push and TestFlight | Not started (not yet enrolled with Apple; after 7.7) |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
 | 10 — Public release | Not started |
@@ -305,20 +305,32 @@ the domain. Phase 9 now builds on the TestFlight set-up from 7.8, and part
 of its multi-user testing moves into 7.7. App Store submission stays in
 Phase 10 and still needs the owner's explicit approval.
 
-Decisions needed from the owner before 7.7 and 7.8 start:
-- [ ] **Domain name**, and whether the **web app** moves to it as well as
-  email (recommended: the web app on the domain, e.g. the root or `app.`,
-  and email from a `mail.` subdomain). Universal links and branded email
-  links work best on the app's own domain; staying on
-  `confetti-rho-blue.vercel.app` also works but ties the iOS app to that
-  address.
-- [ ] **Apple enrolment type**: individual (fastest; your name is shown as
-  the seller on the App Store) or organisation (needs a legal entity and a
-  D-U-N-S number; can take weeks).
-- [ ] **iOS bundle identifier**, e.g. `com.<yourdomain>.confetti`. It can't
-  be changed once the app exists in App Store Connect.
-- [ ] **Android**: Google Play (one-off fee) stays deferred unless decided
-  otherwise; Android testing stays on Expo Go and emulators meanwhile.
+### Agreed decisions (14 Dec 2026)
+
+Agreed means decided, not set up: none of these exist yet. Setup progress
+is tracked separately below and in Phases 7.7 and 7.8.
+
+| Decision | Agreed | Status |
+|---|---|---|
+| Domain | `nevermissaday.app` | Agreed; **not yet bought** |
+| Web app address | Moves to `nevermissaday.app` once bought (the current `confetti-rho-blue.vercel.app` keeps working during the switch) | Agreed; not started |
+| Email sending | Resend, verified sending subdomain `mail.nevermissaday.app` (e.g. `hello@mail.nevermissaday.app` for auth, `reminders@mail.nevermissaday.app` for reminders) | Agreed; not started |
+| Resend plan | Free plan until usage justifies an upgrade | Agreed (current plan) |
+| Apple Developer Program | Annual membership, **individual** enrolment (assumed; final confirmation pending) | Agreed; **not yet enrolled** |
+| iOS bundle identifier | `app.nevermissaday.confetti` (subject to availability and final confirmation; permanent once the app exists in App Store Connect) | Agreed; not registered |
+| Android | Google Play registration and Android publication deferred until the iOS app is stable; cross-platform compatibility kept throughout (shared core, Android bundle builds, Expo Go/emulator checks) | Agreed |
+
+### Setup status
+
+Nothing below is done yet. Each box is ticked only when the step has
+actually been completed and checked.
+
+- [ ] `nevermissaday.app` bought (Phase 7.7)
+- [ ] `mail.nevermissaday.app` verified in Resend (7.7)
+- [ ] Supabase auth emails and reminder emails sent from it (7.7)
+- [ ] Web app served at `nevermissaday.app` (7.7)
+- [ ] Apple Developer Program enrolment approved (needed for 7.8)
+- [ ] Bundle identifier `app.nevermissaday.confetti` registered (7.8)
 
 ## Phase 7.7 — Own domain and email sending (not started)
 
@@ -326,25 +338,30 @@ Goal: auth and reminder emails sent from Confetti's own verified domain, so
 any user can receive verification and password-reset emails. Mostly
 configuration; little or no code.
 
-Depends on: the domain being bought, and the domain decision above.
+Depends on: `nevermissaday.app` being bought.
 
-Owner steps (in order; full steps in `docs/auth-setup.md` → 4b):
-- [ ] Buy the domain from a registrar that lets you edit DNS records.
-- [ ] Resend → Domains → add the sending subdomain (e.g. `mail.<domain>`),
-  add the SPF, DKIM and DMARC records it lists, wait for **Verified**.
-  (The free plan allows one domain.)
+Owner steps (in order, guided one at a time; reference: `docs/auth-setup.md`
+→ 4b and 4c):
+- [ ] Buy `nevermissaday.app` from a registrar that lets you edit DNS
+  records.
+- [ ] Resend → Domains → add `mail.nevermissaday.app`, add the SPF, DKIM
+  and DMARC records it lists, wait for **Verified**. (The free plan allows
+  one domain.)
 - [ ] Resend → new API key with sending access, limited to that domain.
-- [ ] Supabase → Auth → SMTP Settings: sender `hello@mail.<domain>` (or
-  similar) and the new key. Then delete the old test key in Resend.
+- [ ] Supabase → Auth → SMTP Settings: sender
+  `hello@mail.nevermissaday.app` and the new key. Then delete the old test
+  key in Resend.
 - [ ] Supabase → Auth → Rate Limits: raise the email limit to suit testing
   (Resend free plan: 100 emails a day, 3,000 a month, shared by auth and
   reminder emails).
-- [ ] Vercel → env var `REMINDER_EMAIL_FROM` (e.g.
-  `Confetti <reminders@mail.<domain>>`) and, if separate, a domain-limited
-  `RESEND_API_KEY`. Redeploy.
-- [ ] If the web app moves to the domain: Vercel → Domains → add it; then
-  Supabase → Auth → URL Configuration: update **Site URL** and add the new
-  **Redirect URLs** (keep the old ones until everything is switched).
+- [ ] Vercel → env var `REMINDER_EMAIL_FROM` =
+  `Confetti <reminders@mail.nevermissaday.app>` and, if separate, a
+  domain-limited `RESEND_API_KEY`. Redeploy.
+- [ ] Web app: Vercel → Domains → add `nevermissaday.app` (and `www`
+  redirecting to it) with the DNS records Vercel lists; then Supabase →
+  Auth → URL Configuration: **Site URL** `https://nevermissaday.app` and the
+  new **Redirect URLs** (keep the `vercel.app` ones until everything is
+  switched). Mobile: `EXPO_PUBLIC_WEB_URL` points at the new address.
 
 Claude:
 - [ ] Update docs and checklists for the new sender and URLs; check that no
@@ -365,14 +382,16 @@ Goal: replace Expo Go with Confetti's own iOS builds, turn on push
 reminders, open email links straight in the app, and give testers the app
 through TestFlight.
 
-Depends on: Apple Developer membership being active; Phase 7.7 (the domain
-and, for universal links, the web app's final address).
+Depends on: Apple Developer membership being active; Phase 7.7 (universal
+links use `nevermissaday.app`).
 
 Owner steps:
-- [ ] Enrol in the Apple Developer Program and wait for approval (start
-  early: identity checks can take from a day to a couple of weeks).
-- [ ] App Store Connect: accept the agreements; create the app record with
-  the chosen bundle identifier.
+- [ ] Confirm individual enrolment, enrol in the Apple Developer Program
+  and wait for approval (identity checks can take from a day to a couple of
+  weeks).
+- [ ] Confirm the bundle identifier `app.nevermissaday.confetti` is
+  available; App Store Connect: accept the agreements and create the app
+  record with it.
 - [ ] Expo: create or use a free Expo account; run `eas login` when asked
   (interactive, so typed by you: `! pnpm --filter @confetti/mobile exec
   eas login`).
@@ -389,10 +408,10 @@ Claude (each step proposed and approved first):
 - [ ] Push reminders end to end (already built in Phase 7; needs only the
   build and Apple's push key, which EAS creates).
 - [ ] Universal links: the web app serves
-  `/.well-known/apple-app-site-association`; the iOS app declares the
-  associated domain; verification and reset links open the app (the
-  emailed codes stay as the fallback). Needs Supabase Redirect URLs for
-  the app links.
+  `https://nevermissaday.app/.well-known/apple-app-site-association`; the
+  iOS app declares the associated domain `applinks:nevermissaday.app`;
+  verification and reset links open the app (the emailed codes stay as the
+  fallback). Needs Supabase Redirect URLs for the app links.
 - [ ] Preview/production build uploaded to TestFlight for internal testing.
 
 Testing milestone:
@@ -408,7 +427,8 @@ Testing milestone:
 
 Not in this phase: external TestFlight testers (need Apple's beta review
 and the privacy policy from Phase 8), App Store submission (Phase 10),
-Android builds.
+Android builds and Google Play (deferred until the iOS app is stable; the
+Android bundle keeps being checked so the app stays cross-platform).
 
 ## Technical decisions
 
@@ -439,8 +459,11 @@ Android builds.
 | Dec 2026 | Circle colours are one of five palette colours (`packages/core/src/palette.ts`) on web and mobile, enforced by validation and a CHECK; older colours display as the nearest by hue | Each colour has a tint for calendar day fills, and five stay distinct from each other and the neutral fill |
 | Dec 2026 | Next up carousel: core `getNextBirthdays` picks everyone on the soonest date; web uses CSS scroll-snap, mobile a snapping horizontal ScrollView; no carousel library | Shared, tested selection; native scrolling keeps vertical page scroll and swipe feel without a dependency |
 | Dec 2026 | Adding people to a circle moves them (one circle per person, unchanged); saved as one `update … where id in (…)`, no database function | No schema change; RLS and the composite circle foreign key already enforce ownership |
-| 14 Dec 2026 | Buy a domain before the mobile launch; verify it with Resend for auth and reminder emails; stay on Resend's free plan | Lifts the one-inbox email restriction so real users and multi-user testing work; branded sender; free plan is enough for an early project |
-| 14 Dec 2026 | Join the Apple Developer Program now | Native iOS builds, push reminders, universal links and TestFlight all need it; it unblocks Phase 7's deferred iPhone push |
+| 14 Dec 2026 | Buy `nevermissaday.app` before the mobile launch (agreed; not yet bought); verify `mail.nevermissaday.app` with Resend for auth and reminder emails; stay on Resend's free plan until usage justifies an upgrade | Lifts the one-inbox email restriction so real users and multi-user testing work; branded sender; free plan is enough for an early project |
+| 14 Dec 2026 | Move the web app to `nevermissaday.app` once bought | Branded links in emails; universal links need the app's own domain |
+| 14 Dec 2026 | Join the Apple Developer Program, individual enrolment (agreed; not yet enrolled; enrolment type subject to final confirmation) | Native iOS builds, push reminders, universal links and TestFlight all need it; it unblocks Phase 7's deferred iPhone push |
+| 14 Dec 2026 | iOS bundle identifier `app.nevermissaday.confetti` (subject to availability and confirmation) | Reverse-domain of the app's own domain; permanent once in App Store Connect |
+| 14 Dec 2026 | Defer Google Play and Android publication until the iOS app is stable; keep the code cross-platform | Focus on one store first; avoids rework later |
 | Dec 2026 | Calendar marker rules live in core (`getDayMarkers`), tested | One definition of fill, dots and count bubble; the web can adopt it later |
 | Dec 2026 | Circles tab has its own stack; circle screens open inside it | Tab bar stays visible with Circles selected, as designed |
 | Dec 2026 | Tab bar blur: expo-blur on iOS; Android shows the cream gradient only | Android blur needs a BlurTargetView around the content behind, which a tab bar can't reach across screens |

@@ -153,17 +153,20 @@ them later is configuration, not code.
 
 ### 4b. Your own domain (Phase 7.7; configuration only)
 
-Owner decision (14 Dec 2026): a domain is being bought ahead of the mobile
-launch, staying on Resend's free plan (one domain, 100 emails a day, shared
-with reminder emails). When the domain is bought:
+**Status: agreed, not done.** Owner decision (14 Dec 2026): buy
+`nevermissaday.app` ahead of the mobile launch and send from the subdomain
+`mail.nevermissaday.app`, staying on Resend's free plan (one domain, 100
+emails a day, shared with reminder emails) until usage justifies an upgrade.
+The domain has not been bought yet; until it is, 4a stays in force. Once it
+is bought:
 
-1. Resend → **Domains** → add a sending subdomain (e.g. `mail.yourdomain.com`)
-   → add the DNS records it shows (SPF, DKIM and the suggested DMARC) → wait
-   for **Verified**.
+1. Resend → **Domains** → add `mail.nevermissaday.app` → add the DNS records
+   it shows (SPF, DKIM and the suggested DMARC) at the registrar → wait for
+   **Verified**.
 2. Resend → **API Keys** → create a new key, **Sending access**, restricted to
    that domain.
 3. Supabase → **SMTP Settings** → change only:
-   - Sender email: e.g. `hello@mail.yourdomain.com`
+   - Sender email: `hello@mail.nevermissaday.app`
    - Password: the new key
    Host, port, username and the templates stay as they are.
 4. Resend → delete the old `supabase-auth-test` key.
@@ -175,9 +178,25 @@ with reminder emails). When the domain is bought:
 
 No app code or template changes are needed. Links in emails are built from the
 site the request came from (`{{ .RedirectTo }}`), not from the email domain.
-If the app itself later moves to a custom web domain as well, that's also
-configuration: add the domain in Vercel, then update **Site URL** and
-**Redirect URLs** in step 3.
+
+### 4c. The web app on `nevermissaday.app` (Phase 7.7)
+
+**Status: agreed, not done.** The web app moves to `https://nevermissaday.app`
+once the domain is bought. Also configuration only:
+
+1. Vercel → Project → **Domains** → add `nevermissaday.app` and
+   `www.nevermissaday.app` (redirecting to the root) → add the DNS records
+   Vercel lists at the registrar → wait until both show as valid. (`.app`
+   domains are HTTPS-only; Vercel issues the certificate.)
+2. Supabase → **URL Configuration** (section 3):
+   - Site URL: `https://nevermissaday.app`
+   - Add the Redirect URL `https://nevermissaday.app/auth/confirm`. Keep the
+     `confetti-rho-blue.vercel.app` entries until the switch is checked.
+3. Mobile: set `EXPO_PUBLIC_WEB_URL=https://nevermissaday.app` in
+   `apps/mobile/.env` (and in EAS later), so account deletion and email
+   links use the new address.
+4. Check sign-up, verification and reset on the new address, then decide
+   whether to remove the old Redirect URLs.
 
 Keep custom SMTP switched on. Switching it off returns the project to the
 built-in sender, which locks the templates again.

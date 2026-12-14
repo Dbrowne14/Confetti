@@ -399,8 +399,10 @@ Build on both web and mobile, with the existing fonts and colour tokens.
 
 ## Phase 7.7 — Own domain and email sending
 
-Owner decision (14 Dec 2026): buy a domain now, ahead of the mobile launch,
-and stay on Resend's free plan.
+Owner decisions (14 Dec 2026): buy `nevermissaday.app` now, ahead of the
+mobile launch; move the web app to it; send from the Resend-verified
+subdomain `mail.nevermissaday.app`; stay on Resend's free plan until usage
+justifies an upgrade. Guide me through the manual steps one at a time.
 
 Verify a sending domain with Resend and switch Supabase Auth's SMTP sender
 and the reminder emails to it, so that:
@@ -417,7 +419,11 @@ old address working until the switch is complete.
 
 ## Phase 7.8 — Native iOS builds, push and TestFlight
 
-Owner decision (14 Dec 2026): join the Apple Developer Program now.
+Owner decisions (14 Dec 2026): join the Apple Developer Program (individual
+enrolment assumed, to be confirmed); bundle identifier
+`app.nevermissaday.confetti` (subject to availability and confirmation).
+Defer Google Play and Android publication until the iOS app is stable, but
+keep the app cross-platform throughout.
 
 Depends on Phase 7.7 (universal links need the web app's final domain).
 
