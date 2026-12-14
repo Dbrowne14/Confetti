@@ -17,7 +17,7 @@ of each phase or milestone.
 | 7 — Birthday reminders and notifications | **Done** (10 Dec 2026; iPhone push deferred) |
 | 7.5 — UI tweaks | **Done** (14 Dec 2026) |
 | 7.6 — Adding people to circles | **Done** (14 Dec 2026) |
-| 7.6b — Web catch-up (Phase 7.5 changes on the web) | **In review** |
+| 7.6b — Web catch-up (Phase 7.5 changes on the web) | **Done** (14 Dec 2026) |
 | 7.7 — Own domain and email sending | **In progress** (email, web app and mobile moved and tested; a new-user sign-up test left) |
 | 7.8 — Native iOS builds, push and TestFlight | Not started (not yet enrolled with Apple; after 7.7) |
 | 8 — Production readiness | Not started |
@@ -290,7 +290,7 @@ Possible future features, depending on user testing (owner, 14 Dec 2026):
 - Swipe to remove a person from a circle (spec item 6), back to
   Uncategorised, with an accessibility action
 
-## Phase 7.6b — Web catch-up (in review)
+## Phase 7.6b — Web catch-up (done)
 
 Phase 7.5 was a mobile-only polish pass; this brings the web app in line
 with it (owner request, 14 Dec 2026). Same rules and logic from
