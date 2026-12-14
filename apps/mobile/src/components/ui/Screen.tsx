@@ -1,10 +1,11 @@
+import { cloneElement } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
   View,
-  type ScrollViewProps,
+  type RefreshControlProps,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
@@ -29,7 +30,7 @@ type ScreenProps = {
   scroll?: boolean;
   // Forms: keep the focused field above the keyboard.
   keyboard?: boolean;
-  refreshControl?: ScrollViewProps["refreshControl"];
+  refreshControl?: React.ReactElement<RefreshControlProps>;
   contentStyle?: StyleProp<ViewStyle>;
 };
 
@@ -50,6 +51,12 @@ export const Screen = ({
   const padding = { paddingTop: top + space.sm, paddingBottom: bottom };
   // Content scrolls under the status bar, so it gets a solid fill.
   const fill = top > 0 ? <StatusBarFill /> : null;
+  // The pull-to-refresh spinner starts at the top of the scroll view, behind
+  // that fill; move it down below the status bar so it can be seen.
+  const refresh =
+    refreshControl && top > 0
+      ? cloneElement(refreshControl, { progressViewOffset: top })
+      : refreshControl;
 
   if (!scroll) {
     return (
@@ -68,7 +75,7 @@ export const Screen = ({
       keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
       // iOS moves the content above the keyboard itself, including in sheets.
       automaticallyAdjustKeyboardInsets={keyboard}
-      refreshControl={refreshControl}
+      refreshControl={refresh}
     >
       {children}
     </ScrollView>
