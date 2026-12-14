@@ -108,10 +108,13 @@ Dashboard → **Authentication**:
   - Secure password change: **on**
   - Email OTP expiration: **3600** seconds (the screens say links last 1 hour)
 - **URL Configuration**
-  - Site URL: `https://confetti-rho-blue.vercel.app`
+  - Site URL: `https://nevermissaday.app` (was the `vercel.app` address
+    until 14 Dec 2026; see 4c)
   - Redirect URLs (add all):
     - `http://localhost:3000/auth/confirm`
-    - `https://confetti-rho-blue.vercel.app/auth/confirm`
+    - `https://nevermissaday.app/auth/confirm`
+    - `https://confetti-rho-blue.vercel.app/auth/confirm` (old address, kept
+      while it still serves the app)
     - `https://*-<your-vercel-team>.vercel.app/auth/confirm` (preview deploys,
       optional)
 - **Rate Limits**: defaults are fine (60 s between signup/recovery emails per
@@ -151,29 +154,82 @@ them later is configuration, not code.
    address, and confirm the email arrives (check spam: the shared
    `resend.dev` sender is more likely to be filtered).
 
-### 4b. Later: your own domain (configuration only)
+### 4b. Your own domain (Phase 7.7; configuration only)
 
-When the domain is bought:
+**Status: domain bought, sending not set up.** `nevermissaday.app` was
+bought through Vercel on 14 Dec 2026, so Vercel is the registrar and DNS
+host. Email is sent from the subdomain `mail.nevermissaday.app`, staying on
+Resend's free plan (one domain, 100 emails a day, shared with reminder
+emails) until usage justifies an upgrade. Until it's verified, 4a stays in
+force.
 
-1. Resend → **Domains** → add a sending subdomain (e.g. `mail.yourdomain.com`)
-   → add the DNS records it shows (SPF, DKIM and the suggested DMARC) → wait
-   for **Verified**.
+1. Resend → **Domains** → **Add domain** → `mail.nevermissaday.app` (pick
+   the region nearest your users). Resend can add the records to Vercel
+   itself (automatic setup); this was used on 14 Dec 2026, in the EU
+   (Ireland) region, and created:
+   - CNAME `send.mail` → `send.forge.rmta.net` (bounces and SPF)
+   - CNAME `rsend.mail` → `rsend-euw1.forge.rmta.net` (the same, EU region)
+   - TXT `resend._domainkey.mail` → the DKIM public key (`p=…`)
+   Check that every name ends in `.mail`: the automatic setup once added the
+   root domain instead, which had to be deleted and redone. A DMARC record
+   is optional (added later for deliverability). To add records by hand
+   instead, in Vercel → **Domains** → `nevermissaday.app` → **DNS Records**,
+   add each one with **Add**:
+   - Type: as Resend shows (CNAME, MX or TXT).
+   - Name: the host Resend shows **without** `.nevermissaday.app` on the
+     end (Vercel adds it). E.g. a Resend name of
+     `resend._domainkey.mail.nevermissaday.app` is entered as
+     `resend._domainkey.mail`; if Resend already shows the short form, use
+     it as is.
+   - Value: copied exactly from Resend; for MX, also the priority.
+   - TTL: leave the default.
+   Back in Resend → **Verify DNS records**; wait for **Verified** (often
+   minutes; can take longer).
 2. Resend → **API Keys** → create a new key, **Sending access**, restricted to
    that domain.
 3. Supabase → **SMTP Settings** → change only:
-   - Sender email: e.g. `hello@mail.yourdomain.com`
+   - Sender email: `hello@mail.nevermissaday.app`
    - Password: the new key
    Host, port, username and the templates stay as they are.
 4. Resend → delete the old `supabase-auth-test` key.
+   Also set `REMINDER_EMAIL_FROM` in Vercel (see `docs/notifications.md`)
+   so reminder emails use the new domain too.
 5. Supabase → **Rate Limits** → raise the email limit if needed.
 6. Send a sign-up and a reset email to an address that isn't the Resend
    account's, and check they arrive outside spam.
 
 No app code or template changes are needed. Links in emails are built from the
 site the request came from (`{{ .RedirectTo }}`), not from the email domain.
-If the app itself later moves to a custom web domain as well, that's also
-configuration: add the domain in Vercel, then update **Site URL** and
-**Redirect URLs** in step 3.
+
+### 4c. The web app on `nevermissaday.app` (Phase 7.7)
+
+**Status: done (14 Dec 2026).** The web app is served at
+`https://nevermissaday.app`; `www` redirects to it; the old `vercel.app`
+address still works. Also configuration only:
+
+1. Vercel → the Confetti project → **Settings** → **Domains** → add
+   `nevermissaday.app`, and `www.nevermissaday.app` set to redirect to it.
+   Because Vercel hosts the DNS, it adds the records itself; wait until both
+   show as valid. (`.app` domains are HTTPS-only; Vercel issues the
+   certificate.)
+   **Check which one is primary.** Vercel's default makes `www` the main
+   address and redirects the root to it. It must be the other way round:
+   `nevermissaday.app` connected to Production, `www.nevermissaday.app`
+   redirecting (308) to it. Otherwise users end up on `www`, auth emails are
+   requested with `redirect_to=https://www.nevermissaday.app/auth/confirm`,
+   which isn't in Supabase's Redirect URLs, and Supabase falls back to the
+   Site URL: the link opens the home page, which sends you to Log in (seen
+   on 14 Dec 2026). Supabase → Logs → Auth shows the `redirect_to` of each
+   request.
+2. Supabase → **URL Configuration** (section 3):
+   - Site URL: `https://nevermissaday.app`
+   - Add the Redirect URL `https://nevermissaday.app/auth/confirm`. Keep the
+     `confetti-rho-blue.vercel.app` entries until the switch is checked.
+3. Mobile: set `EXPO_PUBLIC_WEB_URL=https://nevermissaday.app` in
+   `apps/mobile/.env` (and in EAS later), so account deletion and email
+   links use the new address.
+4. Check sign-up, verification and reset on the new address, then decide
+   whether to remove the old Redirect URLs.
 
 Keep custom SMTP switched on. Switching it off returns the project to the
 built-in sender, which locks the templates again.
