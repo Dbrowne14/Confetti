@@ -153,16 +153,29 @@ them later is configuration, not code.
 
 ### 4b. Your own domain (Phase 7.7; configuration only)
 
-**Status: agreed, not done.** Owner decision (14 Dec 2026): buy
-`nevermissaday.app` ahead of the mobile launch and send from the subdomain
-`mail.nevermissaday.app`, staying on Resend's free plan (one domain, 100
-emails a day, shared with reminder emails) until usage justifies an upgrade.
-The domain has not been bought yet; until it is, 4a stays in force. Once it
-is bought:
+**Status: domain bought, sending not set up.** `nevermissaday.app` was
+bought through Vercel on 14 Dec 2026, so Vercel is the registrar and DNS
+host. Email is sent from the subdomain `mail.nevermissaday.app`, staying on
+Resend's free plan (one domain, 100 emails a day, shared with reminder
+emails) until usage justifies an upgrade. Until it's verified, 4a stays in
+force.
 
-1. Resend → **Domains** → add `mail.nevermissaday.app` → add the DNS records
-   it shows (SPF, DKIM and the suggested DMARC) at the registrar → wait for
-   **Verified**.
+1. Resend → **Domains** → **Add domain** → `mail.nevermissaday.app` (pick
+   the region nearest your users). Resend lists the records to add: an MX
+   and a TXT (SPF) record for bounce handling, a TXT (DKIM) record, and an
+   optional TXT (DMARC) record.
+   In Vercel → **Domains** → `nevermissaday.app` → **DNS Records**, add each
+   one with **Add**:
+   - Type: as Resend shows (MX or TXT).
+   - Name: the host Resend shows **without** `.nevermissaday.app` on the
+     end (Vercel adds it). E.g. a Resend name of
+     `resend._domainkey.mail.nevermissaday.app` is entered as
+     `resend._domainkey.mail`; if Resend already shows the short form, use
+     it as is.
+   - Value: copied exactly from Resend; for MX, also the priority.
+   - TTL: leave the default.
+   Back in Resend → **Verify DNS records**; wait for **Verified** (often
+   minutes; can take longer).
 2. Resend → **API Keys** → create a new key, **Sending access**, restricted to
    that domain.
 3. Supabase → **SMTP Settings** → change only:
@@ -181,13 +194,14 @@ site the request came from (`{{ .RedirectTo }}`), not from the email domain.
 
 ### 4c. The web app on `nevermissaday.app` (Phase 7.7)
 
-**Status: agreed, not done.** The web app moves to `https://nevermissaday.app`
-once the domain is bought. Also configuration only:
+**Status: not done.** The web app moves to `https://nevermissaday.app`. Also
+configuration only:
 
-1. Vercel → Project → **Domains** → add `nevermissaday.app` and
-   `www.nevermissaday.app` (redirecting to the root) → add the DNS records
-   Vercel lists at the registrar → wait until both show as valid. (`.app`
-   domains are HTTPS-only; Vercel issues the certificate.)
+1. Vercel → the Confetti project → **Settings** → **Domains** → add
+   `nevermissaday.app`, and `www.nevermissaday.app` set to redirect to it.
+   Because Vercel hosts the DNS, it adds the records itself; wait until both
+   show as valid. (`.app` domains are HTTPS-only; Vercel issues the
+   certificate.)
 2. Supabase → **URL Configuration** (section 3):
    - Site URL: `https://nevermissaday.app`
    - Add the Redirect URL `https://nevermissaday.app/auth/confirm`. Keep the
