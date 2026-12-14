@@ -1,28 +1,32 @@
 import { StyleSheet, View } from "react-native";
-import { colours, typography } from "@/theme";
+import { typography } from "@/theme";
 import { AppText } from "@/components/ui/AppText";
+import { LogoMark, logoSquareInset } from "./LogoMark";
 
-// The Confetti wordmark: ink square + serif name, as the web header.
-// "large" is the Calendar home title.
-export const ConfettiBrand = ({ size = "default" }: { size?: "default" | "large" }) => {
-  const large = size === "large";
-  const mark = large ? 22 : 16;
+const SIZES = { default: 30, large: 40 } as const;
+
+// The Confetti wordmark: the logo mark and the serif name. The mark is drawn
+// at the wordmark's size and aligned to its square, not its box: the
+// square's bottom sits on the text baseline, so the square is about the
+// height of the capital C and the confetti pieces rise above the letters.
+export const ConfettiBrand = ({ size = "default" }: { size?: keyof typeof SIZES }) => {
+  const fontSize = SIZES[size];
   return (
     <View style={styles.row} accessibilityRole="header" accessibilityLabel="Confetti">
-      <View
-        style={{
-          width: mark,
-          height: mark,
-          borderRadius: mark * 0.31,
-          backgroundColor: colours.ink,
-        }}
-      />
-      <AppText style={large ? styles.large : typography.brand}>Confetti</AppText>
+      <View style={{ transform: [{ translateY: logoSquareInset(fontSize) }] }}>
+        <LogoMark size={fontSize} />
+      </View>
+      <AppText
+        style={[typography.brand, { fontSize, lineHeight: Math.round(fontSize * 1.2) }]}
+        maxFontSizeMultiplier={1.2}
+      >
+        Confetti
+      </AppText>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: 10 },
-  large: { ...typography.display, fontSize: 40, lineHeight: 46 },
+  // Baseline alignment puts the mark's bottom edge on the text baseline.
+  row: { flexDirection: "row", alignItems: "baseline", gap: 4 },
 });

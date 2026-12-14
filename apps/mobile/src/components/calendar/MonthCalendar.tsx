@@ -1,26 +1,40 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import {
-  formatBirthdayCount,
+  formatDayLabel,
   getBirthdaysForDate,
   getCalendarWeeks,
+  getDayMarkers,
   isSameDay,
   weekdayLabels,
+  type DayMarkers,
 } from "@confetti/core/calendar";
-import { getCircleForPerson } from "@confetti/core/circles";
-import { formatLongDate, monthNames } from "@confetti/core/dates";
+import { monthNames } from "@confetti/core/dates";
 import type { Circle, Person } from "@confetti/core/types";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons/Icons";
 import { AppText } from "@/components/ui/AppText";
 import { IconButton } from "@/components/ui/IconButton";
-import { colours, radius, space } from "@/theme";
+import { colours, fontFamily, radius, space } from "@/theme";
 
 // How far ahead of the current month the user can browse (as the web).
 const MONTHS_AHEAD = 12;
-// Dots that fit under a day; more birthdays than this show as "+n".
-const MAX_DOTS = 3;
-const UNCATEGORISED_COLOUR = "#d3d3d3";
 
+// Day geometry (pt).
+const CELL_HEIGHT = 46;
+const ROW_GAP = 10;
+const SHAPE = 38;
+const SHAPE_RADIUS = 12;
+const OUTLINE_OFFSET = 3;
+const TODAY_OUTLINE = 1.5;
+const SELECTED_OUTLINE = 2;
+const DOT = 7;
+const DOT_RING = 2;
+const BUBBLE_HEIGHT = 15;
+const OUT_OF_MONTH_OPACITY = 0.55;
+
+// The month: six fixed rows so it never changes height. Each day shows its
+// birthdays with a fill and markers (rules in @confetti/core/calendar);
+// today has a solid outline, the last tapped day a dashed one.
 export const MonthCalendar = ({
   people,
   circles,
@@ -35,13 +49,14 @@ export const MonthCalendar = ({
   const firstMonth = new Date(today.getFullYear(), today.getMonth(), 1);
   const lastMonth = new Date(today.getFullYear(), today.getMonth() + MONTHS_AHEAD, 1);
   const [visibleMonth, setVisibleMonth] = useState(firstMonth);
+  const [selected, setSelected] = useState<Date | null>(null);
   // Keep the shown month in range if "today" moves on (a new month, or a
   // different time zone).
   const shown =
     visibleMonth < firstMonth ? firstMonth : visibleMonth > lastMonth ? lastMonth : visibleMonth;
   const year = shown.getFullYear();
   const month = shown.getMonth();
-  const weeks = getCalendarWeeks(year, month);
+  const weeks = getCalendarWeeks(year, month, { fixedWeeks: true });
 
   return (
     <View style={styles.card}>
@@ -75,21 +90,26 @@ export const MonthCalendar = ({
         ))}
       </View>
 
-      {weeks.map((week) => (
-        <View key={week[0].getTime()} style={styles.week}>
-          {week.map((date) => (
-            <CalendarDay
-              key={date.getTime()}
-              date={date}
-              isCurrentMonth={date.getMonth() === month}
-              isToday={isSameDay(date, today)}
-              birthdays={getBirthdaysForDate(people, date)}
-              circles={circles}
-              onPress={() => onSelectDay(date)}
-            />
-          ))}
-        </View>
-      ))}
+      <View style={styles.weeks}>
+        {weeks.map((week) => (
+          <View key={week[0].getTime()} style={styles.week}>
+            {week.map((date) => (
+              <CalendarDay
+                key={date.getTime()}
+                date={date}
+                isCurrentMonth={date.getMonth() === month}
+                isToday={isSameDay(date, today)}
+                isSelected={selected !== null && isSameDay(date, selected)}
+                markers={getDayMarkers(getBirthdaysForDate(people, date), circles)}
+                onPress={() => {
+                  setSelected(date);
+                  onSelectDay(date);
+                }}
+              />
+            ))}
+          </View>
+        ))}
+      </View>
     </View>
   );
 };
@@ -98,86 +118,160 @@ const CalendarDay = ({
   date,
   isCurrentMonth,
   isToday,
-  birthdays,
-  circles,
+  isSelected,
+  markers,
   onPress,
 }: {
   date: Date;
   isCurrentMonth: boolean;
   isToday: boolean;
-  birthdays: Person[];
-  circles: Circle[];
+  isSelected: boolean;
+  markers: DayMarkers;
   onPress: () => void;
 }) => {
-  const label = formatLongDate(date);
-  const extra = birthdays.length - MAX_DOTS;
+  const faded = isCurrentMonth ? null : styles.faded;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={
-        birthdays.length > 0 ? `${label}, ${formatBirthdayCount(birthdays.length)}` : label
-      }
-      accessibilityHint={isToday ? "Today" : undefined}
+      accessibilityLabel={formatDayLabel(date, markers, { isToday, isSelected })}
+      accessibilityState={{ selected: isSelected }}
       onPress={onPress}
-      style={({ pressed }) => [styles.day, isToday && styles.today, pressed && styles.pressed]}
+      style={styles.cell}
     >
-      <AppText
-        variant={isToday ? "bodyStrong" : "body"}
-        tone={isCurrentMonth ? "ink" : "muted"}
-        style={[styles.number, !isCurrentMonth && styles.otherMonth]}
-        maxFontSizeMultiplier={1.3}
-      >
-        {date.getDate()}
-      </AppText>
-      <View style={styles.dots}>
-        {birthdays.slice(0, MAX_DOTS).map((person) => (
+      {({ pressed }) => (
+        <View style={styles.shape}>
           <View
-            key={person.id}
             style={[
-              styles.dot,
-              { backgroundColor: getCircleForPerson(person, circles)?.colour ?? UNCATEGORISED_COLOUR },
+              styles.fill,
+              { backgroundColor: markers.fill ?? (pressed ? colours.active : "transparent") },
+              faded,
             ]}
           />
-        ))}
-        {extra > 0 ? (
-          <AppText variant="caption" tone="muted" style={styles.more} maxFontSizeMultiplier={1}>
-            +{extra}
+          {/* Today keeps its solid outline even when tapped. */}
+          {isToday ? (
+            <View style={[styles.outline, styles.todayOutline]} />
+          ) : isSelected ? (
+            <View style={[styles.outline, styles.selectedOutline]} />
+          ) : null}
+          <AppText
+            style={[
+              styles.number,
+              isToday && styles.todayNumber,
+              !isCurrentMonth && styles.outOfMonthNumber,
+            ]}
+            maxFontSizeMultiplier={1.15}
+          >
+            {date.getDate()}
           </AppText>
-        ) : null}
-      </View>
+          <Markers markers={markers} style={faded} />
+        </View>
+      )}
     </Pressable>
   );
 };
+
+// Dots (1–3 people) or a count bubble (4+), centred on the shape's bottom edge.
+const Markers = ({ markers, style }: { markers: DayMarkers; style: object | null }) => {
+  if (markers.count === 0) return null;
+  if (markers.dots.length === 0) {
+    return (
+      <View style={[styles.markers, { bottom: -BUBBLE_HEIGHT / 2 }, style]}>
+        <View style={styles.bubble}>
+          <AppText style={styles.bubbleText} maxFontSizeMultiplier={1}>
+            {markers.count}
+          </AppText>
+        </View>
+      </View>
+    );
+  }
+  return (
+    <View style={[styles.markers, styles.dots, { bottom: -(DOT + DOT_RING * 2) / 2 }, style]}>
+      {markers.dots.map((colour, index) => (
+        <View key={index} style={[styles.dot, { backgroundColor: colour }]} />
+      ))}
+    </View>
+  );
+};
+
+const outlineInset = (width: number) => -(OUTLINE_OFFSET + width);
 
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colours.surface,
     borderRadius: radius.xl,
-    padding: space.lg,
-    gap: space.xs,
+    borderWidth: 1,
+    borderColor: colours.line,
+    paddingHorizontal: space.md,
+    paddingTop: space.md,
+    paddingBottom: space.lg,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingBottom: space.md,
+    paddingLeft: space.xs,
+    paddingBottom: space.sm,
   },
   arrows: { flexDirection: "row", gap: space.sm },
-  week: { flexDirection: "row", gap: space.xs },
-  weekday: { flex: 1, textAlign: "center", letterSpacing: 1, paddingBottom: space.xs },
-  day: {
-    flex: 1,
-    height: 50,
-    borderRadius: radius.md,
+  weeks: { gap: ROW_GAP },
+  week: { flexDirection: "row" },
+  weekday: { flex: 1, textAlign: "center", letterSpacing: 1, paddingBottom: space.sm },
+  cell: { flex: 1, height: CELL_HEIGHT, alignItems: "center", justifyContent: "center" },
+  shape: { width: SHAPE, height: SHAPE, alignItems: "center", justifyContent: "center" },
+  fill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: SHAPE_RADIUS },
+  faded: { opacity: OUT_OF_MONTH_OPACITY },
+  outline: { position: "absolute", borderColor: colours.ink },
+  todayOutline: {
+    top: outlineInset(TODAY_OUTLINE),
+    left: outlineInset(TODAY_OUTLINE),
+    right: outlineInset(TODAY_OUTLINE),
+    bottom: outlineInset(TODAY_OUTLINE),
+    borderWidth: TODAY_OUTLINE,
+    borderRadius: SHAPE_RADIUS + OUTLINE_OFFSET + TODAY_OUTLINE,
+  },
+  selectedOutline: {
+    top: outlineInset(SELECTED_OUTLINE),
+    left: outlineInset(SELECTED_OUTLINE),
+    right: outlineInset(SELECTED_OUTLINE),
+    bottom: outlineInset(SELECTED_OUTLINE),
+    borderWidth: SELECTED_OUTLINE,
+    borderStyle: "dashed",
+    borderRadius: SHAPE_RADIUS + OUTLINE_OFFSET + SELECTED_OUTLINE,
+  },
+  number: {
+    fontFamily: fontFamily.medium,
+    fontSize: 17,
+    lineHeight: 22,
+    color: colours.ink,
+    fontVariant: ["tabular-nums"],
+  },
+  todayNumber: { fontFamily: fontFamily.extrabold },
+  outOfMonthNumber: { color: colours.outOfMonth },
+  markers: { position: "absolute", left: -8, right: -8, alignItems: "center" },
+  dots: { flexDirection: "row", justifyContent: "center", gap: 5 - DOT_RING * 2 },
+  dot: {
+    width: DOT + DOT_RING * 2,
+    height: DOT + DOT_RING * 2,
+    borderRadius: radius.full,
+    borderWidth: DOT_RING,
+    borderColor: colours.raised,
+  },
+  bubble: {
+    height: BUBBLE_HEIGHT,
+    minWidth: 17,
+    paddingHorizontal: 4,
+    borderRadius: 8,
+    backgroundColor: colours.raised,
+    borderWidth: 1,
+    borderColor: "rgba(59,36,25,0.35)",
     alignItems: "center",
     justifyContent: "center",
-    gap: 3,
   },
-  today: { borderWidth: 1.5, borderColor: colours.ink },
-  pressed: { backgroundColor: colours.active },
-  number: { fontVariant: ["tabular-nums"] },
-  otherMonth: { opacity: 0.6 },
-  dots: { flexDirection: "row", alignItems: "center", gap: 3, height: 8 },
-  dot: { width: 6, height: 6, borderRadius: radius.full },
-  more: { fontSize: 9, lineHeight: 10 },
+  bubbleText: {
+    fontFamily: fontFamily.bold,
+    fontSize: 9.5,
+    lineHeight: 12,
+    color: colours.ink,
+    fontVariant: ["tabular-nums"],
+  },
 });

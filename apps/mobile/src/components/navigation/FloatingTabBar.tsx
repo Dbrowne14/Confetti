@@ -4,111 +4,134 @@ import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { mainDestinations, type MainDestination } from "@confetti/core/navigation";
 import { NavIcon, PlusIcon } from "@/components/icons/Icons";
 import { AppText } from "@/components/ui/AppText";
-import { colours, fontFamily, MIN_TOUCH, radius, shadows, space } from "@/theme";
-import { TAB_BAR_GAP, TAB_BAR_HEIGHT } from "./layout";
+import { colours, fontFamily } from "@/theme";
+import { ADD_BUTTON_SIZE, getTabBarBottom, TAB_BAR_HEIGHT, TAB_BAR_SIDE } from "./layout";
+import { TabBarBackdrop } from "./TabBarBackdrop";
+import { useKeyboardVisible } from "./useKeyboardVisible";
 
 const isDestination = (title: unknown): title is MainDestination =>
   mainDestinations.includes(title as MainDestination);
 
-// The web's floating pill nav and coral Add button, as a native tab bar.
+// The sand tab bar with a raised pill on the selected tab, and the coral Add
+// button beside it, over a blurred strip. Hidden while the keyboard is up.
 export const FloatingTabBar = ({
   state,
   descriptors,
   emitter,
   navigateToTab,
   insets,
-}: BottomTabBarProps) => (
-  <View
-    pointerEvents="box-none"
-    style={[styles.container, { bottom: insets.bottom + TAB_BAR_GAP }]}
-  >
-    <View style={styles.pill} accessibilityRole="tablist">
-      {state.routes.map((route, index) => {
-        const { options } = descriptors[route.key];
-        const title = options.title;
-        if (!isDestination(title)) return null;
-        const isActive = state.index === index;
+}: BottomTabBarProps) => {
+  const keyboardVisible = useKeyboardVisible();
+  if (keyboardVisible) return null;
 
-        const onPress = () => {
-          const event = emitter.emit({
-            type: "tabPress",
-            target: route.key,
-            canPreventDefault: true,
-          });
-          if (!isActive && !event.defaultPrevented) navigateToTab(route.key);
-        };
+  return (
+    <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+      <TabBarBackdrop />
+      <View
+        pointerEvents="box-none"
+        style={[styles.row, { bottom: getTabBarBottom(insets.bottom) }]}
+      >
+        <View style={styles.bar} accessibilityRole="tablist">
+          {state.routes.map((route, index) => {
+            const { options } = descriptors[route.key];
+            const title = options.title;
+            if (!isDestination(title)) return null;
+            const isActive = state.index === index;
 
-        return (
-          <Pressable
-            key={route.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: isActive }}
-            accessibilityLabel={title}
-            onPress={onPress}
-            style={[styles.tab, isActive && styles.tabActive]}
-          >
-            <NavIcon name={title} isActive={isActive} colour={isActive ? colours.ink : colours.muted} />
-            <AppText
-              style={styles.tabLabel}
-              tone={isActive ? "ink" : "muted"}
-              maxFontSizeMultiplier={1.2}
-            >
-              {title}
-            </AppText>
-          </Pressable>
-        );
-      })}
+            const onPress = () => {
+              const event = emitter.emit({
+                type: "tabPress",
+                target: route.key,
+                canPreventDefault: true,
+              });
+              if (!isActive && !event.defaultPrevented) navigateToTab(route.key);
+            };
+
+            return (
+              <Pressable
+                key={route.key}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
+                accessibilityLabel={title}
+                onPress={onPress}
+                style={[styles.tab, isActive && styles.tabActive]}
+              >
+                <NavIcon
+                  name={title}
+                  size={22}
+                  isActive={isActive}
+                  colour={isActive ? colours.ink : colours.muted}
+                />
+                <AppText
+                  style={styles.tabLabel}
+                  tone={isActive ? "ink" : "muted"}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.15}
+                >
+                  {title}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Add birthday"
+          onPress={() => router.push("/add-birthday")}
+          style={({ pressed }) => [styles.add, pressed && { opacity: 0.85 }]}
+        >
+          <PlusIcon size={22} strokeWidth={1.8} />
+        </Pressable>
+      </View>
     </View>
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Add birthday"
-      onPress={() => router.push("/add-birthday")}
-      style={({ pressed }) => [styles.add, pressed && { opacity: 0.85 }]}
-    >
-      <PlusIcon size={18} />
-    </Pressable>
-  </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
-  container: {
+  row: {
     position: "absolute",
-    left: 0,
-    right: 0,
+    left: TAB_BAR_SIDE,
+    right: TAB_BAR_SIDE,
     flexDirection: "row",
-    justifyContent: "center",
     alignItems: "center",
-    gap: space.sm,
+    gap: 8,
   },
-  pill: {
+  bar: {
+    flex: 1,
     height: TAB_BAR_HEIGHT,
     flexDirection: "row",
-    alignItems: "center",
-    padding: space.xs,
-    borderRadius: radius.full,
-    backgroundColor: colours.surface,
+    alignItems: "stretch",
+    padding: 6,
+    gap: 2,
+    borderRadius: TAB_BAR_HEIGHT / 2,
+    backgroundColor: colours.tabBar,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.7)",
-    boxShadow: shadows.pill,
+    borderColor: colours.line,
+    boxShadow: "0 12px 28px -12px rgba(59,36,25,0.35)",
   },
+  // Each tab sizes to its label, so "Reminders" isn't squeezed.
   tab: {
-    minWidth: MIN_TOUCH + 18,
-    height: TAB_BAR_HEIGHT - space.sm - 2,
-    paddingHorizontal: space.sm,
-    borderRadius: radius.full,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: "auto",
+    paddingHorizontal: 10,
+    borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
-    gap: 3,
+    gap: 4,
   },
-  tabActive: { backgroundColor: colours.active },
-  tabLabel: { fontSize: 10, lineHeight: 12, fontFamily: fontFamily.semibold },
+  tabActive: {
+    backgroundColor: colours.raised,
+    boxShadow: "0 2px 6px rgba(59,36,25,0.14)",
+  },
+  tabLabel: { fontSize: 11, lineHeight: 13, fontFamily: fontFamily.semibold },
   add: {
-    width: TAB_BAR_HEIGHT - 4,
-    height: TAB_BAR_HEIGHT - 4,
-    borderRadius: radius.full,
+    width: ADD_BUTTON_SIZE,
+    height: ADD_BUTTON_SIZE,
+    borderRadius: ADD_BUTTON_SIZE / 2,
     backgroundColor: colours.coral,
     alignItems: "center",
     justifyContent: "center",
-    boxShadow: shadows.raised,
+    boxShadow: "0 8px 20px -8px rgba(59,36,25,0.35)",
   },
 });

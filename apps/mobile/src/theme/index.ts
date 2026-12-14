@@ -3,9 +3,9 @@
 // (type scale, spacing, radii) are native sizes matched to the web design.
 
 import type { TextStyle } from "react-native";
-import { circleColours, colours, shadows } from "@confetti/core/tokens";
+import { colours, shadows } from "@confetti/core/tokens";
 
-export { circleColours, colours, shadows };
+export { colours, shadows };
 
 // One fontFamily per loaded weight (React Native can't synthesise weights
 // from a single family). Loaded in src/app/_layout.tsx.
@@ -14,6 +14,7 @@ export const fontFamily = {
   medium: "Geist_500Medium",
   semibold: "Geist_600SemiBold",
   bold: "Geist_700Bold",
+  extrabold: "Geist_800ExtraBold",
   serif: "Fraunces_600SemiBold",
 } as const;
 
@@ -35,8 +36,8 @@ export const typography = {
   // The Confetti wordmark.
   brand: {
     fontFamily: fontFamily.serif,
-    fontSize: 26,
-    lineHeight: 30,
+    fontSize: 30,
+    lineHeight: 36,
     letterSpacing: -0.4,
   },
   heading: { fontFamily: fontFamily.semibold, fontSize: 17, lineHeight: 22 },
@@ -45,12 +46,13 @@ export const typography = {
   small: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18 },
   smallStrong: { fontFamily: fontFamily.semibold, fontSize: 13, lineHeight: 18 },
   caption: { fontFamily: fontFamily.medium, fontSize: 11, lineHeight: 14 },
-  // Section labels ("NEXT UP", "THIS WEEK"): small caps with wide tracking.
+  // Section labels ("NEXT UP", "THIS WEEK", "COMING UP"): bold small caps
+  // with 0.14em tracking. One style everywhere.
   label: {
-    fontFamily: fontFamily.semibold,
-    fontSize: 10,
+    fontFamily: fontFamily.bold,
+    fontSize: 11,
     lineHeight: 14,
-    letterSpacing: 1.2,
+    letterSpacing: 11 * 0.14,
     textTransform: "uppercase",
   },
 } satisfies Record<string, TextStyle>;

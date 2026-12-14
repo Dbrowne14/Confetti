@@ -8,6 +8,7 @@
 import { validateBirthDate } from "../birthdays";
 import { getIsoDateInTimeZone, parseIsoDate } from "../dates";
 import type { PersonDetails } from "../database";
+import { isPaletteColour } from "../palette";
 
 export const LIMITS = {
   personName: 60,
@@ -106,7 +107,9 @@ export const parseCircleInput = (input: CircleInput): Parsed<CircleDetails> => {
   }
 
   const colour = readText(input.colour);
-  if (!colour || !isHexColour(colour)) return fail("Choose a colour.");
+  if (!colour || !isHexColour(colour) || !isPaletteColour(colour)) {
+    return fail("Choose a colour.");
+  }
 
   const description = readText(input.description);
   if (description && description.length > LIMITS.circleDescription) {

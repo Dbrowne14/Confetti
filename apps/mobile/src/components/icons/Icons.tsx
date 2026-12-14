@@ -72,7 +72,7 @@ const LineIcon = ({
   </Svg>
 );
 
-export const PlusIcon = (props: IconProps) => <LineIcon d="M8 2v12M2 8h12" {...props} />;
+export const PlusIcon = (props: IconProps & { strokeWidth?: number }) => <LineIcon d="M8 2v12M2 8h12" {...props} />;
 export const CloseIcon = (props: IconProps) => <LineIcon d="M3.5 3.5l9 9M12.5 3.5l-9 9" {...props} />;
 export const ChevronRightIcon = (props: IconProps) => <LineIcon d="M6 3.5l4.5 4.5L6 12.5" {...props} />;
 export const ChevronLeftIcon = (props: IconProps) => <LineIcon d="M10 3.5L5.5 8l4.5 4.5" {...props} />;
@@ -81,5 +81,19 @@ export const PersonIcon = ({ size = 18, colour = colours.ink }: IconProps) => (
   <Svg width={size} height={size} viewBox="0 0 16 16" fill="none" accessible={false}>
     <Circle cx={8} cy={5.5} r={3} stroke={colour} strokeWidth={1.3} />
     <Path d="M2.5 14.5a5.5 5.5 0 0 1 11 0" stroke={colour} strokeWidth={1.3} strokeLinecap="round" />
+  </Svg>
+);
+
+export const SearchIcon = ({ size = 18, colour = colours.ink }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 16 16" fill="none" accessible={false}>
+    <Circle cx={7} cy={7} r={4.75} stroke={colour} strokeWidth={1.6} />
+    <Path d="M10.5 10.5l3.5 3.5" stroke={colour} strokeWidth={1.6} strokeLinecap="round" />
+  </Svg>
+);
+
+export const ClearIcon = ({ size = 18, colour = colours.muted }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 16 16" fill="none" accessible={false}>
+    <Circle cx={8} cy={8} r={7} fill={colour} />
+    <Path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke={colours.raised} strokeWidth={1.5} strokeLinecap="round" />
   </Svg>
 );

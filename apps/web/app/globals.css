@@ -2,13 +2,13 @@
 
 @theme {
   /* --- Confetti core palette ------------------------------------------- */
-  --color-confetti-bg: #f6efe2; /* warm main background */
-  --color-confetti-surface: #fcf7ef; /* off-white surfaces (nav pill, cards) */
-  --color-confetti-ink: #3b2619; /* dark ink / primary text */
-  --color-confetti-muted: #8a8178; /* muted text + inactive icons */
+  --color-confetti-bg: #f5eee2; /* warm main background */
+  --color-confetti-surface: #fbf7f0; /* off-white surfaces (nav pill, cards) */
+  --color-confetti-ink: #3b2419; /* dark ink / primary text */
+  --color-confetti-muted: #6b4e3e; /* muted text + inactive icons */
   --color-confetti-border: #e8e1d3; /* hairline borders */
   --color-confetti-active: #efe8e0; /* active navigation background */
-  --color-confetti-coral: #ee8369; /* coral accent (Add birthday) */
+  --color-confetti-coral: #f5866b; /* coral accent (Add birthday) */
   --color-confetti-danger: #c2462c; /* destructive text (Delete) */
 
   /* --- Auth & account additions (design handoff) ------------------------ */
@@ -17,7 +17,14 @@
   --color-confetti-success: #6e9e6a; /* success dot + banner border */
   --color-confetti-danger-strong: #7e2a18; /* error banner text */
 
-  /* --- Circle colours (defined for future use) -------------------------- */
+  /* --- Phase 7.5 mobile rework additions -------------------------------- */
+  --color-confetti-raised: #fffdf9; /* selected tab pill, dot rings, count bubble */
+  --color-confetti-out-of-month: #7d6858; /* calendar days outside the month */
+  --color-confetti-neutral: #efe6d8; /* day with mixed or Uncategorised birthdays */
+  --color-confetti-tab-bar: rgba(230,218,201,0.94); /* mobile tab bar */
+  --color-confetti-line: rgba(59,36,25,0.10); /* card and tab bar borders */
+
+  /* --- Decorative pastels (auth illustrations) ------------------------- */
   --color-circle-pink: #f2b6c6;
   --color-circle-blue: #a7c5e9;
   --color-circle-purple: #cbbcee;
@@ -25,8 +32,8 @@
   --color-circle-green: #b3d5a8;
 
   /* --- Elevation -------------------------------------------------------- */
-  --shadow-pill: 0 1px 2px rgb(59 38 25 / 0.04), 0 6px 18px -8px rgb(59 38 25 / 0.16);
-  --shadow-raised: 0 1px 2px rgb(59 38 25 / 0.06), 0 8px 20px -8px rgb(59 38 25 / 0.24);
+  --shadow-pill: 0 1px 2px rgb(59 36 25 / 0.04), 0 6px 18px -8px rgb(59 36 25 / 0.16);
+  --shadow-raised: 0 1px 2px rgb(59 36 25 / 0.06), 0 8px 20px -8px rgb(59 36 25 / 0.24);
 }
 
 @theme inline {

@@ -9,6 +9,7 @@
 //   npx supabase gen types typescript --project-id <project-ref> --schema public
 // and keep the mappers at the bottom of this file.
 
+import { toPaletteColour } from "./palette";
 import type { Circle, Person } from "./types";
 
 type NoEntries = { [_ in never]: never };
@@ -237,7 +238,8 @@ export const toCircle = (row: CircleRow): Circle => ({
   id: row.id,
   name: row.name,
   description: row.description,
-  colour: row.colour,
+  // Older circles may hold any colour; show the nearest palette colour.
+  colour: toPaletteColour(row.colour).colour,
 });
 
 // The editable birthday fields of a person, as columns for insert/update.

@@ -63,11 +63,11 @@ export const sendEmail = async (to: string, message: ReminderMessage, appUrl: st
       to,
       subject: message.title,
       text: `${message.title}\n\n${message.body}\n\nOpen Confetti: ${appUrl}\n\nTo stop these emails, turn off Email on ${remindersUrl}`,
-      html: `<div style="font-family:system-ui,sans-serif;color:#3b2619;max-width:480px">
+      html: `<div style="font-family:system-ui,sans-serif;color:#3b2419;max-width:480px">
 <h2 style="font-family:Georgia,serif;font-weight:600">${escapeHtml(message.title)}</h2>
 <p style="font-size:16px;line-height:1.5">${escapeHtml(message.body)}</p>
-<p><a href="${appUrl}" style="color:#3b2619;font-weight:600">Open Confetti</a></p>
-<p style="font-size:12px;color:#8a8178">To stop these emails, turn off Email on your <a href="${remindersUrl}" style="color:#8a8178">Reminders page</a>.</p>
+<p><a href="${appUrl}" style="color:#3b2419;font-weight:600">Open Confetti</a></p>
+<p style="font-size:12px;color:#6b4e3e">To stop these emails, turn off Email on your <a href="${remindersUrl}" style="color:#6b4e3e">Reminders page</a>.</p>
 </div>`,
     }),
     signal: AbortSignal.timeout(10_000),

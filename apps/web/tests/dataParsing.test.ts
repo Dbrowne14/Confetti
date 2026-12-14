@@ -70,15 +70,15 @@ describe("parseGiftNotes", () => {
 
 describe("parseCircleFormData", () => {
   it("accepts a name and hex colour", () => {
-    expect(parseCircleFormData(form({ name: " Family ", colour: "#EA7862" }))).toEqual({
+    expect(parseCircleFormData(form({ name: " Family ", colour: "#E0A33C" }))).toEqual({
       ok: true,
-      data: { name: "Family", colour: "#ea7862", description: null },
+      data: { name: "Family", colour: "#e0a33c", description: null },
     });
   });
   it("requires a picked colour and a short name", () => {
     expect(parseCircleFormData(form({ name: "Family" })).ok).toBe(false);
     expect(parseCircleFormData(form({ name: "Family", colour: "red" })).ok).toBe(false);
-    expect(parseCircleFormData(form({ name: "x".repeat(41), colour: "#000000" })).ok).toBe(false);
+    expect(parseCircleFormData(form({ name: "x".repeat(41), colour: "#c0492f" })).ok).toBe(false);
   });
 });
 

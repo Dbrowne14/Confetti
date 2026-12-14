@@ -73,8 +73,8 @@ export const BirthdayForm = ({
   const chooseMonth = (value: number) => {
     setMonth(value);
     setError(null);
-    // e.g. 31 then April: clear the day rather than save an invalid date.
-    if (day !== null && day > DAYS_IN_MONTH[value - 1]) setDay(null);
+    // e.g. 31 then April: move to the month's last day (30).
+    if (day !== null && day > DAYS_IN_MONTH[value - 1]) setDay(DAYS_IN_MONTH[value - 1]);
   };
 
   const save = async () => {
@@ -200,7 +200,9 @@ const MonthGrid = ({ selected, onSelect }: { selected: number | null; onSelect: 
   </View>
 );
 
-// Days 1 to 31, seven to a row; days the month doesn't have are disabled.
+// Days 1 to 31, seven to a row. Days the chosen month doesn't have are
+// faded, can't be tapped and are skipped by screen readers (29 February is
+// always allowed, for leap-day birthdays).
 const DayGrid = ({
   selected,
   maxDay,
@@ -244,6 +246,8 @@ const GridOption = ({
     accessibilityRole="button"
     accessibilityLabel={accessibilityLabel}
     accessibilityState={{ selected: isSelected, disabled }}
+    accessibilityElementsHidden={disabled}
+    importantForAccessibility={disabled ? "no-hide-descendants" : "auto"}
     disabled={disabled}
     onPress={onPress}
     style={({ pressed }) => [
@@ -268,7 +272,7 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space.xs + 2 },
   option: {
-    height: 40,
+    height: 44,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colours.border,
@@ -278,6 +282,6 @@ const styles = StyleSheet.create({
   },
   optionSelected: { backgroundColor: colours.ink, borderColor: colours.ink },
   optionPressed: { backgroundColor: colours.active },
-  optionDisabled: { opacity: 0.3 },
+  optionDisabled: { opacity: 0.25 },
   optionText: { fontVariant: ["tabular-nums"] },
 });

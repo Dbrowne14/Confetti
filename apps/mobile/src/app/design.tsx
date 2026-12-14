@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Redirect, router } from "expo-router";
 import { getNextBirthdayDate } from "@confetti/core/birthdays";
 import { getCircleForPerson } from "@confetti/core/circles";
@@ -11,16 +10,16 @@ import { Button } from "@/components/ui/Button";
 import { PressableCard } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FormSection } from "@/components/ui/FormSection";
-import { Pill } from "@/components/ui/Pill";
+import { MonthCalendar } from "@/components/calendar/MonthCalendar";
 import { Screen } from "@/components/ui/Screen";
 import { TextField } from "@/components/ui/TextField";
 import { sampleCircles, samplePeople } from "@/dev/samples";
-import { circleColours, colours, radius, space } from "@/theme";
+import { CIRCLE_PALETTE } from "@confetti/core/palette";
+import { colours, radius, space } from "@/theme";
 
 // Development-only catalogue of the mobile building blocks, with SAMPLE data,
 // for checking the design on a real phone. Not reachable in release builds.
 export default function DesignPreview() {
-  const [circleId, setCircleId] = useState<number | null>(null);
   if (!__DEV__) return <Redirect href="/" />;
 
   const today = new Date();
@@ -28,8 +27,7 @@ export default function DesignPreview() {
     Intl.DateTimeFormat().resolvedOptions().timeZone,
     today,
   );
-  const people =
-    circleId === null ? samplePeople : samplePeople.filter((p) => p.circleId === circleId);
+  const people = samplePeople;
 
   return (
     <Screen variant="stack">
@@ -44,7 +42,7 @@ export default function DesignPreview() {
 
       <FormSection label="Colours">
         <View style={styles.swatches}>
-          {[...Object.values(colours), ...Object.values(circleColours)].map((value, i) => (
+          {[...Object.values(colours), ...CIRCLE_PALETTE.flatMap((entry) => [entry.colour, entry.tint])].map((value, i) => (
             <View key={`${value}-${i}`} style={[styles.swatch, { backgroundColor: value }]} />
           ))}
         </View>
@@ -59,13 +57,8 @@ export default function DesignPreview() {
         <Button label="Saving" loading />
       </FormSection>
 
-      <FormSection label="Circle filter (sample)">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pills}>
-          <Pill label="All" isSelected={circleId === null} onPress={() => setCircleId(null)} />
-          {sampleCircles.map((c) => (
-            <Pill key={c.id} label={c.name} colour={c.colour} isSelected={circleId === c.id} onPress={() => setCircleId(c.id)} />
-          ))}
-        </ScrollView>
+      <FormSection label="Calendar markers (sample)">
+        <MonthCalendar people={people} circles={sampleCircles} today={today} onSelectDay={() => {}} />
       </FormSection>
 
       <FormSection label="Birthdays (sample) · tap to open">
@@ -78,7 +71,7 @@ export default function DesignPreview() {
             <BirthdayRow
               person={person}
               circle={getCircleForPerson(person, sampleCircles)}
-              occurrenceYear={getNextBirthdayDate(person, today).getFullYear()}
+              date={getNextBirthdayDate(person, today)}
             />
             <ChevronRightIcon colour={colours.muted} />
           </PressableCard>
@@ -115,5 +108,4 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colours.border,
   },
-  pills: { gap: space.sm },
 });

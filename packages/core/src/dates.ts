@@ -90,6 +90,10 @@ export const formatDayMonth = (date: Date) =>
 export const formatLongDate = (date: Date) =>
   `${getWeekdayName(date)} ${formatDayMonth(date)}`;
 
+// "Fri 11 Dec"
+export const formatShortDate = (date: Date) =>
+  `${getWeekdayName(date).slice(0, 3)} ${date.getDate()} ${monthNames[date.getMonth()].slice(0, 3)}`;
+
 // "2026-12-09" for a local-midnight Date (the inverse of parseIsoDate).
 export const toIsoDate = (date: Date): IsoDate =>
   [

@@ -1,5 +1,6 @@
 import { getUpcomingBirthdays } from "@confetti/core/birthdays";
 import type { Circle, Person } from "@confetti/core/types";
+import type { BirthdayDetail } from "@/components/birthday/BirthdayRow";
 import { UpcomingBirthdayRow } from "@/components/birthday/UpcomingBirthdayRow";
 import { AppText } from "@/components/ui/AppText";
 import { useData } from "@/data/DataProvider";
@@ -9,11 +10,13 @@ export const PeopleList = ({
   people,
   circle,
   emptyMessage,
+  detail,
   beforeOpen,
 }: {
   people: Person[];
   circle: Circle | undefined;
   emptyMessage: string;
+  detail?: BirthdayDetail;
   beforeOpen?: () => void;
 }) => {
   const { today } = useData();
@@ -31,6 +34,7 @@ export const PeopleList = ({
       birthday={birthday}
       circle={circle}
       today={today}
+      detail={detail}
       beforeOpen={beforeOpen}
     />
   ));

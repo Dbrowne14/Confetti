@@ -1,62 +1,101 @@
 import { StyleSheet, View } from "react-native";
+import { getAgeTurning, isLeapDayMoved, LEAP_DAY_NOTE } from "@confetti/core/birthdays";
 import { compareColours } from "@confetti/core/colour";
-import { monthNames } from "@confetti/core/dates";
+import { formatShortDate, monthNames } from "@confetti/core/dates";
+import { UNCATEGORISED_COLOUR } from "@confetti/core/palette";
+import { getFullName, splitMatches } from "@confetti/core/search";
 import { onColourText } from "@confetti/core/tokens";
 import type { Circle, Person } from "@confetti/core/types";
 import { AppText } from "@/components/ui/AppText";
 import { colours, fontFamily, radius, space } from "@/theme";
 
-const UNCATEGORISED_COLOUR = "#d3d3d3"; // the web's "lightgray"
-
-// Month/day disc in the person's circle colour.
+// Month/day disc in the person's circle colour, for the day it's celebrated
+// (`date`): a 29 February birthday shows 28 in non-leap years.
 export const BirthdayBadge = ({
-  person,
+  date,
   circle,
   size = 48,
 }: {
-  person: Person;
+  date: Date;
   circle: Circle | undefined;
   size?: number;
 }) => {
-  const background = circle?.colour ?? UNCATEGORISED_COLOUR;
-  const text = onColourText[compareColours(background)];
+  const background = circle?.colour ?? UNCATEGORISED_COLOUR.disc;
+  const text = circle ? onColourText[compareColours(background)] : colours.ink;
+  const scale = size / 48;
   return (
     <View
       style={[styles.badge, { width: size, height: size, backgroundColor: background }]}
       accessible={false}
     >
-      <AppText style={[styles.month, { color: text }]} maxFontSizeMultiplier={1.2}>
-        {monthNames[person.birthMonth - 1].slice(0, 3)}
+      <AppText
+        style={[styles.month, { color: text, fontSize: 9 * scale, lineHeight: 10 * scale }]}
+        maxFontSizeMultiplier={1.2}
+      >
+        {monthNames[date.getMonth()].slice(0, 3)}
       </AppText>
-      <AppText style={[styles.day, { color: text }]} maxFontSizeMultiplier={1.2}>
-        {person.birthDay}
+      <AppText
+        style={[styles.day, { color: text, fontSize: 18 * scale, lineHeight: 20 * scale }]}
+        maxFontSizeMultiplier={1.2}
+      >
+        {date.getDate()}
       </AppText>
     </View>
   );
 };
 
-// Badge, name and "Circle · turns 31", as the web's BirthdayRow.
+// What the line under the name says:
+// - "circle-age": "family · turns 78" (Upcoming, search, day sheet)
+// - "circle-date": "Uncategorised · Fri 11 Dec" (Next up)
+// - "age": "turns 78", or the date without a birth year (a circle's own list)
+// A moved leap-day birthday always says "Born 29 Feb · celebrating 28th".
+export type BirthdayDetail = "circle-age" | "circle-date" | "age";
+
+const getDetail = (person: Person, circle: Circle | undefined, date: Date, detail: BirthdayDetail) => {
+  if (isLeapDayMoved(person, date)) return LEAP_DAY_NOTE;
+  const circleName = circle?.name ?? "Uncategorised";
+  const age = getAgeTurning(person.birthYear, date.getFullYear());
+  const turns = age === null ? null : `turns ${age}`;
+  if (detail === "circle-date") return `${circleName} · ${formatShortDate(date)}`;
+  if (detail === "age") return turns ?? formatShortDate(date);
+  return turns ? `${circleName} · ${turns}` : circleName;
+};
+
+// Disc, name and detail line. `highlight` marks the characters matching a
+// search in coral bold.
 export const BirthdayRow = ({
   person,
   circle,
-  occurrenceYear,
+  date,
+  detail = "circle-age",
+  highlight,
 }: {
   person: Person;
   circle: Circle | undefined;
-  occurrenceYear: number;
+  date: Date;
+  detail?: BirthdayDetail;
+  highlight?: string;
 }) => {
-  const name = [person.firstName, person.surname].filter(Boolean).join(" ");
-  const age = person.birthYear === null ? null : occurrenceYear - person.birthYear;
+  const name = getFullName(person);
   return (
     <View style={styles.row}>
-      <BirthdayBadge person={person} circle={circle} />
+      <BirthdayBadge date={date} circle={circle} />
       <View style={styles.text}>
-        <AppText variant="bodyStrong" numberOfLines={1}>
-          {name}
+        <AppText style={styles.name} numberOfLines={1}>
+          {highlight
+            ? splitMatches(name, highlight).map((run, index) =>
+                run.match ? (
+                  <AppText key={index} style={[styles.name, styles.match]}>
+                    {run.text}
+                  </AppText>
+                ) : (
+                  run.text
+                ),
+              )
+            : name}
         </AppText>
         <AppText variant="small" tone="muted" numberOfLines={1}>
-          {circle?.name ?? "Uncategorised"}
-          {age === null ? "" : ` · turns ${age}`}
+          {getDetail(person, circle, date, detail)}
         </AppText>
       </View>
     </View>
@@ -65,20 +104,17 @@ export const BirthdayRow = ({
 
 const styles = StyleSheet.create({
   row: { flex: 1, flexDirection: "row", alignItems: "center", gap: space.md },
-  text: { flex: 1, minWidth: 0 },
+  text: { flex: 1, minWidth: 0, gap: 1 },
+  name: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 21, color: colours.ink },
+  match: { color: colours.coral },
   badge: { borderRadius: radius.full, alignItems: "center", justifyContent: "center" },
   month: {
     fontFamily: fontFamily.semibold,
-    fontSize: 9,
-    lineHeight: 10,
     letterSpacing: 1.1,
     textTransform: "uppercase",
   },
   day: {
     fontFamily: fontFamily.semibold,
-    fontSize: 18,
-    lineHeight: 20,
     fontVariant: ["tabular-nums"],
-    color: colours.ink,
   },
 });

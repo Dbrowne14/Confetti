@@ -10,6 +10,7 @@ import { Geist_400Regular } from "@expo-google-fonts/geist/400Regular";
 import { Geist_500Medium } from "@expo-google-fonts/geist/500Medium";
 import { Geist_600SemiBold } from "@expo-google-fonts/geist/600SemiBold";
 import { Geist_700Bold } from "@expo-google-fonts/geist/700Bold";
+import { Geist_800ExtraBold } from "@expo-google-fonts/geist/800ExtraBold";
 import { AuthProvider, useAuth } from "@/auth/AuthProvider";
 import { DataProvider } from "@/data/DataProvider";
 import { PushSetup } from "@/notifications/PushSetup";
@@ -28,6 +29,7 @@ export default function RootLayout() {
     Geist_500Medium,
     Geist_600SemiBold,
     Geist_700Bold,
+    Geist_800ExtraBold,
   });
   const fontsReady = fontsLoaded || fontError !== null;
 
@@ -84,7 +86,8 @@ function RootStack({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="add-birthday" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="edit-birthday/[id]" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="circle/new" options={{ presentation: "modal", headerShown: false }} />
-        <Stack.Screen name="circle/[id]" options={{ presentation: "modal", headerShown: false }} />
+        <Stack.Screen name="circle/colour/[id]" options={{ presentation: "modal", headerShown: false }} />
+        <Stack.Screen name="circle/rename/[id]" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="reminder-time" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="account" options={{ presentation: "modal", headerShown: false }} />
         {/* Quick look at one day: a half-height native sheet that can expand. */}

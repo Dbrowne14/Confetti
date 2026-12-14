@@ -1,12 +1,12 @@
 // SAMPLE DATA for the dev-only design preview (src/app/design.tsx). Never
 // shown in the real screens; real data arrives with Phase 6.
-import { circleColours } from "@confetti/core/tokens";
+import { CIRCLE_PALETTE } from "@confetti/core/palette";
 import type { Circle, Person } from "@confetti/core/types";
 
 export const sampleCircles: Circle[] = [
-  { id: 1, name: "Family", description: null, colour: circleColours.purple },
-  { id: 2, name: "Chicago friends", description: null, colour: circleColours.blue },
-  { id: 3, name: "MBA friends", description: null, colour: circleColours.pink },
+  { id: 1, name: "Family", description: null, colour: CIRCLE_PALETTE[4].colour },
+  { id: 2, name: "Chicago friends", description: null, colour: CIRCLE_PALETTE[1].colour },
+  { id: 3, name: "MBA friends", description: null, colour: CIRCLE_PALETTE[0].colour },
 ];
 
 const person = (p: Partial<Person> & Pick<Person, "id" | "firstName">): Person => ({
