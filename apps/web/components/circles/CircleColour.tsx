@@ -1,14 +1,24 @@
 'use client'
 import { useState } from "react";
+import { getSharedColourNote } from "@confetti/core/addPeople";
 import { CIRCLE_PALETTE } from "@confetti/core/palette";
+import type { Circle } from "@confetti/core/types";
 import { FormSection } from "@/components/ui/FormSection";
 
 // The five circle colours as a radio group. `initialColour` is only read on
 // mount; the parent remounts this (via `key`) to show a different circle.
 // Undefined means no colour has been picked yet, so nothing is submitted and
-// the form asks for one.
-export const CircleColour = ({ initialColour }: { initialColour?: string }) => {
+// the form asks for one. With `circles` (a new circle), it notes when the
+// picked colour is already used: "Lavender is also used by Work."
+export const CircleColour = ({
+  initialColour,
+  circles,
+}: {
+  initialColour?: string;
+  circles?: Circle[];
+}) => {
   const [colour, setColour] = useState(initialColour ?? "");
+  const sharedNote = circles ? getSharedColourNote(colour, circles) : null;
   return (
     <FormSection label="Colour">
       <fieldset>
@@ -46,6 +56,11 @@ export const CircleColour = ({ initialColour }: { initialColour?: string }) => {
             );
           })}
         </div>
+        {sharedNote && (
+          <p aria-live="polite" className="mt-3 text-[13px] text-confetti-muted">
+            {sharedNote}
+          </p>
+        )}
       </fieldset>
     </FormSection>
   );

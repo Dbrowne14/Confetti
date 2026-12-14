@@ -365,6 +365,38 @@ Store notification preferences appropriately so that they remain consistent acro
 
 Obtain my approval before implementing the final notification architecture.
 
+## Phase 7.6 — Adding people to circles
+
+Follow-up to Phase 7.5 (owner request, 14 Dec 2026). Spec and source of truth
+for values: `docs/phase 7.5/confetti_add_to_circles.md`; visual reference:
+`docs/phase 7.5/Confetti Add People to Circles.pdf`. Phase 7.5 must be
+finished first (including the circle palette migration).
+
+Let people fill a circle from the circle itself, not only by editing each
+person:
+
+- "Add people" on the circle screen: an empty-circle state, and a coral
+  button beside the PEOPLE label
+- A choice sheet with exactly two options: "Add from your birthdays" and
+  "New birthday" (never the word "contacts")
+- A searchable tickable list: Uncategorised first, then other circles, then
+  "Already in {circle}" (ticked, disabled); "Moves from {circle}" warnings and
+  a footer summary; one batch write on confirm
+- A toast confirming who was added (no Undo for now)
+- New birthday opened with the circle preselected, returning to the circle
+- New circle in two steps: name and colour, then the tickable list (with
+  "Skip for now"), noting when a colour is already used
+
+The data model does not change: each person is in one circle or none, so
+adding someone from another circle moves them, and the UI says so first.
+
+Not in this phase: people in several circles, importing phone contacts, more
+than five circle colours. Undo on the toast and swipe to remove (spec items
+4 and 6) are deferred as possible future features, depending on user
+testing.
+
+Build on both web and mobile, with the existing fonts and colour tokens.
+
 ## Phase 8 — Production readiness
 
 Prepare both applications for use by real users.

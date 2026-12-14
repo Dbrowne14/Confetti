@@ -13,8 +13,19 @@ import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { addCircle } from "@/lib/actions/addCircle";
 import { useState, useTransition } from "react";
 import { Spinner } from "@/components/auth/Spinner";
+import type { Circle } from "@confetti/core/types";
 
-export const NewCircle = ({ closeCircle }: { closeCircle: () => void }) => {
+// New circle, step 1 of 2: name and colour. Once it's created, step 2 (the
+// "Add to {name}" list) replaces this in the drawer.
+export const NewCircle = ({
+  circles,
+  closeCircle,
+  onCreated,
+}: {
+  circles: Circle[];
+  closeCircle: () => void;
+  onCreated: (circleId: number) => void;
+}) => {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -29,7 +40,7 @@ export const NewCircle = ({ closeCircle }: { closeCircle: () => void }) => {
         setError(result.error);
         return;
       }
-      closeCircle();
+      onCreated(result.id);
     });
   };
   return (
@@ -37,10 +48,12 @@ export const NewCircle = ({ closeCircle }: { closeCircle: () => void }) => {
       <DrawerHeader onClose={closeCircle} closeLabel="Close new circle" />
       <form className="flex min-h-0 flex-1 flex-col" onSubmit={handleSubmit}>
         <DrawerBody>
-          <DrawerTitle
-            title="New circle"
-            subtitle="Name it and give it a colour. You can add people once it's created."
-          />
+          <div className="flex flex-col gap-1">
+            <p className="text-[10px] font-semibold tracking-[0.12em] text-confetti-muted uppercase">
+              Step 1 of 2
+            </p>
+            <DrawerTitle title="Name and colour" />
+          </div>
           <FormSection label="Name">
             <label htmlFor="circle-name" className="sr-only">
               Circle name
@@ -59,7 +72,7 @@ export const NewCircle = ({ closeCircle }: { closeCircle: () => void }) => {
             />
             {error && <ErrorMessage message={error} />}
           </FormSection>
-          <CircleColour />
+          <CircleColour circles={circles} />
         </DrawerBody>
         <DrawerFooter>
           <button
@@ -73,7 +86,7 @@ export const NewCircle = ({ closeCircle }: { closeCircle: () => void }) => {
                 Creating…
               </>
             ) : (
-              "Create circle"
+              "Next: add people"
             )}
           </button>
         </DrawerFooter>

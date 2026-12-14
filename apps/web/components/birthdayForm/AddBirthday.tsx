@@ -15,7 +15,7 @@ import { addPerson } from "@/lib/actions/addPerson";
 import { Banner } from "@/components/auth/Banner";
 
 export const AddBirthday = ({ circles }: { circles: Circle[] }) => {
-  const { closeBirthdayForm, initialCircleId } = useBirthdayForm();
+  const { closeBirthdayForm, initialCircleId, notifyAdded } = useBirthdayForm();
   const [selectedCircleId, setSelectedCircleId] = useState<number | null>(
     initialCircleId,
   );
@@ -34,6 +34,11 @@ export const AddBirthday = ({ circles }: { circles: Circle[] }) => {
         return;
       }
       closeBirthdayForm();
+      const firstName = formData.get("firstName");
+      notifyAdded({
+        firstName: typeof firstName === "string" ? firstName : "",
+        circleId: selectedCircleId,
+      });
     });
   };
   return (

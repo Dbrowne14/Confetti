@@ -23,10 +23,14 @@ export const EditCircleForm = ({
   circle,
   people,
   closeCircle,
+  onPickPeople,
+  showToast,
 }: {
   circle: Circle;
   people: Person[];
   closeCircle: () => void;
+  onPickPeople: () => void;
+  showToast: (message: string) => void;
 }) => {
   const [error, setError] = useState<string | null>(null);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
@@ -78,7 +82,12 @@ export const EditCircleForm = ({
           </p>
         </div>
         <CircleColour initialColour={colour} key={id} />
-        <CirclePeople people={peopleInCircle} circle={circle} />
+        <CirclePeople
+          people={peopleInCircle}
+          circle={circle}
+          onPickPeople={onPickPeople}
+          showToast={showToast}
+        />
 
         <div className="mt-auto border-t border-confetti-border pt-5">
           <button

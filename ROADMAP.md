@@ -15,7 +15,8 @@ of each phase or milestone.
 | 5 — Mobile authentication | **Done** (10 Dec 2026) |
 | 6 — Mobile feature parity | **Done** (10 Dec 2026) |
 | 7 — Birthday reminders and notifications | **Done** (10 Dec 2026; iPhone push deferred) |
-| 7.5 — UI tweaks | **In progress** |
+| 7.5 — UI tweaks | **Done** (14 Dec 2026) |
+| 7.6 — Adding people to circles | **Done** (14 Dec 2026) |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
 | 10 — Public release | Not started |
@@ -202,7 +203,7 @@ Deferred (owner decision, 10 Dec 2026):
   build → test push (steps in `docs/notifications.md`). Not getting the
   account yet; email reminders cover it meanwhile.
 
-## Phase 7.5 — UI tweaks (in progress)
+## Phase 7.5 — UI tweaks (done)
 
 Mobile UI polish from the design review of 10 Dec 2026. Spec and visual
 reference: `docs/phase 7.5/phase_7.5_ai_workflow.md` and
@@ -213,7 +214,7 @@ brand colours on web and mobile; limit circle colours to the palette on both
 apps with a migration; keep Delete on the new circle screen; open search
 from a header button only (pull down stays refresh).
 
-Tweaks (built; owner testing pending):
+Tweaks (built and tested by the owner):
 - [x] 1. Tab bar: sand, rounded raised selected tab, tabs sized to labels, 60pt coral +
 - [x] 2. Blur behind the tab bar (iOS blur; Android shows the cream fade only) and list clearance
 - [x] 3. Status-bar fill with a 16pt fade
@@ -234,15 +235,57 @@ Tweaks (built; owner testing pending):
   also has arrows for mouse users and arrow keys); one person keeps the single card
 
 Owner steps:
-- [ ] Apply `supabase/migrations/20261212120000_circle_palette.sql` in the
-  SQL Editor (after merging; it rewrites non-palette circle colours to the
+- [x] Apply `supabase/migrations/20261212120000_circle_palette.sql` in the
+  SQL Editor (applied and verified 14 Dec 2026, after merging; it rewrites non-palette circle colours to the
   nearest palette colour and adds a CHECK)
-- [ ] Test on iPhone (and Android if available)
+- [x] Test on iPhone
 
 Not in this phase (from the handoff): Remembering mode (roadmap), hiding a
 circle (dropped), dark-mode markers, onboarding nudge to create circles, the
 app icon and favicon with the new mark, and the undecided review notes. The
 optional logo burst animation was not built.
+
+## Phase 7.6 — Adding people to circles (done)
+
+Follow-up to Phase 7.5 (owner request, 14 Dec 2026). Spec:
+`docs/phase 7.5/confetti_add_to_circles.md`; reference:
+`docs/phase 7.5/Confetti Add People to Circles.pdf`. Starts after Phase 7.5's
+circle palette migration. The data model is unchanged: one circle per person,
+so adding someone from another circle moves them.
+
+Built on web and mobile:
+- [x] 1. "Add people" on the circle screen (empty state; button by PEOPLE)
+- [x] 2. Choice sheet: "Add from your birthdays" / "New birthday"
+- [x] 3. Tickable list: search, sections, "Moves from…", footer summary, one batch write
+- [x] 4. Toast after adding ("3 people added to Uni"), without Undo
+- [x] 5. New birthday with the circle preselected, confirmed with a toast
+- [x] 7. New circle in two steps, with a shared-colour note
+
+How it's built: the list, its wording and the shared-colour note are in
+core (`packages/core/src/addPeople.ts`, tested). Saving is one update of
+`people.circle_id` for the ticked ids (web Server Action
+`movePeopleToCircle`, mobile `DataProvider.movePeopleToCircle`); the
+existing composite foreign key keeps people in their owner's circles. No
+migration. Mobile: a native sheet for the choice, a modal for the list
+(`circle/pick/[id]`, `step=new` for a new circle), a new toast. Web: the
+choice in a dialog, the list in the circle drawer, the existing toast.
+The mobile circle screen's list label is now "People" (was "Coming up"), as
+in the spec.
+
+Owner steps:
+- [x] Tested on web and iPhone (14 Dec 2026)
+
+Owner decisions (14 Dec 2026): build on web and mobile; keep the existing
+Geist/Fraunces fonts and existing colour tokens (no new colours).
+
+Not in this phase: people in several circles, phone contacts import, more
+than five circle colours.
+
+Possible future features, depending on user testing (owner, 14 Dec 2026):
+- Undo on the "added to circle" toast (spec item 4), restoring everyone's
+  previous circle
+- Swipe to remove a person from a circle (spec item 6), back to
+  Uncategorised, with an accessibility action
 
 ## Technical decisions
 
@@ -272,6 +315,7 @@ optional logo burst animation was not built.
 | Dec 2026 | ~~Mobile circle colours: 15 swatches plus a hex code field~~ Replaced in Phase 7.5 | |
 | Dec 2026 | Circle colours are one of five palette colours (`packages/core/src/palette.ts`) on web and mobile, enforced by validation and a CHECK; older colours display as the nearest by hue | Each colour has a tint for calendar day fills, and five stay distinct from each other and the neutral fill |
 | Dec 2026 | Next up carousel: core `getNextBirthdays` picks everyone on the soonest date; web uses CSS scroll-snap, mobile a snapping horizontal ScrollView; no carousel library | Shared, tested selection; native scrolling keeps vertical page scroll and swipe feel without a dependency |
+| Dec 2026 | Adding people to a circle moves them (one circle per person, unchanged); saved as one `update … where id in (…)`, no database function | No schema change; RLS and the composite circle foreign key already enforce ownership |
 | Dec 2026 | Calendar marker rules live in core (`getDayMarkers`), tested | One definition of fill, dots and count bubble; the web can adopt it later |
 | Dec 2026 | Circles tab has its own stack; circle screens open inside it | Tab bar stays visible with Circles selected, as designed |
 | Dec 2026 | Tab bar blur: expo-blur on iOS; Android shows the cream gradient only | Android blur needs a BlurTargetView around the content behind, which a tab bar can't reach across screens |

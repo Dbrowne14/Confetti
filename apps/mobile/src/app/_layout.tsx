@@ -15,6 +15,7 @@ import { AuthProvider, useAuth } from "@/auth/AuthProvider";
 import { DataProvider } from "@/data/DataProvider";
 import { PushSetup } from "@/notifications/PushSetup";
 import { AppText } from "@/components/ui/AppText";
+import { ToastProvider } from "@/components/ui/Toast";
 import { Button } from "@/components/ui/Button";
 import { colours, fontFamily, PAGE_PADDING, space } from "@/theme";
 
@@ -36,9 +37,11 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <DataProvider>
-        <StatusBar style="dark" />
-        <RootStack fontsReady={fontsReady} />
-        <PushSetup />
+        <ToastProvider>
+          <StatusBar style="dark" />
+          <RootStack fontsReady={fontsReady} />
+          <PushSetup />
+        </ToastProvider>
       </DataProvider>
     </AuthProvider>
   );
@@ -88,6 +91,19 @@ function RootStack({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="circle/new" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="circle/colour/[id]" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="circle/rename/[id]" options={{ presentation: "modal", headerShown: false }} />
+        <Stack.Screen name="circle/pick/[id]" options={{ presentation: "modal", headerShown: false }} />
+        {/* "Add people": a short sheet with the two ways to add. */}
+        <Stack.Screen
+          name="circle/add-people/[id]"
+          options={{
+            presentation: "formSheet",
+            headerShown: false,
+            sheetAllowedDetents: "fitToContents",
+            sheetGrabberVisible: true,
+            sheetCornerRadius: 32,
+            contentStyle: { backgroundColor: colours.surface },
+          }}
+        />
         <Stack.Screen name="reminder-time" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="account" options={{ presentation: "modal", headerShown: false }} />
         {/* Quick look at one day: a half-height native sheet that can expand. */}

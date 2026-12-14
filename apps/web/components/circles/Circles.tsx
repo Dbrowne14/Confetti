@@ -1,35 +1,38 @@
 "use client";
 
 import { AddCircleButton } from "./AddCircleButton";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { UncategorisedGroup } from "./UncategorisedGroup";
 import { EditCircle } from "./EditCircle";
 import { getSpecificCircle } from "@confetti/core/circles";
 import { NewCircle } from "./NewCircle";
 import { CircleCard } from "./CircleCard";
+import { AddPeoplePanel } from "./AddPeoplePanel";
 import { Person } from "@confetti/core/types";
 import { Circle } from "@confetti/core/types";
+import { Drawer } from "@/components/ui/Drawer";
+import { Toast } from "@/components/ui/Toast";
 
+// What the drawer shows: a circle, a new circle (step 1), or the "Add to
+// {circle}" list (also step 2 of a new circle).
+type Panel =
+  | { kind: "circle"; circleId: number }
+  | { kind: "new" }
+  | { kind: "pick"; circleId: number; isNewCircle: boolean }
+  | null;
 
-export const Circles =  ({people,circles}: {people:Person[], circles: Circle[]}) => {
-  // Open with an id → editing that circle; open with null → creating one.
-  const [isCircleOpen, setIsCircleOpen] = useState(false);
-  const [selectedCircleId, setSelectedCircleId] = useState<number | null>(null);
-  const closeCircle = () => {
-    setIsCircleOpen(false);
-  };
-  const openCircle = (circleId:number) => {
-    setIsCircleOpen(true);
-    setSelectedCircleId(circleId)
-  };
+export const Circles = ({ people, circles }: { people: Person[]; circles: Circle[] }) => {
+  const [panel, setPanel] = useState<Panel>(null);
+  const [toast, setToast] = useState<{ message: string; key: number } | null>(null);
+  const closePanel = () => setPanel(null);
+  const showToast = useCallback((message: string) => {
+    setToast({ message, key: Date.now() });
+  }, []);
+  const hideToast = useCallback(() => setToast(null), []);
 
-  
-  const selectedCircle = getSpecificCircle(selectedCircleId, circles)
-
-  const openNewCircle = () => {
-  setSelectedCircleId(null);
-  setIsCircleOpen(true);
-};
+  // A new circle appears in `circles` once the save has revalidated the page.
+  const panelCircle =
+    panel && panel.kind !== "new" ? getSpecificCircle(panel.circleId, circles) : undefined;
 
   return (
     <div className="flex w-full flex-col gap-6 sm:gap-8">
@@ -49,15 +52,49 @@ export const Circles =  ({people,circles}: {people:Person[], circles: Circle[]})
                 key={circle.id}
                 circle={circle}
                 people={people}
-                onOpen={() => openCircle(circle.id)}
+                onOpen={() => setPanel({ kind: "circle", circleId: circle.id })}
               />
             );
           })}
-          <AddCircleButton openNewCircle={openNewCircle}/>
+          <AddCircleButton openNewCircle={() => setPanel({ kind: "new" })} />
         </div>
         <UncategorisedGroup people={people} />
       </div>
-      {isCircleOpen && ( selectedCircle ?<EditCircle people ={people} closeCircle={closeCircle} circle={selectedCircle}/> : <NewCircle closeCircle={closeCircle}/>)}
+      {panel?.kind === "new" && (
+        <NewCircle
+          circles={circles}
+          closeCircle={closePanel}
+          onCreated={(circleId) => setPanel({ kind: "pick", circleId, isNewCircle: true })}
+        />
+      )}
+      {panel?.kind === "circle" && panelCircle && (
+        <EditCircle
+          people={people}
+          circle={panelCircle}
+          closeCircle={closePanel}
+          onPickPeople={() =>
+            setPanel({ kind: "pick", circleId: panelCircle.id, isNewCircle: false })
+          }
+          showToast={showToast}
+        />
+      )}
+      {panel?.kind === "pick" && panelCircle && (
+        <Drawer
+          // Escape and the backdrop go back to the circle, as Cancel does.
+          closeDrawer={() => setPanel({ kind: "circle", circleId: panelCircle.id })}
+          ariaLabel={`Add to ${panelCircle.name}`}
+        >
+          <AddPeoplePanel
+            circle={panelCircle}
+            people={people}
+            circles={circles}
+            isNewCircle={panel.isNewCircle}
+            onDone={() => setPanel({ kind: "circle", circleId: panelCircle.id })}
+            onAdded={showToast}
+          />
+        </Drawer>
+      )}
+      {toast && <Toast key={toast.key} message={toast.message} onDone={hideToast} />}
     </div>
   );
 };
