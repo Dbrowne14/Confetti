@@ -326,8 +326,8 @@ Each box is ticked only when the step has actually been completed and
 checked.
 
 - [x] `nevermissaday.app` bought, through Vercel (14 Dec 2026)
-- [ ] Nameservers propagated (Vercel DNS answering for the domain)
-- [ ] `mail.nevermissaday.app` verified in Resend (7.7)
+- [x] Nameservers propagated (Vercel DNS answering for the domain)
+- [x] `mail.nevermissaday.app` verified in Resend, EU region (14 Dec 2026)
 - [ ] Supabase auth emails and reminder emails sent from it (7.7)
 - [ ] Web app served at `nevermissaday.app` (7.7)
 - [ ] Apple Developer Program enrolment approved (needed for 7.8)
@@ -346,11 +346,12 @@ All DNS records are added in Vercel: Dashboard → Domains →
 Owner steps (in order, guided one at a time; reference: `docs/auth-setup.md`
 → 4b and 4c):
 - [x] Buy `nevermissaday.app` (through Vercel, 14 Dec 2026).
-- [ ] Wait for nameserver propagation.
-- [ ] Resend → Domains → add `mail.nevermissaday.app`; add the records it
+- [x] Wait for nameserver propagation.
+- [x] Resend → Domains → add `mail.nevermissaday.app`; add the records it
   lists in Vercel's DNS Records; wait for **Verified**. (The free plan
-  allows one domain.)
-- [ ] Resend → new API key with sending access, limited to that domain.
+  allows one domain.) Done with Resend's automatic setup, 14 Dec 2026.
+- [x] Resend → new API key `confetti-mail-nevermissaday`, sending access,
+  limited to that domain (kept in the owner's password manager).
 - [ ] Supabase → Auth → SMTP Settings: sender
   `hello@mail.nevermissaday.app` and the new key. Then delete the old test
   key in Resend.
