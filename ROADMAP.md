@@ -328,7 +328,9 @@ checked.
 - [x] `nevermissaday.app` bought, through Vercel (14 Dec 2026)
 - [x] Nameservers propagated (Vercel DNS answering for the domain)
 - [x] `mail.nevermissaday.app` verified in Resend, EU region (14 Dec 2026)
-- [ ] Supabase auth emails and reminder emails sent from it (7.7)
+- [x] Supabase auth emails sent from `hello@mail.nevermissaday.app`;
+  password reset to a non-Resend address arrived (14 Dec 2026)
+- [ ] Reminder emails sent from it (7.7)
 - [ ] Web app served at `nevermissaday.app` (7.7)
 - [ ] Apple Developer Program enrolment approved (needed for 7.8)
 - [ ] Bundle identifier `app.nevermissaday.confetti` registered (7.8)
@@ -352,9 +354,9 @@ Owner steps (in order, guided one at a time; reference: `docs/auth-setup.md`
   allows one domain.) Done with Resend's automatic setup, 14 Dec 2026.
 - [x] Resend → new API key `confetti-mail-nevermissaday`, sending access,
   limited to that domain (kept in the owner's password manager).
-- [ ] Supabase → Auth → SMTP Settings: sender
-  `hello@mail.nevermissaday.app` and the new key. Then delete the old test
-  key in Resend.
+- [x] Supabase → Auth → SMTP Settings: sender
+  `hello@mail.nevermissaday.app` and the new key; tested (14 Dec 2026).
+- [ ] Delete the old test key in Resend (after Vercel uses the new one).
 - [ ] Supabase → Auth → Rate Limits: raise the email limit to suit testing
   (Resend free plan: 100 emails a day, 3,000 a month, shared by auth and
   reminder emails).
