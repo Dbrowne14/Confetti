@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatAddPeopleButton,
+  formatAddPeopleDetail,
   formatMovesFrom,
   formatPeopleAdded,
   formatPersonAdded,
@@ -96,6 +97,11 @@ describe("add people wording", () => {
   });
   it("counts several people moving", () => {
     expect(getMoveSummary(rowsFor([3, 5]), uni)).toBe("2 people will move to Uni");
+  });
+  it("shows the birthday as entered, then the circle", () => {
+    const [uncategorised, fam] = getAddPeopleSections(people, circles, uni, "", today);
+    expect(uncategorised!.rows.map(formatAddPeopleDetail)).toEqual(["11 Dec", "29 Feb"]);
+    expect(formatAddPeopleDetail(fam!.rows[0]!)).toBe("1 Jan · family");
   });
   it("says where someone moves from", () => {
     expect(formatMovesFrom(family)).toBe("Moves from family");

@@ -12,16 +12,20 @@ import { getIsoDateInTimeZone, parseIsoDate } from "@confetti/core/dates";
 import {
   CIRCLE_GONE,
   CIRCLE_GONE_CHOOSE,
+  created,
   describeDatabaseError,
   DUPLICATE_CIRCLE,
   failed,
   GENERIC_ERROR,
+  NO_ONE_PICKED,
   OFFLINE_ERROR,
   PERSON_GONE,
   saved,
   SESSION_ENDED,
+  type CreatedResult,
   type SaveResult,
 } from "@confetti/core/errors";
+import { parsePersonIds } from "@confetti/core/addPeople";
 import {
   DEFAULT_REMINDER_SETTINGS,
   parseReminderOverrides,
@@ -66,9 +70,12 @@ type DataContextValue = {
   editPerson: (id: number, input: PersonInput) => Promise<SaveResult>;
   updateGiftNotes: (id: number, notes: string) => Promise<SaveResult>;
   deletePerson: (id: number) => Promise<SaveResult>;
-  addCircle: (input: CircleInput) => Promise<SaveResult>;
+  addCircle: (input: CircleInput) => Promise<CreatedResult>;
   editCircle: (id: number, input: CircleInput) => Promise<SaveResult>;
   deleteCircle: (id: number) => Promise<SaveResult>;
+  // Puts these people in the circle (moving them from any other), in one
+  // update.
+  movePeopleToCircle: (personIds: number[], circleId: number) => Promise<SaveResult>;
   // Reminder schedule, delivery time and channels (shared with the web).
   reminderSettings: ReminderSettings;
   saveReminderSettings: (settings: ReminderSettings) => Promise<SaveResult>;
@@ -293,8 +300,17 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
         if (!owner) return failed(SESSION_ENDED);
         const circle = parseCircleInput(input);
         if (!circle.ok) return failed(circle.error);
-        const { error } = await supabase.from("circles").insert({ user_id: owner, ...circle.data });
-        return afterSave(error ? describe("addCircle", error, { duplicate: DUPLICATE_CIRCLE }) : saved());
+        const { data, error } = await supabase
+          .from("circles")
+          .insert({ user_id: owner, ...circle.data })
+          .select("id")
+          .single();
+        if (error) {
+          const result = describe("addCircle", error, { duplicate: DUPLICATE_CIRCLE });
+          return failed(result.error ?? GENERIC_ERROR);
+        }
+        await afterSave(saved());
+        return created(data.id);
       },
 
       editCircle: async (id, input) => {
@@ -311,6 +327,22 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
           .select("id");
         if (error) return describe("editCircle", error, { duplicate: DUPLICATE_CIRCLE });
         return afterSave(data.length === 0 ? failed(CIRCLE_GONE) : saved());
+      },
+
+      movePeopleToCircle: async (personIds, circleId) => {
+        const owner = signedIn();
+        if (!isValidId(circleId)) return failed(CIRCLE_GONE);
+        const ids = parsePersonIds(personIds);
+        if (!ids) return failed(NO_ONE_PICKED);
+        if (!owner) return failed(SESSION_ENDED);
+        const { data, error } = await supabase
+          .from("people")
+          .update({ circle_id: circleId })
+          .in("id", ids)
+          .eq("user_id", owner)
+          .select("id");
+        if (error) return describe("movePeopleToCircle", error, { foreignKey: CIRCLE_GONE });
+        return afterSave(data.length === 0 ? failed(PERSON_GONE) : saved());
       },
 
       // The circle only: its people stay, as Uncategorised (the foreign key

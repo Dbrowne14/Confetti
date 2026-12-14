@@ -5,17 +5,19 @@ import { colours, fontFamily, MIN_TOUCH, radius, space } from "@/theme";
 import { AppText } from "./AppText";
 
 // A 44pt search field with a magnifier, a clear (×) button once there's
-// text, and a coral Cancel beside it.
+// text, and (when `onCancel` is given) a coral Cancel beside it.
 export const SearchField = ({
   value,
   onChangeText,
   onCancel,
   placeholder = "Search by name",
+  autoFocus = true,
 }: {
   value: string;
   onChangeText: (text: string) => void;
-  onCancel: () => void;
+  onCancel?: () => void;
   placeholder?: string;
+  autoFocus?: boolean;
 }) => {
   const [focused, setFocused] = useState(false);
   return (
@@ -28,7 +30,7 @@ export const SearchField = ({
           placeholder={placeholder}
           placeholderTextColor={colours.placeholder}
           accessibilityLabel="Search birthdays by name"
-          autoFocus
+          autoFocus={autoFocus}
           autoCorrect={false}
           autoCapitalize="none"
           returnKeyType="search"
@@ -50,16 +52,18 @@ export const SearchField = ({
           </Pressable>
         ) : null}
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Cancel search"
-        onPress={onCancel}
-        style={styles.cancel}
-      >
-        <AppText variant="bodyStrong" style={styles.cancelText}>
-          Cancel
-        </AppText>
-      </Pressable>
+      {onCancel ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cancel search"
+          onPress={onCancel}
+          style={styles.cancel}
+        >
+          <AppText variant="bodyStrong" style={styles.cancelText}>
+            Cancel
+          </AppText>
+        </Pressable>
+      ) : null}
     </View>
   );
 };

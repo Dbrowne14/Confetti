@@ -13,7 +13,7 @@ import { Screen } from "@/components/ui/Screen";
 import { SettingsGroup, SettingsRow } from "@/components/ui/Settings";
 import { useData } from "@/data/DataProvider";
 import { usePullToRefresh } from "@/data/usePullToRefresh";
-import { colours, MIN_TOUCH, radius, space } from "@/theme";
+import { colours, fontFamily, MIN_TOUCH, radius, space } from "@/theme";
 
 const formatNextIn = (days: number) =>
   days === 0 ? "next birthday today" : `next birthday in ${days} day${days === 1 ? "" : "s"}`;
@@ -42,6 +42,9 @@ export default function CircleScreen() {
     formatPeopleCount(members.length),
     ...(next ? [formatNextIn(getDaysUntil(next.date, today))] : []),
   ].join(" · ");
+
+  const addPeople = () =>
+    router.push({ pathname: "/circle/add-people/[id]", params: { id: circle.id } });
 
   const confirmDelete = () =>
     Alert.alert(
@@ -84,21 +87,41 @@ export default function CircleScreen() {
       </View>
 
       <View style={styles.section}>
-        <AppText variant="label" tone="muted" accessibilityRole="header">
-          Coming up
-        </AppText>
-        <PeopleList
-          people={members}
-          circle={circle}
-          detail="age"
-          emptyMessage="No one in this circle yet."
-        />
-        <Button
-          variant="dashed"
-          icon={<PlusIcon size={14} />}
-          label="Add someone to this circle"
-          onPress={() => router.push({ pathname: "/add-birthday", params: { circleId: circle.id } })}
-        />
+        <View style={styles.labelRow}>
+          <AppText variant="label" tone="muted" accessibilityRole="header">
+            People
+          </AppText>
+          {members.length > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Add people to ${circle.name}`}
+              onPress={addPeople}
+              hitSlop={{ top: 12, bottom: 12 }}
+              style={({ pressed }) => [styles.addLink, pressed && { opacity: 0.6 }]}
+            >
+              <PlusIcon size={12} colour={colours.coral} strokeWidth={2} />
+              <AppText style={styles.addLinkText}>Add people</AppText>
+            </Pressable>
+          ) : null}
+        </View>
+        {members.length > 0 ? (
+          <PeopleList people={members} circle={circle} detail="age" emptyMessage="" />
+        ) : (
+          <View style={styles.empty}>
+            <AppText style={styles.emptyTitle} accessibilityRole="header">
+              No one in {circle.name} yet
+            </AppText>
+            <AppText variant="small" tone="muted" style={styles.emptyText}>
+              Add people already in Confetti, or someone new.
+            </AppText>
+            <Button
+              label="Add people"
+              icon={<PlusIcon size={14} colour={colours.surface} strokeWidth={2} />}
+              fullWidth={false}
+              onPress={addPeople}
+            />
+          </View>
+        )}
       </View>
 
       <SettingsGroup label="Circle settings">
@@ -156,5 +179,30 @@ const styles = StyleSheet.create({
   dot: { width: 44, height: 44, borderRadius: radius.full },
   title: { flexShrink: 1 },
   section: { gap: space.sm },
+  labelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  addLink: {
+    minHeight: MIN_TOUCH,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+    marginVertical: -space.md,
+  },
+  addLinkText: { fontFamily: fontFamily.bold, fontSize: 14, lineHeight: 18, color: colours.coral },
+  empty: {
+    alignItems: "center",
+    gap: space.sm,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.xxl,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: "rgba(59,36,25,0.25)",
+  },
+  emptyTitle: { fontFamily: fontFamily.serif, fontSize: 22, lineHeight: 27, color: colours.ink, textAlign: "center" },
+  emptyText: { textAlign: "center", marginBottom: space.xs },
   swatch: { width: 16, height: 16, borderRadius: radius.full },
 });

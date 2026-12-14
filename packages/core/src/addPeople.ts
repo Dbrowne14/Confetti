@@ -3,6 +3,7 @@
 // so adding someone from another circle moves them.
 import { getUpcomingBirthdays, type UpcomingBirthday } from "./birthdays";
 import { formatPeopleCount } from "./circles";
+import { monthNames } from "./dates";
 import { toPaletteColour } from "./palette";
 import { isValidId } from "./validation/records";
 import { getFullName, matchesPerson } from "./search";
@@ -71,6 +72,14 @@ export const getAddPeopleSections = (
     });
   }
   return sections;
+};
+
+// The line under a name: their birthday as entered ("29 Feb", even when it's
+// celebrated on the 28th), then their circle: "1 Jan · family".
+export const formatAddPeopleDetail = ({ birthday, circle }: AddPeopleRow) => {
+  const { birthDay, birthMonth } = birthday.person;
+  const date = `${birthDay} ${monthNames[birthMonth - 1]?.slice(0, 3) ?? ""}`;
+  return circle ? `${date} · ${circle.name}` : date;
 };
 
 // "Moves from family" under a ticked person who is in another circle.

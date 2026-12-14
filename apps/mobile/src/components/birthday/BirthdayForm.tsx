@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Pressable, StyleSheet, View, type TextInputInstance } from "react-native";
 import { router } from "expo-router";
+import { formatPersonAdded } from "@confetti/core/addPeople";
 import { monthNames } from "@confetti/core/dates";
 import { LIMITS } from "@confetti/core/validation/records";
 import type { Circle, Person } from "@confetti/core/types";
@@ -12,6 +13,7 @@ import { FormSection } from "@/components/ui/FormSection";
 import { Pill } from "@/components/ui/Pill";
 import { Screen } from "@/components/ui/Screen";
 import { TextField } from "@/components/ui/TextField";
+import { useToast } from "@/components/ui/Toast";
 import { useData } from "@/data/DataProvider";
 import { colours, radius, space } from "@/theme";
 
@@ -34,12 +36,17 @@ type Defaults = {
 export const BirthdayForm = ({
   person,
   defaults = {},
+  announce = false,
 }: {
   // Editing this person; adding when undefined.
   person?: Person;
   defaults?: Defaults;
+  // After adding, confirm with a toast ("Sam added to Uni") when saved in a
+  // circle: used when opened from a circle's "Add people".
+  announce?: boolean;
 }) => {
   const { circles, addPerson, editPerson } = useData();
+  const { showToast } = useToast();
   const start: Defaults = person
     ? {
         firstName: person.firstName,
@@ -95,6 +102,8 @@ export const BirthdayForm = ({
       return;
     }
     router.back();
+    const savedCircle = circles.find((circle) => circle.id === circleId);
+    if (announce && !person && savedCircle) showToast(formatPersonAdded(firstName, savedCircle));
   };
 
   return (
