@@ -13,10 +13,12 @@ export const UpcomingBirthdayRow = ({
   birthday,
   circle,
   daysAway,
+  highlight,
 }: {
   birthday: UpcomingBirthday;
   circle: Circle | undefined;
   daysAway: number;
+  highlight?: string;
 }) => {
   const isSoon = daysAway < SOON_THRESHOLD_DAYS;
   const{openProfile} = useProfile();
@@ -27,6 +29,7 @@ export const UpcomingBirthdayRow = ({
         circle={circle}
         occurrenceYear={birthday.date.getFullYear()}
         size="compact"
+        highlight={highlight}
       />
       <span
         className={`shrink-0 rounded-md px-2 py-1 text-[11px] leading-none font-semibold tabular-nums ${

@@ -1,5 +1,6 @@
 "use client";
 
+import { sectionLabelClass } from "@/components/ui/sectionLabel";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Circle } from "@confetti/core/types";
 import type { Person } from "@confetti/core/types";
@@ -15,22 +16,16 @@ import { ArrowButton } from "@/components/ui/ArrowButton";
 type NextUpProps = {
   people: Person[];
   circles: Circle[];
-  hasAnyBirthdays: boolean;
-  circleId: number | null;
 };
 
-const labelClass =
-  "text-[9px] sm:text-[11px] font-semibold tracking-[0.16em] text-confetti-muted uppercase";
+const labelClass = sectionLabelClass;
 
 export const NextUp = ({
   people,
   circles,
-  hasAnyBirthdays,
-  circleId,
 }: NextUpProps) => {
   const today = useToday();
-  // Everyone on the soonest date. Empty when the current circle filter leaves
-  // nobody to show.
+  // Everyone on the soonest date. Empty when there are no birthdays yet.
   const next = getNextBirthdays(people, today);
   const first = next.at(0);
   return (
@@ -43,7 +38,7 @@ export const NextUp = ({
           {first ? (
             <NextBirthdayButton birthday={first} circles={circles} today={today} />
           ) : (
-            <NoBirthdays hasAnyBirthdays={hasAnyBirthdays} circleId={circleId} />
+            <NoBirthdays />
           )}
         </>
       )}

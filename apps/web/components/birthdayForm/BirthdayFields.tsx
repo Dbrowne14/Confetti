@@ -1,10 +1,12 @@
 "use client";
+import { useState } from "react";
 import { TextField } from "@/components/ui/TextField";
 import { fieldBase } from "@/components/ui/FormSection";
-import { monthNames } from "@confetti/core/dates";
+import { getDaysInMonth, monthNames } from "@confetti/core/dates";
 import { useBirthdayForm } from "./BirthdayFormProvider";
 
 const days = Array.from({ length: 31 }, (_, index) => index + 1);
+
 export const BirthdayFields = ({
   birthDayDefault,
   birthMonthDefault,
@@ -22,31 +24,11 @@ export const BirthdayFields = ({
       key={initialDate?.getTime() ?? "no-initial-date"}
     >
       <div className="flex gap-2">
-        <BirthdayField
-          label="Day"
-          name="day"
-          options={days}
-          className="w-16"
-          defaultValue={
-            initialDate
-              ? initialDate.getDate()
-              : birthDayDefault
-                ? birthDayDefault
-                : 0
+        <DayAndMonth
+          initialDay={initialDate?.getDate() ?? birthDayDefault ?? 1}
+          initialMonth={
+            initialDate ? initialDate.getMonth() + 1 : (birthMonthDefault ?? 1)
           }
-        />
-        <BirthdayField
-          label="Month"
-          name="month"
-          options={monthNames}
-          defaultValue={
-            initialDate
-              ? initialDate.getMonth() +1
-              : birthMonthDefault
-                ? birthMonthDefault
-                : 0
-          }
-          className="flex-1"
         />
         <TextField
           label="Year"
@@ -66,19 +48,67 @@ export const BirthdayFields = ({
   );
 };
 
-export type BirthdayFieldProps = {
+// Day and month selects. Once a month is chosen, days it doesn't have (30
+// and 31 February, 31 April) can't be picked, and a picked day that stops
+// existing moves to the month's last day. 29 February is always allowed
+// (leap-day birthdays), whatever the year.
+const DayAndMonth = ({
+  initialDay,
+  initialMonth,
+}: {
+  initialDay: number;
+  initialMonth: number;
+}) => {
+  const [day, setDay] = useState(initialDay);
+  const [month, setMonth] = useState(initialMonth);
+  const maxDay = getDaysInMonth(month);
+
+  const handleMonthChange = (value: number) => {
+    setMonth(value);
+    setDay((current) => Math.min(current, getDaysInMonth(value)));
+  };
+
+  return (
+    <>
+      <BirthdayField
+        label="Day"
+        name="day"
+        options={days}
+        isDisabled={(index) => index + 1 > maxDay}
+        value={day}
+        onChange={setDay}
+        className="w-16"
+      />
+      <BirthdayField
+        label="Month"
+        name="month"
+        options={monthNames}
+        value={month}
+        onChange={handleMonthChange}
+        className="flex-1"
+      />
+    </>
+  );
+};
+
+type BirthdayFieldProps = {
   label: string;
   name: string;
-  defaultValue?: number | string;
-  options?: number[] | string[];
+  options: readonly (number | string)[];
+  // Selected option, 1-based (option index + 1).
+  value: number;
+  onChange: (value: number) => void;
+  isDisabled?: (index: number) => boolean;
   className?: string;
 };
 
-export const BirthdayField = ({
+const BirthdayField = ({
   label,
   name,
   options,
-  defaultValue,
+  value,
+  onChange,
+  isDisabled,
   className = "",
 }: BirthdayFieldProps) => {
   return (
@@ -90,15 +120,18 @@ export const BirthdayField = ({
         id={name}
         name={name}
         className={`${fieldBase} h-10 cursor-pointer appearance-none`}
-        defaultValue={defaultValue}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
       >
-        {options?.map((option, index) => {
-          return (
-            <option key={option} value={index + 1}>
-              {option}
-            </option>
-          );
-        })}
+        {options.map((option, index) => (
+          <option
+            key={option}
+            value={index + 1}
+            disabled={isDisabled?.(index)}
+          >
+            {option}
+          </option>
+        ))}
       </select>
     </div>
   );

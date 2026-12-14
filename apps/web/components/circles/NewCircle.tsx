@@ -1,4 +1,5 @@
 "use client";
+import { sectionLabelClass } from "@/components/ui/sectionLabel";
 import { FormSection, fieldBase } from "@/components/ui/FormSection";
 import { CircleColour } from "./CircleColour";
 import {
@@ -49,7 +50,7 @@ export const NewCircle = ({
       <form className="flex min-h-0 flex-1 flex-col" onSubmit={handleSubmit}>
         <DrawerBody>
           <div className="flex flex-col gap-1">
-            <p className="text-[10px] font-semibold tracking-[0.12em] text-confetti-muted uppercase">
+            <p className={sectionLabelClass}>
               Step 1 of 2
             </p>
             <DrawerTitle title="Name and colour" />
