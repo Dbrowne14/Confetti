@@ -10,6 +10,7 @@ import { weekdayLabels } from "@confetti/core/calendar";
 import {
   getBirthdaysForDate,
   getCalendarWeeks,
+  getDayMarkers,
   isSameDay,
 } from "@confetti/core/calendar";
 
@@ -46,7 +47,7 @@ export const MonthCalendar = ({
     setVisibleMonth(new Date(year, month - 1, 1));
   const handleNextMonth = () => setVisibleMonth(new Date(year, month + 1, 1));
 
-  const weeks = getCalendarWeeks(year, month);
+  const weeks = getCalendarWeeks(year, month, { fixedWeeks: true });
 
   return (
     <div className="w-full max-w-180 self-start rounded-3xl bg-confetti-surface p-4 sm:p-5">
@@ -81,8 +82,8 @@ export const MonthCalendar = ({
         ))}
       </div>
 
-      {/* Only render the weeks the month needs, so the card hugs its content. */}
-      <div className="grid auto-rows-12 grid-cols-7 gap-1 sm:auto-rows-16 lg:auto-rows-19">
+      {/* Always six weeks, so the card never changes height between months. */}
+      <div className="grid auto-rows-12 grid-cols-7 gap-x-1 gap-y-2.5 sm:auto-rows-16 lg:auto-rows-19">
         {weeks.flat().map((date) => (
           <CalendarDay
             key={date.getTime()}
@@ -90,8 +91,7 @@ export const MonthCalendar = ({
             isCurrentMonth={date.getMonth() === month}
             isToday={isSameDay(date, today)}
             isSelected={selectedDay !== null && isSameDay(date, selectedDay)}
-            birthdays={getBirthdaysForDate(people, date)}
-            circles={circles}
+            markers={getDayMarkers(getBirthdaysForDate(people, date), circles)}
             onSelect={onSelectDay}
           />
         ))}

@@ -17,7 +17,8 @@ of each phase or milestone.
 | 7 — Birthday reminders and notifications | **Done** (10 Dec 2026; iPhone push deferred) |
 | 7.5 — UI tweaks | **Done** (14 Dec 2026) |
 | 7.6 — Adding people to circles | **Done** (14 Dec 2026) |
-| 7.7 — Own domain and email sending | **In progress** (email and web app moved; mobile and multi-user testing left) |
+| 7.6b — Web catch-up (Phase 7.5 changes on the web) | **In review** |
+| 7.7 — Own domain and email sending | **In progress** (email, web app and mobile moved and tested; a new-user sign-up test left) |
 | 7.8 — Native iOS builds, push and TestFlight | Not started (not yet enrolled with Apple; after 7.7) |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
@@ -289,6 +290,32 @@ Possible future features, depending on user testing (owner, 14 Dec 2026):
 - Swipe to remove a person from a circle (spec item 6), back to
   Uncategorised, with an accessibility action
 
+## Phase 7.6b — Web catch-up (in review)
+
+Phase 7.5 was a mobile-only polish pass; this brings the web app in line
+with it (owner request, 14 Dec 2026). Same rules and logic from
+`@confetti/core`; no new dependencies, no database changes.
+
+- [x] Logo: the "burst from the square" mark next to the wordmark, its
+  square resting on the text baseline (`ConfettiBrand`). Favicon unchanged
+  (still needs a drawing pass, as on mobile).
+- [x] Calendar day markers: tint fill, ringed dots for 1–3 people, a count
+  bubble for 4+, solid outline for today, dashed for the selected day,
+  next-month days faded (`getDayMarkers`, `formatDayLabel`).
+- [x] Calendar always shows six weeks, so the card keeps its height.
+- [x] 29 February birthdays show 28 Feb in non-leap years with "Born 29 Feb ·
+  celebrating 28th" (`BirthdayRow`).
+- [x] Search on Upcoming: always-visible field, "{n} people", matched
+  letters in coral bold, Cancel and Escape clear it.
+- [x] Circle filter removed from Calendar and Upcoming (owner decision:
+  match mobile; browse by circle on Circles, find people with search).
+- [x] Add/edit birthday: days a month doesn't have are disabled and a picked
+  day is clamped when the month changes; 29 Feb always allowed.
+- [x] Uncategorised discs use the palette beige; section labels share one
+  style (11px, bold, 0.14em).
+
+Not carried over (mobile-only): floating tab bar and blur, status-bar fill,
+pull-to-refresh.
 ## Plan update (14 Dec 2026): domain and Apple Developer Programme
 
 Owner decisions after the Next up carousel review:

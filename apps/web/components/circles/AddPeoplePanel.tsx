@@ -1,5 +1,6 @@
 "use client";
 
+import { sectionLabelClass } from "@/components/ui/sectionLabel";
 import { useState, useTransition } from "react";
 import {
   formatAddPeopleButton,
@@ -125,7 +126,7 @@ export const AddPeoplePanel = ({
         )}
         {sections.map((section) => (
           <section key={section.key} className="flex flex-col">
-            <h3 className="text-[10px] font-semibold tracking-[0.12em] text-confetti-muted uppercase">
+            <h3 className={sectionLabelClass}>
               {section.label}
             </h3>
             <ul>

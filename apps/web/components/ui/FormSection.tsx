@@ -1,3 +1,4 @@
+import { sectionLabelClass } from "@/components/ui/sectionLabel";
 import { ReactNode } from "react";
 
 export const fieldBase =
@@ -14,7 +15,7 @@ export const FormSection = ({
   children: ReactNode;
 }) => {
   const heading = (
-    <h3 className="text-[10px] font-semibold tracking-[0.12em] text-confetti-muted uppercase">
+    <h3 className={sectionLabelClass}>
       {label}
     </h3>
   );
