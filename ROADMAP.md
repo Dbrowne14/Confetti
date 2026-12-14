@@ -335,7 +335,8 @@ checked.
 - [x] Web app served at `nevermissaday.app`, `www` redirecting to it;
   Supabase Site URL switched; password reset tested on it (14 Dec 2026)
 - [x] Mobile `EXPO_PUBLIC_WEB_URL` set to `https://nevermissaday.app`
-  (local `.env` and `.env.example`)
+  (local `.env` and `.env.example`); mobile password reset by
+  emailed code tested (14 Dec 2026)
 - [ ] Apple Developer Program enrolment approved (needed for 7.8)
 - [ ] Bundle identifier `app.nevermissaday.confetti` registered (7.8)
 
