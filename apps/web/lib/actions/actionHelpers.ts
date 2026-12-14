@@ -4,13 +4,19 @@ import type { PostgrestError } from "@supabase/supabase-js";
 import { createClient } from "../supabase/server";
 
 import type { ActionResult } from "./actionResult";
-import { describeDatabaseError, GENERIC_ERROR } from "@confetti/core/errors";
+import {
+  describeDatabaseError,
+  GENERIC_ERROR,
+  type CreatedResult,
+  type SaveFailure,
+} from "@confetti/core/errors";
 
 // Messages are shared with the mobile app (@confetti/core/errors).
 export {
   CIRCLE_GONE,
   DUPLICATE_CIRCLE,
   GENERIC_ERROR,
+  NO_ONE_PICKED,
   PERSON_GONE,
   SESSION_ENDED,
 } from "@confetti/core/errors";
@@ -21,7 +27,13 @@ export const ok = (): ActionResult => {
   return { success: true, error: null };
 };
 
-export const failed = (error: string): ActionResult => ({ success: false, error });
+// Success with the new row's id (a new circle, before its "add people" step).
+export const created = (id: number): CreatedResult => {
+  revalidatePath("/", "layout");
+  return { success: true, error: null, id };
+};
+
+export const failed = (error: string): SaveFailure => ({ success: false, error });
 
 
 
@@ -40,7 +52,7 @@ export const databaseError = (
   action: string,
   error: PostgrestError,
   messages: { duplicate?: string; foreignKey?: string } = {},
-): ActionResult => {
+): SaveFailure => {
   const message = describeDatabaseError(error.code, messages);
   if (message) return failed(message);
   console.error(`${action} failed`, error.code, error.message);
