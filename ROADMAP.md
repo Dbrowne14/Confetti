@@ -16,7 +16,7 @@ of each phase or milestone.
 | 6 — Mobile feature parity | **Done** (10 Dec 2026) |
 | 7 — Birthday reminders and notifications | **Done** (10 Dec 2026; iPhone push deferred) |
 | 7.5 — UI tweaks | **Done** (14 Dec 2026) |
-| 7.6 — Adding people to circles | Not started |
+| 7.6 — Adding people to circles | **Built** (owner testing pending) |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
 | 10 — Public release | Not started |
@@ -245,7 +245,7 @@ circle (dropped), dark-mode markers, onboarding nudge to create circles, the
 app icon and favicon with the new mark, and the undecided review notes. The
 optional logo burst animation was not built.
 
-## Phase 7.6 — Adding people to circles (not started)
+## Phase 7.6 — Adding people to circles (built; owner testing pending)
 
 Follow-up to Phase 7.5 (owner request, 14 Dec 2026). Spec:
 `docs/phase 7.5/confetti_add_to_circles.md`; reference:
@@ -253,12 +253,27 @@ Follow-up to Phase 7.5 (owner request, 14 Dec 2026). Spec:
 circle palette migration. The data model is unchanged: one circle per person,
 so adding someone from another circle moves them.
 
-- [ ] 1. "Add people" on the circle screen (empty state; button by PEOPLE)
-- [ ] 2. Choice sheet: "Add from your birthdays" / "New birthday"
-- [ ] 3. Tickable list: search, sections, "Moves from…", footer summary, one batch write
-- [ ] 4. Toast after adding ("3 people added to Uni"), without Undo
-- [ ] 5. New birthday with the circle preselected
-- [ ] 7. New circle in two steps, with a shared-colour note
+Built on web and mobile:
+- [x] 1. "Add people" on the circle screen (empty state; button by PEOPLE)
+- [x] 2. Choice sheet: "Add from your birthdays" / "New birthday"
+- [x] 3. Tickable list: search, sections, "Moves from…", footer summary, one batch write
+- [x] 4. Toast after adding ("3 people added to Uni"), without Undo
+- [x] 5. New birthday with the circle preselected, confirmed with a toast
+- [x] 7. New circle in two steps, with a shared-colour note
+
+How it's built: the list, its wording and the shared-colour note are in
+core (`packages/core/src/addPeople.ts`, tested). Saving is one update of
+`people.circle_id` for the ticked ids (web Server Action
+`movePeopleToCircle`, mobile `DataProvider.movePeopleToCircle`); the
+existing composite foreign key keeps people in their owner's circles. No
+migration. Mobile: a native sheet for the choice, a modal for the list
+(`circle/pick/[id]`, `step=new` for a new circle), a new toast. Web: the
+choice in a dialog, the list in the circle drawer, the existing toast.
+The mobile circle screen's list label is now "People" (was "Coming up"), as
+in the spec.
+
+Owner steps:
+- [ ] Test on web (desktop and phone browser) and iPhone
 
 Owner decisions (14 Dec 2026): build on web and mobile; keep the existing
 Geist/Fraunces fonts and existing colour tokens (no new colours).
@@ -300,6 +315,7 @@ Possible future features, depending on user testing (owner, 14 Dec 2026):
 | Dec 2026 | ~~Mobile circle colours: 15 swatches plus a hex code field~~ Replaced in Phase 7.5 | |
 | Dec 2026 | Circle colours are one of five palette colours (`packages/core/src/palette.ts`) on web and mobile, enforced by validation and a CHECK; older colours display as the nearest by hue | Each colour has a tint for calendar day fills, and five stay distinct from each other and the neutral fill |
 | Dec 2026 | Next up carousel: core `getNextBirthdays` picks everyone on the soonest date; web uses CSS scroll-snap, mobile a snapping horizontal ScrollView; no carousel library | Shared, tested selection; native scrolling keeps vertical page scroll and swipe feel without a dependency |
+| Dec 2026 | Adding people to a circle moves them (one circle per person, unchanged); saved as one `update … where id in (…)`, no database function | No schema change; RLS and the composite circle foreign key already enforce ownership |
 | Dec 2026 | Calendar marker rules live in core (`getDayMarkers`), tested | One definition of fill, dots and count bubble; the web can adopt it later |
 | Dec 2026 | Circles tab has its own stack; circle screens open inside it | Tab bar stays visible with Circles selected, as designed |
 | Dec 2026 | Tab bar blur: expo-blur on iOS; Android shows the cream gradient only | Android blur needs a BlurTargetView around the content behind, which a tab bar can't reach across screens |
