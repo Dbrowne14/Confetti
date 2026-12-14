@@ -161,12 +161,18 @@ emails) until usage justifies an upgrade. Until it's verified, 4a stays in
 force.
 
 1. Resend → **Domains** → **Add domain** → `mail.nevermissaday.app` (pick
-   the region nearest your users). Resend lists the records to add: an MX
-   and a TXT (SPF) record for bounce handling, a TXT (DKIM) record, and an
-   optional TXT (DMARC) record.
-   In Vercel → **Domains** → `nevermissaday.app` → **DNS Records**, add each
-   one with **Add**:
-   - Type: as Resend shows (MX or TXT).
+   the region nearest your users). Resend can add the records to Vercel
+   itself (automatic setup); this was used on 14 Dec 2026, in the EU
+   (Ireland) region, and created:
+   - CNAME `send.mail` → `send.forge.rmta.net` (bounces and SPF)
+   - CNAME `rsend.mail` → `rsend-euw1.forge.rmta.net` (the same, EU region)
+   - TXT `resend._domainkey.mail` → the DKIM public key (`p=…`)
+   Check that every name ends in `.mail`: the automatic setup once added the
+   root domain instead, which had to be deleted and redone. A DMARC record
+   is optional (added later for deliverability). To add records by hand
+   instead, in Vercel → **Domains** → `nevermissaday.app` → **DNS Records**,
+   add each one with **Add**:
+   - Type: as Resend shows (CNAME, MX or TXT).
    - Name: the host Resend shows **without** `.nevermissaday.app` on the
      end (Vercel adds it). E.g. a Resend name of
      `resend._domainkey.mail.nevermissaday.app` is entered as
