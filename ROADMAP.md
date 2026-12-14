@@ -388,7 +388,7 @@ Testing milestone (owner, with Claude's checklist):
 - [ ] Sign up, verify, resend and reset password with at least two new
   addresses that aren't the Resend account's (web and mobile), and check
   they arrive outside spam.
-- [ ] A reminder email arrives from the new sender.
+- [x] A reminder email arrives from the new sender (14 Dec 2026).
 - [ ] Two or three real accounts: data stays separate between them (the
   multi-user part of Phase 9, brought forward).
 
