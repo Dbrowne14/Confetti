@@ -297,8 +297,11 @@ with it (owner request, 14 Dec 2026). Same rules and logic from
 `@confetti/core`; no new dependencies, no database changes.
 
 - [x] Logo: the "burst from the square" mark next to the wordmark, its
-  square resting on the text baseline (`ConfettiBrand`). Favicon unchanged
-  (still needs a drawing pass, as on mobile).
+  square resting on the text baseline (`ConfettiBrand`).
+- [x] Web app icon (owner request): the burst mark as the browser-tab icon
+  (`app/icon.svg`, with a 32px `favicon.ico` fallback) and the iPhone
+  home-screen icon (`app/apple-icon.tsx`, on the page colour). The mobile
+  app's own icon is unchanged until Phase 7.8/10.
 - [x] Calendar day markers: tint fill, ringed dots for 1–3 people, a count
   bubble for 4+, solid outline for today, dashed for the selected day,
   next-month days faded (`getDayMarkers`, `formatDayLabel`).
