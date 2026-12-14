@@ -16,7 +16,7 @@ of each phase or milestone.
 | 6 — Mobile feature parity | **Done** (10 Dec 2026) |
 | 7 — Birthday reminders and notifications | **Done** (10 Dec 2026; iPhone push deferred) |
 | 7.5 — UI tweaks | **Done** (14 Dec 2026) |
-| 7.6 — Adding people to circles | **Built** (owner testing pending) |
+| 7.6 — Adding people to circles | **Done** (14 Dec 2026) |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
 | 10 — Public release | Not started |
@@ -245,7 +245,7 @@ circle (dropped), dark-mode markers, onboarding nudge to create circles, the
 app icon and favicon with the new mark, and the undecided review notes. The
 optional logo burst animation was not built.
 
-## Phase 7.6 — Adding people to circles (built; owner testing pending)
+## Phase 7.6 — Adding people to circles (done)
 
 Follow-up to Phase 7.5 (owner request, 14 Dec 2026). Spec:
 `docs/phase 7.5/confetti_add_to_circles.md`; reference:
@@ -273,7 +273,7 @@ The mobile circle screen's list label is now "People" (was "Coming up"), as
 in the spec.
 
 Owner steps:
-- [ ] Test on web (desktop and phone browser) and iPhone
+- [x] Tested on web and iPhone (14 Dec 2026)
 
 Owner decisions (14 Dec 2026): build on web and mobile; keep the existing
 Geist/Fraunces fonts and existing colour tokens (no new colours).

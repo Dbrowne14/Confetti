@@ -27,6 +27,9 @@ The full roadmap is `docs/ai_workflow_instructions.md`; progress is tracked in
 18. Escalate significant blockers and architectural decisions to the owner.
 19. Handle routine technical implementation decisions independently.
 20. Keep the existing deployed web application functional throughout development.
+21. Pull requests and commit messages must not mention Claude, AI or AI
+    authorship anywhere: no `Co-Authored-By: Claude` trailer and no
+    "Generated with Claude Code" line.
 
 ## Working methodology (per phase)
 
