@@ -186,11 +186,12 @@ works on both.
 
 ## Not yet built
 
-- Opening email links directly in the app (universal links): needs a paid
-  Apple Developer account and a native build; codes cover it until then.
+- Opening email links directly in the app (universal links): needs the
+  Apple Developer account, a native build and the web app's final domain.
+  Scheduled for Phase 7.8; codes cover it until then.
 - Offline use: the app needs a connection; lists aren't cached between
   launches.
 - Push notifications: built (Phase 7, `docs/notifications.md`) but they
   can't arrive in Expo Go. They need an EAS development build, which on
-  iPhone needs a paid Apple Developer account. The iOS bundle identifier is
-  chosen then.
+  iPhone needs a paid Apple Developer account. Scheduled for Phase 7.8
+  (owner decision, 14 Dec 2026); the iOS bundle identifier is chosen then.

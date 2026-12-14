@@ -17,6 +17,8 @@ of each phase or milestone.
 | 7 — Birthday reminders and notifications | **Done** (10 Dec 2026; iPhone push deferred) |
 | 7.5 — UI tweaks | **Done** (14 Dec 2026) |
 | 7.6 — Adding people to circles | **Done** (14 Dec 2026) |
+| 7.7 — Own domain and email sending | Not started (needs the domain) |
+| 7.8 — Native iOS builds, push and TestFlight | Not started (needs Apple Developer membership; after 7.7) |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
 | 10 — Public release | Not started |
@@ -198,10 +200,10 @@ Owner steps (`docs/notifications.md` → "Setting it up"):
   scheduled. Calls to the endpoint return 200.
 - [x] Email reminder tested end to end (10 Dec 2026).
 
-Deferred (owner decision, 10 Dec 2026):
+Deferred (owner decision, 10 Dec 2026), now scheduled in Phase 7.8:
 - [ ] Push on iPhone: needs the Apple Developer account → EAS development
-  build → test push (steps in `docs/notifications.md`). Not getting the
-  account yet; email reminders cover it meanwhile.
+  build → test push (steps in `docs/notifications.md`). Email reminders
+  cover it meanwhile.
 
 ## Phase 7.5 — UI tweaks (done)
 
@@ -287,6 +289,127 @@ Possible future features, depending on user testing (owner, 14 Dec 2026):
 - Swipe to remove a person from a circle (spec item 6), back to
   Uncategorised, with an accessibility action
 
+## Plan update (14 Dec 2026): domain and Apple Developer Programme
+
+Owner decisions after the Next up carousel review:
+1. **Buy a domain now**, ahead of the mobile launch, to verify a sending
+   domain with Resend (staying on Resend's free plan).
+2. **Join the Apple Developer Program** (annual membership) for native iOS
+   builds, push, universal links, TestFlight and, later, the App Store.
+
+Effect on the plan: two setup phases, 7.7 and 7.8, come before Phase 8.
+The domain comes first because the iOS work depends on it: universal links
+need a web domain to host Apple's association file, and the iOS bundle
+identifier (permanent once the app is in App Store Connect) usually follows
+the domain. Phase 9 now builds on the TestFlight set-up from 7.8, and part
+of its multi-user testing moves into 7.7. App Store submission stays in
+Phase 10 and still needs the owner's explicit approval.
+
+Decisions needed from the owner before 7.7 and 7.8 start:
+- [ ] **Domain name**, and whether the **web app** moves to it as well as
+  email (recommended: the web app on the domain, e.g. the root or `app.`,
+  and email from a `mail.` subdomain). Universal links and branded email
+  links work best on the app's own domain; staying on
+  `confetti-rho-blue.vercel.app` also works but ties the iOS app to that
+  address.
+- [ ] **Apple enrolment type**: individual (fastest; your name is shown as
+  the seller on the App Store) or organisation (needs a legal entity and a
+  D-U-N-S number; can take weeks).
+- [ ] **iOS bundle identifier**, e.g. `com.<yourdomain>.confetti`. It can't
+  be changed once the app exists in App Store Connect.
+- [ ] **Android**: Google Play (one-off fee) stays deferred unless decided
+  otherwise; Android testing stays on Expo Go and emulators meanwhile.
+
+## Phase 7.7 — Own domain and email sending (not started)
+
+Goal: auth and reminder emails sent from Confetti's own verified domain, so
+any user can receive verification and password-reset emails. Mostly
+configuration; little or no code.
+
+Depends on: the domain being bought, and the domain decision above.
+
+Owner steps (in order; full steps in `docs/auth-setup.md` → 4b):
+- [ ] Buy the domain from a registrar that lets you edit DNS records.
+- [ ] Resend → Domains → add the sending subdomain (e.g. `mail.<domain>`),
+  add the SPF, DKIM and DMARC records it lists, wait for **Verified**.
+  (The free plan allows one domain.)
+- [ ] Resend → new API key with sending access, limited to that domain.
+- [ ] Supabase → Auth → SMTP Settings: sender `hello@mail.<domain>` (or
+  similar) and the new key. Then delete the old test key in Resend.
+- [ ] Supabase → Auth → Rate Limits: raise the email limit to suit testing
+  (Resend free plan: 100 emails a day, 3,000 a month, shared by auth and
+  reminder emails).
+- [ ] Vercel → env var `REMINDER_EMAIL_FROM` (e.g.
+  `Confetti <reminders@mail.<domain>>`) and, if separate, a domain-limited
+  `RESEND_API_KEY`. Redeploy.
+- [ ] If the web app moves to the domain: Vercel → Domains → add it; then
+  Supabase → Auth → URL Configuration: update **Site URL** and add the new
+  **Redirect URLs** (keep the old ones until everything is switched).
+
+Claude:
+- [ ] Update docs and checklists for the new sender and URLs; check that no
+  code assumes `onboarding@resend.dev` or the `vercel.app` address.
+- [ ] Remove the "temporary email restrictions" notes once verified.
+
+Testing milestone (owner, with Claude's checklist):
+- [ ] Sign up, verify, resend and reset password with at least two new
+  addresses that aren't the Resend account's (web and mobile), and check
+  they arrive outside spam.
+- [ ] A reminder email arrives from the new sender.
+- [ ] Two or three real accounts: data stays separate between them (the
+  multi-user part of Phase 9, brought forward).
+
+## Phase 7.8 — Native iOS builds, push and TestFlight (not started)
+
+Goal: replace Expo Go with Confetti's own iOS builds, turn on push
+reminders, open email links straight in the app, and give testers the app
+through TestFlight.
+
+Depends on: Apple Developer membership being active; Phase 7.7 (the domain
+and, for universal links, the web app's final address).
+
+Owner steps:
+- [ ] Enrol in the Apple Developer Program and wait for approval (start
+  early: identity checks can take from a day to a couple of weeks).
+- [ ] App Store Connect: accept the agreements; create the app record with
+  the chosen bundle identifier.
+- [ ] Expo: create or use a free Expo account; run `eas login` when asked
+  (interactive, so typed by you: `! pnpm --filter @confetti/mobile exec
+  eas login`).
+- [ ] Register your iPhone for development builds (EAS walks through it)
+  and turn on Developer Mode on the phone.
+- [ ] Add internal TestFlight testers (people in your App Store Connect
+  team; no Apple review needed).
+
+Claude (each step proposed and approved first):
+- [ ] EAS set-up: `eas.json` profiles (development, preview, production),
+  bundle identifier and build number in the app config, project ID.
+- [ ] Development build on your iPhone; Expo Go is no longer needed day to
+  day (this also removes the dependency on Expo Go's SDK version).
+- [ ] Push reminders end to end (already built in Phase 7; needs only the
+  build and Apple's push key, which EAS creates).
+- [ ] Universal links: the web app serves
+  `/.well-known/apple-app-site-association`; the iOS app declares the
+  associated domain; verification and reset links open the app (the
+  emailed codes stay as the fallback). Needs Supabase Redirect URLs for
+  the app links.
+- [ ] Preview/production build uploaded to TestFlight for internal testing.
+
+Testing milestone:
+- [ ] The development build runs on your iPhone with the same features as
+  Expo Go.
+- [ ] A push reminder arrives at the set time, and tapping it opens the
+  person.
+- [ ] Tapping a verification or password-reset email link on the iPhone
+  opens the app.
+- [ ] A TestFlight build installs for an internal tester.
+- [ ] Re-test the known issue "frozen refresh spinner after a quick tab
+  switch" in the native build.
+
+Not in this phase: external TestFlight testers (need Apple's beta review
+and the privacy policy from Phase 8), App Store submission (Phase 10),
+Android builds.
+
 ## Technical decisions
 
 | Date | Decision | Why |
@@ -316,6 +439,8 @@ Possible future features, depending on user testing (owner, 14 Dec 2026):
 | Dec 2026 | Circle colours are one of five palette colours (`packages/core/src/palette.ts`) on web and mobile, enforced by validation and a CHECK; older colours display as the nearest by hue | Each colour has a tint for calendar day fills, and five stay distinct from each other and the neutral fill |
 | Dec 2026 | Next up carousel: core `getNextBirthdays` picks everyone on the soonest date; web uses CSS scroll-snap, mobile a snapping horizontal ScrollView; no carousel library | Shared, tested selection; native scrolling keeps vertical page scroll and swipe feel without a dependency |
 | Dec 2026 | Adding people to a circle moves them (one circle per person, unchanged); saved as one `update … where id in (…)`, no database function | No schema change; RLS and the composite circle foreign key already enforce ownership |
+| 14 Dec 2026 | Buy a domain before the mobile launch; verify it with Resend for auth and reminder emails; stay on Resend's free plan | Lifts the one-inbox email restriction so real users and multi-user testing work; branded sender; free plan is enough for an early project |
+| 14 Dec 2026 | Join the Apple Developer Program now | Native iOS builds, push reminders, universal links and TestFlight all need it; it unblocks Phase 7's deferred iPhone push |
 | Dec 2026 | Calendar marker rules live in core (`getDayMarkers`), tested | One definition of fill, dots and count bubble; the web can adopt it later |
 | Dec 2026 | Circles tab has its own stack; circle screens open inside it | Tab bar stays visible with Circles selected, as designed |
 | Dec 2026 | Tab bar blur: expo-blur on iOS; Android shows the cream gradient only | Android blur needs a BlurTargetView around the content behind, which a tab bar can't reach across screens |
@@ -333,9 +458,9 @@ Possible future features, depending on user testing (owner, 14 Dec 2026):
   correctly. Likely cause: iOS stops the spinner's closing animation when
   its tab is hidden. Three code-only fixes (ending it on return, swapping in
   a fresh RefreshControl) didn't help; revisit with the iOS Simulator
-  (needs Xcode) or in a real EAS build (Phase 8/9), as Expo Go may differ.
+  (needs Xcode) or in the native build in Phase 7.8, as Expo Go may differ.
 - Push reminders can't be received in Expo Go; they need the Apple Developer
-  account and an EAS build (email works meanwhile).
+  account and an EAS build (email works meanwhile). Scheduled: Phase 7.8.
 - "Today" is fixed when the page loads: a tab left open past midnight shows
   yesterday until the next navigation or save.
 - Web: the day picker in the birthday form always lists 1–31; impossible
@@ -349,7 +474,10 @@ Possible future features, depending on user testing (owner, 14 Dec 2026):
   regenerate when the tz database changes). If an engine can't format GMT
   offsets, labels show the city only.
 - Mobile: Expo Go on the App Store will move to SDK 59 when it is released;
-  the app must be upgraded then to keep opening in Expo Go.
+  the app must be upgraded then to keep opening in Expo Go. Phase 7.8's
+  development build removes this dependency.
+- Email: until Phase 7.7 verifies a domain, auth emails only reach the
+  Resend account's own address (`docs/auth-setup.md`).
 - Mobile: tab screens are placeholders until Phase 6; Add birthday only
   checks details. Tested on iPhone only; Android not yet tried on a device.
 - Mobile: if the app is closed between "Create account" and entering the

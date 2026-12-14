@@ -171,7 +171,7 @@ then merge, then the cron job.
    turn on Email, and add a birthday for tomorrow. Within 15 minutes of that
    time the email arrives, and `net._http_response` shows status 200.
 
-### Push on iPhone (later, with the Apple Developer account)
+### Push on iPhone (Phase 7.8, with the Apple Developer account)
 
 1. Join the Apple Developer Program.
 2. `pnpm --filter @confetti/mobile exec eas init` (creates the EAS project

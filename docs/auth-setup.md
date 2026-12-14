@@ -151,9 +151,11 @@ them later is configuration, not code.
    address, and confirm the email arrives (check spam: the shared
    `resend.dev` sender is more likely to be filtered).
 
-### 4b. Later: your own domain (configuration only)
+### 4b. Your own domain (Phase 7.7; configuration only)
 
-When the domain is bought:
+Owner decision (14 Dec 2026): a domain is being bought ahead of the mobile
+launch, staying on Resend's free plan (one domain, 100 emails a day, shared
+with reminder emails). When the domain is bought:
 
 1. Resend → **Domains** → add a sending subdomain (e.g. `mail.yourdomain.com`)
    → add the DNS records it shows (SPF, DKIM and the suggested DMARC) → wait
@@ -165,6 +167,8 @@ When the domain is bought:
    - Password: the new key
    Host, port, username and the templates stay as they are.
 4. Resend → delete the old `supabase-auth-test` key.
+   Also set `REMINDER_EMAIL_FROM` in Vercel (see `docs/notifications.md`)
+   so reminder emails use the new domain too.
 5. Supabase → **Rate Limits** → raise the email limit if needed.
 6. Send a sign-up and a reset email to an address that isn't the Resend
    account's, and check they arrive outside spam.

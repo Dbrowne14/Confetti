@@ -397,6 +397,44 @@ testing.
 
 Build on both web and mobile, with the existing fonts and colour tokens.
 
+## Phase 7.7 — Own domain and email sending
+
+Owner decision (14 Dec 2026): buy a domain now, ahead of the mobile launch,
+and stay on Resend's free plan.
+
+Verify a sending domain with Resend and switch Supabase Auth's SMTP sender
+and the reminder emails to it, so that:
+
+- Email verification and password recovery work for any new user
+- Authentication can be tested properly with several real accounts
+- Emails come from a branded Confetti address
+
+This is mostly configuration in Resend, Supabase, Vercel and DNS. Give me
+exact, ordered steps; update the docs; check nothing in the code assumes the
+test sender or the `vercel.app` address. If the web app moves to the new
+domain, include the Supabase Site URL and Redirect URL changes, and keep the
+old address working until the switch is complete.
+
+## Phase 7.8 — Native iOS builds, push and TestFlight
+
+Owner decision (14 Dec 2026): join the Apple Developer Program now.
+
+Depends on Phase 7.7 (universal links need the web app's final domain).
+
+Set up and test:
+
+- EAS builds (development, preview, production profiles) and the iOS bundle
+  identifier, agreed with me first
+- A development build on my iPhone, replacing Expo Go for day-to-day testing
+- Native push reminders end to end (built in Phase 7)
+- Universal links for verification and password-reset emails, with the
+  emailed codes kept as a fallback
+- Internal TestFlight distribution
+
+Give me clear steps for anything I must do (enrolment, App Store Connect,
+Expo account, device registration). External TestFlight testing and App
+Store submission are not part of this phase.
+
 ## Phase 8 — Production readiness
 
 Prepare both applications for use by real users.
@@ -422,7 +460,7 @@ Review and implement:
 
 Review the implications of storing personal information about users' friends and family, including birthdays and gift notes.
 
-Identify any privacy policy, terms of service and app store disclosure requirements.
+Identify any privacy policy, terms of service and app store disclosure requirements. The privacy policy and support pages can be hosted on the domain from Phase 7.7; they are needed before external TestFlight testing.
 
 Draft any required policies for my review rather than making unsupported legal compliance claims.
 
@@ -453,10 +491,15 @@ Run TypeScript checks, linting, tests and production builds.
 
 Prepare the mobile application for:
 
-- Expo development builds
+- Expo development builds (set up in Phase 7.8)
 - Internal testing
-- iOS TestFlight
-- Android internal testing
+- iOS TestFlight: internal testing is set up in Phase 7.8; add external
+  testers (Apple beta review, privacy policy URL)
+- Android internal testing (needs a Google Play developer account, not yet
+  decided)
+
+Multi-user authentication testing starts in Phase 7.7, once any address can
+receive auth emails.
 
 Provide clear instructions for anything that requires my manual involvement, including developer accounts, device permissions, certificates and external dashboard configuration.
 
