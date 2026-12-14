@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { resetPassword, ResetField } from "@/lib/actions/auth/resetPassword";
+import { logOut } from "@/lib/actions/auth/logOut";
 import { FormState } from "@/lib/actions/formState";
 import {
   getPasswordRules,
@@ -25,7 +26,10 @@ const validators = {
     validatePasswordConfirmation(v.password, v.confirmPassword),
 };
 
-// No back button: leaving abandons the reset.
+// No back button; "Cancel and log out" abandons the reset. Without it, a
+// browser that opened a reset link but had the password changed elsewhere
+// (another device or tab) stays held on this screen until the recovery
+// flag expires.
 export const ResetPasswordForm = () => {
   const [state, formAction, pending] = useActionState(resetPassword, initialState);
   const { values, bind, errorFor, validateAll } = useValidatedForm(
@@ -83,6 +87,14 @@ export const ResetPasswordForm = () => {
         <SubmitButton pending={pending} pendingLabel="Updating…" className="mt-1.5">
           Update password
         </SubmitButton>
+      </form>
+      <form action={logOut} className="mt-4 flex justify-center">
+        <button
+          type="submit"
+          className="min-h-11 cursor-pointer rounded-lg px-2 text-sm font-semibold text-confetti-muted underline decoration-confetti-muted/40 underline-offset-4 hover:text-confetti-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-confetti-ink"
+        >
+          Cancel and log out
+        </button>
       </form>
     </AuthScreen>
   );
