@@ -208,6 +208,15 @@ configuration only:
    Because Vercel hosts the DNS, it adds the records itself; wait until both
    show as valid. (`.app` domains are HTTPS-only; Vercel issues the
    certificate.)
+   **Check which one is primary.** Vercel's default makes `www` the main
+   address and redirects the root to it. It must be the other way round:
+   `nevermissaday.app` connected to Production, `www.nevermissaday.app`
+   redirecting (308) to it. Otherwise users end up on `www`, auth emails are
+   requested with `redirect_to=https://www.nevermissaday.app/auth/confirm`,
+   which isn't in Supabase's Redirect URLs, and Supabase falls back to the
+   Site URL: the link opens the home page, which sends you to Log in (seen
+   on 14 Dec 2026). Supabase → Logs → Auth shows the `redirect_to` of each
+   request.
 2. Supabase → **URL Configuration** (section 3):
    - Site URL: `https://nevermissaday.app`
    - Add the Redirect URL `https://nevermissaday.app/auth/confirm`. Keep the
