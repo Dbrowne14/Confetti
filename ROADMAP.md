@@ -17,7 +17,7 @@ of each phase or milestone.
 | 7 — Birthday reminders and notifications | **Done** (10 Dec 2026; iPhone push deferred) |
 | 7.5 — UI tweaks | **Done** (14 Dec 2026) |
 | 7.6 — Adding people to circles | **Done** (14 Dec 2026) |
-| 7.7 — Own domain and email sending | **In progress** (domain bought; waiting for nameserver propagation) |
+| 7.7 — Own domain and email sending | **In progress** (email and web app moved; mobile and multi-user testing left) |
 | 7.8 — Native iOS builds, push and TestFlight | Not started (not yet enrolled with Apple; after 7.7) |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
@@ -313,8 +313,8 @@ is tracked separately below and in Phases 7.7 and 7.8.
 | Decision | Agreed | Status |
 |---|---|---|
 | Domain | `nevermissaday.app`, bought through Vercel; Vercel is the registrar and DNS host | **Bought** (14 Dec 2026) |
-| Web app address | Moves to `nevermissaday.app` once bought (the current `confetti-rho-blue.vercel.app` keeps working during the switch) | Agreed; not started |
-| Email sending | Resend, verified sending subdomain `mail.nevermissaday.app` (e.g. `hello@mail.nevermissaday.app` for auth, `reminders@mail.nevermissaday.app` for reminders) | Agreed; not started |
+| Web app address | `nevermissaday.app` (`www` redirects to it; the old `confetti-rho-blue.vercel.app` still works) | **Done** (14 Dec 2026) |
+| Email sending | Resend, verified sending subdomain `mail.nevermissaday.app`: `hello@mail.nevermissaday.app` for auth, `reminders@mail.nevermissaday.app` for reminders | **Done** (14 Dec 2026) |
 | Resend plan | Free plan until usage justifies an upgrade | Agreed (current plan) |
 | Apple Developer Program | Annual membership, **individual** enrolment (assumed; final confirmation pending) | Agreed; **not yet enrolled** |
 | iOS bundle identifier | `app.nevermissaday.confetti` (subject to availability and final confirmation; permanent once the app exists in App Store Connect) | Agreed; not registered |
@@ -332,7 +332,10 @@ checked.
   password reset to a non-Resend address arrived (14 Dec 2026)
 - [x] Reminder emails sent from `reminders@mail.nevermissaday.app`;
   test reminder arrived (14 Dec 2026)
-- [ ] Web app served at `nevermissaday.app` (7.7)
+- [x] Web app served at `nevermissaday.app`, `www` redirecting to it;
+  Supabase Site URL switched; password reset tested on it (14 Dec 2026)
+- [x] Mobile `EXPO_PUBLIC_WEB_URL` set to `https://nevermissaday.app`
+  (local `.env` and `.env.example`)
 - [ ] Apple Developer Program enrolment approved (needed for 7.8)
 - [ ] Bundle identifier `app.nevermissaday.confetti` registered (7.8)
 
@@ -367,9 +370,10 @@ Owner steps (in order, guided one at a time; reference: `docs/auth-setup.md`
   `Confetti <reminders@mail.nevermissaday.app>` (added) and
   `RESEND_API_KEY` set to the domain-limited key; redeployed; test
   reminder arrived (14 Dec 2026).
-- [ ] Web app: Vercel → Project → Settings → Domains → add
-  `nevermissaday.app` (and `www` redirecting to it). Because Vercel hosts
-  the DNS, it creates the records itself; then Supabase →
+- [x] Web app: Vercel → Project → Settings → Domains → add
+  `nevermissaday.app` (and `www` redirecting to it; Vercel's default had
+  `www` as primary, which broke email links until swapped). Because Vercel
+  hosts the DNS, it creates the records itself; then Supabase →
   Auth → URL Configuration: **Site URL** `https://nevermissaday.app` and the
   new **Redirect URLs** (keep the `vercel.app` ones until everything is
   switched). Mobile: `EXPO_PUBLIC_WEB_URL` points at the new address.

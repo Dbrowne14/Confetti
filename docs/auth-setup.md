@@ -108,10 +108,13 @@ Dashboard → **Authentication**:
   - Secure password change: **on**
   - Email OTP expiration: **3600** seconds (the screens say links last 1 hour)
 - **URL Configuration**
-  - Site URL: `https://confetti-rho-blue.vercel.app`
+  - Site URL: `https://nevermissaday.app` (was the `vercel.app` address
+    until 14 Dec 2026; see 4c)
   - Redirect URLs (add all):
     - `http://localhost:3000/auth/confirm`
-    - `https://confetti-rho-blue.vercel.app/auth/confirm`
+    - `https://nevermissaday.app/auth/confirm`
+    - `https://confetti-rho-blue.vercel.app/auth/confirm` (old address, kept
+      while it still serves the app)
     - `https://*-<your-vercel-team>.vercel.app/auth/confirm` (preview deploys,
       optional)
 - **Rate Limits**: defaults are fine (60 s between signup/recovery emails per
@@ -200,8 +203,9 @@ site the request came from (`{{ .RedirectTo }}`), not from the email domain.
 
 ### 4c. The web app on `nevermissaday.app` (Phase 7.7)
 
-**Status: not done.** The web app moves to `https://nevermissaday.app`. Also
-configuration only:
+**Status: done (14 Dec 2026).** The web app is served at
+`https://nevermissaday.app`; `www` redirects to it; the old `vercel.app`
+address still works. Also configuration only:
 
 1. Vercel → the Confetti project → **Settings** → **Domains** → add
    `nevermissaday.app`, and `www.nevermissaday.app` set to redirect to it.

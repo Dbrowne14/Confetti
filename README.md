@@ -4,7 +4,7 @@ A birthday calendar: remember birthdays, organise people into circles, keep
 gift notes and (soon) get reminders. Web today; iOS and Android next, all on
 one Supabase backend.
 
-Live web app: https://confetti-rho-blue.vercel.app/
+Live web app: https://nevermissaday.app/ (also still at https://confetti-rho-blue.vercel.app/)
 
 ## Repository structure
 
