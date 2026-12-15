@@ -4,7 +4,6 @@
 import { getUpcomingBirthdays, type UpcomingBirthday } from "./birthdays";
 import { formatPeopleCount } from "./circles";
 import { monthNames } from "./dates";
-import { toPaletteColour } from "./palette";
 import { isValidId } from "./validation/records";
 import { getFullName, matchesPerson } from "./search";
 import type { Circle, Person } from "./types";
@@ -111,18 +110,6 @@ export const formatPeopleAdded = (count: number, circle: Circle) =>
 // The toast after a new birthday saved from a circle: "Sam added to Uni".
 export const formatPersonAdded = (firstName: string, circle: Circle) =>
   `${firstName.trim()} added to ${circle.name}`;
-
-// Under the colour swatches when creating a circle: "Lavender is also used
-// by Test For Web." or "… by 2 circles.", or null when the colour is free.
-export const getSharedColourNote = (colour: string, circles: Circle[]): string | null => {
-  if (!colour) return null;
-  const picked = toPaletteColour(colour);
-  const users = circles.filter((circle) => toPaletteColour(circle.colour).colour === picked.colour);
-  const [only] = users;
-  if (!only) return null;
-  const by = users.length === 1 ? only.name : `${users.length} circles`;
-  return `${picked.name} is also used by ${by}.`;
-};
 
 // Most people one "add" saves at once (far more than anyone's list).
 export const MAX_PEOPLE_PER_ADD = 1000;

@@ -3,10 +3,19 @@
 import { CIRCLE_PALETTE } from "@confetti/core/palette";
 import type { Circle, Person } from "@confetti/core/types";
 
+const sampleCircle = (id: number, name: string, index: number): Circle => ({
+  id,
+  name,
+  description: null,
+  colourKey: CIRCLE_PALETTE[index].key,
+  colour: CIRCLE_PALETTE[index].colour,
+  needsColour: false,
+});
+
 export const sampleCircles: Circle[] = [
-  { id: 1, name: "Family", description: null, colour: CIRCLE_PALETTE[4].colour },
-  { id: 2, name: "Chicago friends", description: null, colour: CIRCLE_PALETTE[1].colour },
-  { id: 3, name: "MBA friends", description: null, colour: CIRCLE_PALETTE[0].colour },
+  sampleCircle(1, "Family", 7),
+  sampleCircle(2, "Chicago friends", 6),
+  sampleCircle(3, "MBA friends", 0),
 ];
 
 const person = (p: Partial<Person> & Pick<Person, "id" | "firstName">): Person => ({

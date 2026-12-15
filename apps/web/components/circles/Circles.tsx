@@ -8,6 +8,8 @@ import { getSpecificCircle } from "@confetti/core/circles";
 import { NewCircle } from "./NewCircle";
 import { CircleCard } from "./CircleCard";
 import { AddPeoplePanel } from "./AddPeoplePanel";
+import { AllColoursUsed, ColourClashes } from "./ColourNotices";
+import { countFreeColours } from "@confetti/core/palette";
 import { Person } from "@confetti/core/types";
 import { Circle } from "@confetti/core/types";
 import { Drawer } from "@/components/ui/Drawer";
@@ -31,6 +33,8 @@ export const Circles = ({ people, circles }: { people: Person[]; circles: Circle
   const hideToast = useCallback(() => setToast(null), []);
 
   // A new circle appears in `circles` once the save has revalidated the page.
+  const freeColours = countFreeColours(circles);
+
   const panelCircle =
     panel && panel.kind !== "new" ? getSpecificCircle(panel.circleId, circles) : undefined;
 
@@ -56,8 +60,17 @@ export const Circles = ({ people, circles }: { people: Person[]; circles: Circle
               />
             );
           })}
-          <AddCircleButton openNewCircle={() => setPanel({ kind: "new" })} />
+          {freeColours > 0 ? (
+            <AddCircleButton openNewCircle={() => setPanel({ kind: "new" })} />
+          ) : (
+            <AllColoursUsed />
+          )}
         </div>
+        <ColourClashes
+          circles={circles}
+          freeColours={freeColours}
+          onChoose={(circleId) => setPanel({ kind: "circle", circleId })}
+        />
         <UncategorisedGroup people={people} />
       </div>
       {panel?.kind === "new" && (
@@ -71,6 +84,7 @@ export const Circles = ({ people, circles }: { people: Person[]; circles: Circle
         <EditCircle
           people={people}
           circle={panelCircle}
+          circles={circles}
           closeCircle={closePanel}
           onPickPeople={() =>
             setPanel({ kind: "pick", circleId: panelCircle.id, isNewCircle: false })

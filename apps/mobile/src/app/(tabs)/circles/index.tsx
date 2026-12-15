@@ -2,6 +2,8 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { filterPeopleByCircle, formatPeopleCount } from "@confetti/core/circles";
 import type { Circle, Person } from "@confetti/core/types";
+import { countFreeColours } from "@confetti/core/palette";
+import { AllColoursUsed, ColourClashes } from "@/components/circles/ColourNotices";
 import { PeopleInitials } from "@/components/circles/PeopleInitials";
 import { ChevronRightIcon, PlusIcon } from "@/components/icons/Icons";
 import { TabHeader } from "@/components/navigation/TabHeader";
@@ -17,6 +19,7 @@ import { colours, radius, space } from "@/theme";
 export default function CirclesScreen() {
   const { people, circles } = useData();
   const uncategorised = people.filter((person) => person.circleId === null);
+  const freeColours = countFreeColours(circles);
 
   return (
     <Screen refreshControl={usePullToRefresh()}>
@@ -29,15 +32,20 @@ export default function CirclesScreen() {
           {circles.map((circle) => (
             <CircleCard key={circle.id} circle={circle} people={filterPeopleByCircle(people, circle.id)} />
           ))}
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push("/circle/new")}
-            style={({ pressed }) => [styles.card, styles.newCard, pressed && styles.pressed]}
-          >
-            <PlusIcon size={16} />
-            <AppText variant="bodyStrong">New circle</AppText>
-          </Pressable>
+          {freeColours > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push("/circle/new")}
+              style={({ pressed }) => [styles.card, styles.newCard, pressed && styles.pressed]}
+            >
+              <PlusIcon size={16} />
+              <AppText variant="bodyStrong">New circle</AppText>
+            </Pressable>
+          ) : (
+            <AllColoursUsed />
+          )}
         </View>
+        <ColourClashes circles={circles} freeColours={freeColours} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Uncategorised, ${formatPeopleCount(uncategorised.length)} with no circle yet`}

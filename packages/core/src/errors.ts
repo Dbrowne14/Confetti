@@ -8,6 +8,15 @@ export const OFFLINE_ERROR = "Can’t reach Confetti. Check your internet connec
 export const PERSON_GONE = "That birthday no longer exists. Refresh and try again.";
 export const CIRCLE_GONE = "That circle no longer exists. Refresh and try again.";
 export const DUPLICATE_CIRCLE = "You already have a circle with this name.";
+// A colour clash the database caught (another device took the colour first):
+// the apps re-read circles and, when they can, name the circle instead.
+export const COLOUR_TAKEN = "That colour is already used by another circle. Pick another.";
+// The name of the unique index on (user_id, colour_key), Phase 7.9.
+export const COLOUR_UNIQUE_INDEX = "circles_user_colour_unique";
+
+// Which unique rule a 23505 broke, from Postgres' message or details.
+export const isColourClash = (error: { message?: string; details?: string | null } | null) =>
+  Boolean(error && `${error.message ?? ""} ${error.details ?? ""}`.includes(COLOUR_UNIQUE_INDEX));
 export const CIRCLE_GONE_CHOOSE = "That circle no longer exists. Choose another.";
 export const NO_ONE_PICKED = "Pick at least one person to add.";
 

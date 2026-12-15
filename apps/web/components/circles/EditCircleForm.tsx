@@ -21,12 +21,14 @@ import { editCircle } from "@/lib/actions/editCircle";
 
 export const EditCircleForm = ({
   circle,
+  circles,
   people,
   closeCircle,
   onPickPeople,
   showToast,
 }: {
   circle: Circle;
+  circles: Circle[];
   people: Person[];
   closeCircle: () => void;
   onPickPeople: () => void;
@@ -35,7 +37,7 @@ export const EditCircleForm = ({
   const [error, setError] = useState<string | null>(null);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [pending, startTransition] = useTransition();
-  const { colour, name, id } = circle;
+  const { name, id } = circle;
   const peopleInCircle = filterPeopleByCircle(people, id);
 
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
@@ -81,7 +83,7 @@ export const EditCircleForm = ({
             {formatPeopleCount(peopleInCircle.length)}
           </p>
         </div>
-        <CircleColour initialColour={colour} key={id} />
+        <CircleColour circles={circles} editing={circle} key={id} />
         <CirclePeople
           people={peopleInCircle}
           circle={circle}

@@ -1,6 +1,6 @@
 -- Confetti: data-isolation check between two real users.
--- Run in the Supabase SQL Editor AFTER the migrations, with at least two
--- users in auth.users.
+-- Run in the Supabase SQL Editor AFTER the migrations (including Phase 7.9's
+-- 20261216120000_circle_colour_keys), with at least two users in auth.users.
 --
 -- It gives user B a temporary circle and birthday, then acts as user A and
 -- tries to read and change B's rows. All of it runs in a block that is always
@@ -27,9 +27,16 @@ begin
     end if;
 
     -- Seed rows for B while still privileged (rolled back at the end).
-    insert into public.circles (user_id, name, colour)
-    values (user_b, 'rls-test', '#000000')
+    -- On a colour B isn't using (one colour per circle, Phase 7.9).
+    insert into public.circles (user_id, name, colour_key)
+    select user_b, 'rls-test', k
+    from unnest(array['red', 'amber', 'olive', 'sage', 'teal',
+                      'sky', 'navy', 'lavender', 'plum', 'rose']) as k
+    where not exists (select 1 from public.circles c
+                      where c.user_id = user_b and c.colour_key = k and not c.needs_colour)
+    limit 1
     returning id into b_circle;
+    if b_circle is null then raise exception 'User B uses all ten colours; delete one of B''s circles first'; end if;
     insert into public.people (user_id, first_name, birth_day, birth_month, circle_id)
     values (user_b, 'rls-test', 1, 1, b_circle);
 
@@ -84,7 +91,7 @@ begin
     if n <> 0 then raise exception 'circles: A deleted B''s rows'; end if;
 
     begin
-      insert into public.circles (user_id, name, colour) values (user_b, 'rls-test', '#000000');
+      insert into public.circles (user_id, name, colour_key) values (user_b, 'rls-test 2', 'red');
       raise exception 'circles: A inserted a circle owned by B';
     exception when insufficient_privilege then null;
     end;

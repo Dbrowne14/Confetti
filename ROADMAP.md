@@ -19,7 +19,7 @@ of each phase or milestone.
 | 7.6 — Adding people to circles | **Done** (14 Dec 2026) |
 | 7.6b — Web catch-up (Phase 7.5 changes on the web) | **Done** (14 Dec 2026) |
 | 7.7 — Own domain and email sending | **Done** (15 Dec 2026) |
-| 7.9 — Ten circle colours and your own birthday | **Planned**, awaiting approval (`docs/phase-7.9-plan.md`); built before 7.8 |
+| 7.9 — Ten circle colours and your own birthday | **In progress**: plan approved; part 1 (colours) in review (`docs/phase-7.9-plan.md`) |
 | 7.8 — Native iOS builds, push and TestFlight | Not started (not yet enrolled with Apple; after 7.7) |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
@@ -499,8 +499,16 @@ and its PDF (they call it "Phase 7.7"; renamed because 7.7 became the domain
 work). Built before Phase 7.8 while Apple reviews the enrolment. Plan, agreed
 decisions, migrations and tests: `docs/phase-7.9-plan.md`.
 
-- [ ] Plan approved
-- [ ] Part 1: ten circle colours, one per circle (migration, web, mobile)
+- [x] Plan approved (15 Dec 2026)
+- [ ] Part 1: ten circle colours, one per circle (migration, web, mobile):
+  built, in review. Owner applies `20261216120000_circle_colour_keys.sql`
+  and runs `supabase/tests/circle_colours.sql` **before** the preview test
+  and the merge (the new code reads `colour_key`).
+  Found while building: a flagged circle can claim its own colour once it's
+  free (clients may clear `needs_colour`, never set it).
+  Picker labels (owner decision, 15 Dec 2026): no colour names or
+  "Selected" on screen; only the owning circle's name under taken colours
+  and "Current" when editing. Screen readers still hear the colour names.
 - [ ] Part 2: your own birthday, "The burst" (migration, web, mobile, greeting)
 - [ ] Later clean-up: drop the old hex colour column (needs approval)
 

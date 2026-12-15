@@ -1,3 +1,4 @@
+import { getPaletteColour, type CircleColourKey } from "../src/palette";
 import { describe, expect, it } from "vitest";
 import {
   formatAddPeopleButton,
@@ -7,7 +8,6 @@ import {
   formatPersonAdded,
   getAddPeopleSections,
   getMoveSummary,
-  getSharedColourNote,
   parsePersonIds,
 } from "../src/addPeople";
 import type { Circle, Person } from "../src/types";
@@ -25,9 +25,17 @@ const person = (overrides: Partial<Person>): Person => ({
   ...overrides,
 });
 
-const family: Circle = { id: 10, name: "family", description: null, colour: "#c0492f" };
-const work: Circle = { id: 11, name: "Work", description: null, colour: "#2e4a6b" };
-const uni: Circle = { id: 12, name: "Uni", description: null, colour: "#e0a33c" };
+const circle = (id: number, name: string, colourKey: CircleColourKey): Circle => ({
+  id,
+  name,
+  description: null,
+  colourKey,
+  colour: getPaletteColour(colourKey).colour,
+  needsColour: false,
+});
+const family = circle(10, "family", "red");
+const work = circle(11, "Work", "navy");
+const uni = circle(12, "Uni", "amber");
 const circles = [family, work, uni];
 const today = new Date(2026, 11, 10);
 
@@ -115,22 +123,6 @@ describe("add people wording", () => {
     expect(formatPeopleAdded(1, uni)).toBe("1 person added to Uni");
     expect(formatPeopleAdded(3, uni)).toBe("3 people added to Uni");
     expect(formatPersonAdded(" Sam ", uni)).toBe("Sam added to Uni");
-  });
-});
-
-describe("shared colour note", () => {
-  it("is null for an unused colour or none picked", () => {
-    expect(getSharedColourNote("#bfa8e8", circles)).toBeNull();
-    expect(getSharedColourNote("", circles)).toBeNull();
-  });
-  it("names the one circle using it", () => {
-    expect(getSharedColourNote("#c0492f", circles)).toBe("Red is also used by family.");
-  });
-  it("counts several circles, including older colours shown as the nearest", () => {
-    const older: Circle = { id: 13, name: "Old", description: null, colour: "#d04030" };
-    expect(getSharedColourNote("#c0492f", [...circles, older])).toBe(
-      "Red is also used by 2 circles.",
-    );
   });
 });
 

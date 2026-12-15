@@ -7,8 +7,10 @@ import { AppText } from "@/components/ui/AppText";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { useData } from "@/data/DataProvider";
+import { formatEditColourNote, type CircleColourKey } from "@confetti/core/palette";
 
-// Pick a circle's colour from the five; a tap saves and closes.
+// Pick a circle's colour from the ten; tapping a free colour (or its own)
+// saves and closes. Taken colours explain who has them.
 export default function CircleColourSheet() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { circles, editCircle } = useData();
@@ -25,9 +27,11 @@ export default function CircleColourSheet() {
     );
   }
 
-  const pick = async (colour: string) => {
+  const pick = async (colour: CircleColourKey) => {
     if (saving) return;
-    if (colour === circle.colour) {
+    // Its own colour: nothing to save unless it's a flagged circle claiming
+    // its colour back now that it's free (editCircle works that out).
+    if (colour === circle.colourKey && !circle.needsColour) {
       router.back();
       return;
     }
@@ -53,7 +57,16 @@ export default function CircleColourSheet() {
       <AppText variant="small" tone="muted">
         Marks this circle’s birthdays on the calendar.
       </AppText>
-      <PalettePicker value={circle.colour} onChange={pick} disabled={saving} />
+      <PalettePicker
+        value={circle.colourKey}
+        onChange={pick}
+        circles={circles}
+        editing={circle}
+        disabled={saving}
+      />
+      <AppText variant="small" tone="muted">
+        {formatEditColourNote(circle, circles)}
+      </AppText>
     </Screen>
   );
 }

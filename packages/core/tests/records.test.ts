@@ -42,10 +42,12 @@ describe("parsePersonInput (plain values, as mobile forms send them)", () => {
 });
 
 describe("parseCircleInput", () => {
-  it("lower-cases the colour and requires a palette colour", () => {
-    expect(parseCircleInput({ name: "Family", colour: "#C0492F", description: " " }))
-      .toEqual({ ok: true, data: { name: "Family", colour: "#c0492f", description: null } });
-    expect(parseCircleInput({ name: "Family", colour: "#f2b6c6", description: null }))
+  it("takes a palette key", () => {
+    expect(parseCircleInput({ name: "Family", colour: "teal", description: " " }))
+      .toEqual({ ok: true, data: { name: "Family", colourKey: "teal", description: null } });
+    expect(parseCircleInput({ name: "Family", colour: "#c0492f", description: null }))
+      .toEqual({ ok: false, error: "Choose a colour." });
+    expect(parseCircleInput({ name: "Family", colour: "coral", description: null }))
       .toEqual({ ok: false, error: "Choose a colour." });
     expect(parseCircleInput({ name: "Family", colour: "pink", description: null }))
       .toEqual({ ok: false, error: "Choose a colour." });

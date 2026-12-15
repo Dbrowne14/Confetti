@@ -6,6 +6,7 @@ import { EditCircleForm } from "./EditCircleForm";
 
 type EditCircleProps = {
   circle: Circle;
+  circles: Circle[];
   people: Person[];
   closeCircle: () => void;
   onPickPeople: () => void;
@@ -14,6 +15,7 @@ type EditCircleProps = {
 
 export const EditCircle = ({
   circle,
+  circles,
   people,
   closeCircle,
   onPickPeople,
@@ -25,6 +27,7 @@ export const EditCircle = ({
       <EditCircleForm
         people={people}
         circle={circle}
+        circles={circles}
         closeCircle={closeCircle}
         onPickPeople={onPickPeople}
         showToast={showToast}
