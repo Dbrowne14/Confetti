@@ -36,8 +36,9 @@ features:
   The free plan includes 500,000 Edge Function invocations a month; every 15
   minutes is about 3,000.
 - Expo's push service is free and sends to both APNs (iOS) and FCM (Android).
-- Resend (already used for auth email) has a free tier. Its test sender only
-  delivers to the account owner's inbox until a domain is verified.
+- Resend (already used for auth email) has a free tier: 100 emails a day,
+  3,000 a month, shared with auth emails. Reminders are sent from
+  `reminders@mail.nevermissaday.app` (verified 14 Dec 2026).
 
 ## Option A: local notifications only
 
@@ -157,11 +158,9 @@ then merge, then the cron job.
      (e.g. from `openssl rand -hex 32`). Server-only; never `NEXT_PUBLIC_`.
    - `RESEND_API_KEY`: a Resend API key with sending access (a new key, or
      the one used for auth SMTP). Without it, email reminders are skipped.
-   - `REMINDER_EMAIL_FROM` (optional): defaults to
-     `Confetti <onboarding@resend.dev>`, Resend's test sender, which only
-     delivers to the Resend account's own email address until a domain is
-     verified. In Phase 7.7 (once `mail.nevermissaday.app` is verified) set
-     it to `Confetti <reminders@mail.nevermissaday.app>`.
+   - `REMINDER_EMAIL_FROM`: `Confetti <reminders@mail.nevermissaday.app>`
+     (set 14 Dec 2026). If missing, the code falls back to the same
+     address.
    - `EXPO_ACCESS_TOKEN` (optional): only if "enhanced push security" is
      turned on in Expo.
 3. **Merge** the pull request (deploys the endpoint).

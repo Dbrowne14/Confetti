@@ -4,8 +4,8 @@ What has to be configured outside the code for sign-up, verification, password
 recovery and account management to work, plus the manual test checklist.
 
 Do the steps in order. Steps 1–5 are needed before testing sign-up and
-recovery. Until a domain is verified (step 4b), auth emails only reach one
-address: see "Temporary email restrictions".
+recovery. Auth emails are sent from `hello@mail.nevermissaday.app` (step
+4b, done 14 Dec 2026) and reach any address.
 
 ---
 
@@ -133,10 +133,12 @@ Supabase sends every auth email itself; the app never talks to Resend. The
 sender address and API key live only in Supabase's SMTP settings, so changing
 them later is configuration, not code.
 
-### 4a. Now: Resend's test sender (no domain)
+### 4a. Before the domain: Resend's test sender (history)
 
-1. Create a Resend account using the inbox you'll test with (see
-   "Temporary email restrictions" below for which address to choose).
+Used until 14 Dec 2026; replaced by 4b. Kept for reference only: with this
+sender Resend delivers only to the Resend account's own address.
+
+1. Create a Resend account using the inbox you'll test with.
 2. Resend → **API Keys** → create a key named e.g. `supabase-auth-test`,
    permission **Sending access**, domain **All domains** (there's no domain to
    pick yet). Copy it; don't paste it anywhere else.
@@ -148,20 +150,17 @@ them later is configuration, not code.
    - Username: `resend`
    - Password: the Resend API key
 4. Supabase → **Authentication → Rate Limits**: the email limit for custom
-   SMTP defaults to 30 per hour. Leave it; Resend's free plan allows 100 per day
-   and 3,000 per month.
-5. Check delivery: log out, use **Forgot password?** with the Resend account's
-   address, and confirm the email arrives (check spam: the shared
-   `resend.dev` sender is more likely to be filtered).
+   SMTP defaults to 30 per hour. Keep it (decided 15 Dec 2026): Resend's free
+   plan allows 100 per day and 3,000 per month, so a higher hourly limit
+   would only use the daily allowance up faster.
 
 ### 4b. Your own domain (Phase 7.7; configuration only)
 
-**Status: domain bought, sending not set up.** `nevermissaday.app` was
+**Status: done (14 Dec 2026).** `nevermissaday.app` was
 bought through Vercel on 14 Dec 2026, so Vercel is the registrar and DNS
 host. Email is sent from the subdomain `mail.nevermissaday.app`, staying on
 Resend's free plan (one domain, 100 emails a day, shared with reminder
-emails) until usage justifies an upgrade. Until it's verified, 4a stays in
-force.
+emails) until usage justifies an upgrade.
 
 1. Resend → **Domains** → **Add domain** → `mail.nevermissaday.app` (pick
    the region nearest your users). Resend can add the records to Vercel
@@ -172,7 +171,8 @@ force.
    - TXT `resend._domainkey.mail` → the DKIM public key (`p=…`)
    Check that every name ends in `.mail`: the automatic setup once added the
    root domain instead, which had to be deleted and redone. A DMARC record
-   is optional (added later for deliverability). To add records by hand
+   on the root domain covers the subdomain too: TXT `_dmarc` →
+   `v=DMARC1; p=none;` (monitor only; added 15 Dec 2026). To add records by hand
    instead, in Vercel → **Domains** → `nevermissaday.app` → **DNS Records**,
    add each one with **Add**:
    - Type: as Resend shows (CNAME, MX or TXT).
@@ -194,7 +194,7 @@ force.
 4. Resend → delete the old `supabase-auth-test` key.
    Also set `REMINDER_EMAIL_FROM` in Vercel (see `docs/notifications.md`)
    so reminder emails use the new domain too.
-5. Supabase → **Rate Limits** → raise the email limit if needed.
+5. Supabase → **Rate Limits**: keep the default 30 per hour (see 4a, step 4).
 6. Send a sign-up and a reset email to an address that isn't the Resend
    account's, and check they arrive outside spam.
 
@@ -287,52 +287,26 @@ in.
 
 ---
 
-## Temporary email restrictions (until a domain is verified)
+## Testing with more than one account
 
-With `onboarding@resend.dev` as the sender, Resend only delivers to **the
-email address of the Resend account**. Every other address is rejected by
-Resend. This affects only auth emails; everything else in the app works for
-any account.
-
-What you'll see for any other address:
-
-| Flow | What happens |
-|---|---|
-| Sign up (new address) | Supabase reports an email-sending error; the form shows "We couldn't create your account just now." If an unconfirmed user appears under Authentication → Users anyway, delete it. |
-| Sign up (address with an account) | Shows "Check your inbox" as designed, but the "You already have a Confetti account" email doesn't arrive. |
-| Resend verification email | Shows "Sent again" as designed (it doesn't reveal send failures), but nothing arrives. |
-| Forgot password | Shows "Check your inbox" as designed (it never reveals whether an account exists), but nothing arrives. The server log shows the send error. |
-| Log in, Account, change password, log out, delete account | Unaffected (no email involved). |
-
-These are delivery restrictions, not app bugs. They disappear once step 4b is
-done.
-
-**Testing with more than one account**
-
-- **Choose the Resend inbox carefully.** All email flows (sign up, verify,
-  resend, recovery) can only be tested with that one address, which usually
-  means deleting and re-creating that account between runs. Don't use the
-  address of your real Confetti account (the one with your actual birthdays),
-  or re-testing sign-up would mean deleting your real data. Use a separate
-  inbox you own for the Resend account and for email testing.
-- **Second and third accounts** (data isolation, Account screens, delete
-  account): create them in Supabase → **Authentication → Users → Add user →
-  Create new user**, with a password and **Auto Confirm User** ticked. No email
-  is sent. Log in with them normally.
-- **Not testable for those extra accounts until the domain is verified:**
-  receiving the verification email, the resend cooldown with real delivery,
-  and receiving a reset link. Test these with the Resend inbox only.
+- Any address works now that the domain is verified. Gmail-style `+`
+  addresses (`you+test1@gmail.com`) arrive in the same inbox but count as
+  separate Confetti accounts.
+- Don't test sign-up with the address of your real Confetti account (the
+  one with your actual birthdays).
+- Extra accounts can also be made without email in Supabase →
+  **Authentication → Users → Add user → Create new user**, with a password
+  and **Auto Confirm User** ticked.
 - Sign-ups for the same address must be at least 60 s apart (Supabase's
-  per-user email cooldown), and all tests share the 100-per-day Resend limit.
+  per-user email cooldown), and all emails share Resend's free-plan limit of
+  100 a day (auth and reminders together).
 
 ---
 
 ## 6. Manual end-to-end checklist
 
 Use two accounts (A and B) and test on a phone (Safari and/or Chrome) and a
-desktop browser. Check 320 px width in browser dev tools. Until step 4b is
-done, run the email steps with the Resend inbox only and create B in the
-dashboard (see "Temporary email restrictions").
+desktop browser. Check 320 px width in browser dev tools.
 
 **Sign up and verification**
 - [x] Sign up with a bad email → error under the field on blur and on submit

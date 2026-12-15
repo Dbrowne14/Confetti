@@ -18,7 +18,7 @@ of each phase or milestone.
 | 7.5 — UI tweaks | **Done** (14 Dec 2026) |
 | 7.6 — Adding people to circles | **Done** (14 Dec 2026) |
 | 7.6b — Web catch-up (Phase 7.5 changes on the web) | **Done** (14 Dec 2026) |
-| 7.7 — Own domain and email sending | **In progress** (email, web app and mobile moved and tested; a new-user sign-up test left) |
+| 7.7 — Own domain and email sending | **Done** (15 Dec 2026) |
 | 7.8 — Native iOS builds, push and TestFlight | Not started (not yet enrolled with Apple; after 7.7) |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
@@ -370,7 +370,7 @@ checked.
 - [ ] Apple Developer Program enrolment approved (needed for 7.8)
 - [ ] Bundle identifier `app.nevermissaday.confetti` registered (7.8)
 
-## Phase 7.7 — Own domain and email sending (not started)
+## Phase 7.7 — Own domain and email sending (done)
 
 Goal: auth and reminder emails sent from Confetti's own verified domain, so
 any user can receive verification and password-reset emails. Mostly
@@ -393,10 +393,11 @@ Owner steps (in order, guided one at a time; reference: `docs/auth-setup.md`
   `hello@mail.nevermissaday.app` and the new key; tested (14 Dec 2026).
 - [x] Delete the old test key in Resend (14 Dec 2026). Only
   `confetti-mail-nevermissaday` remains.
-- [ ] Optional: DMARC record `_dmarc` TXT `v=DMARC1; p=none;` in Vercel DNS.
-- [ ] Supabase → Auth → Rate Limits: raise the email limit to suit testing
-  (Resend free plan: 100 emails a day, 3,000 a month, shared by auth and
-  reminder emails).
+- [x] DMARC record `_dmarc` TXT `v=DMARC1; p=none;` in Vercel DNS; visible
+  publicly (15 Dec 2026).
+- [x] Supabase → Auth → Rate Limits: keep the default 30 an hour (decided
+  15 Dec 2026; Resend's free plan caps at 100 a day, 3,000 a month, shared
+  by auth and reminder emails, so a higher hourly limit wouldn't help).
 - [x] Vercel → env var `REMINDER_EMAIL_FROM` =
   `Confetti <reminders@mail.nevermissaday.app>` (added) and
   `RESEND_API_KEY` set to the domain-limited key; redeployed; test
@@ -410,17 +411,27 @@ Owner steps (in order, guided one at a time; reference: `docs/auth-setup.md`
   switched). Mobile: `EXPO_PUBLIC_WEB_URL` points at the new address.
 
 Claude:
-- [ ] Update docs and checklists for the new sender and URLs; check that no
-  code assumes `onboarding@resend.dev` or the `vercel.app` address.
-- [ ] Remove the "temporary email restrictions" notes once verified.
+- [x] Update docs and checklists for the new sender and URLs; no code
+  assumes the `vercel.app` address, and the reminder sender's fallback is
+  now `reminders@mail.nevermissaday.app` (15 Dec 2026).
+- [x] Remove the "temporary email restrictions" notes (15 Dec 2026).
 
 Testing milestone (owner, with Claude's checklist):
-- [ ] Sign up, verify, resend and reset password with at least two new
-  addresses that aren't the Resend account's (web and mobile), and check
-  they arrive outside spam.
+- [x] Sign up, verify, resend and reset password with addresses that aren't
+  the Resend account's (web and mobile): resets tested on web and mobile;
+  a new user (business partner) signed up and verified with their own
+  address (15 Dec 2026).
 - [x] A reminder email arrives from the new sender (14 Dec 2026).
-- [ ] Two or three real accounts: data stays separate between them (the
-  multi-user part of Phase 9, brought forward).
+- [x] Two real accounts: data stays separate between them, checked both
+  ways (15 Dec 2026; the multi-user part of Phase 9, brought forward).
+
+Follow-up for later phases (not part of 7.7):
+- A receiving address such as `support@nevermissaday.app` (the domain only
+  sends; it has no mailboxes). Needed by Phase 8 (privacy policy and support
+  contact) and Phase 10 (App Store listing). Options to decide then: email
+  forwarding to the owner's inbox, or a paid mailbox (Google Workspace,
+  Fastmail, iCloud+ custom domain). Must not clash with Resend's records on
+  `mail.`.
 
 ## Phase 7.8 — Native iOS builds, push and TestFlight (not started)
 
@@ -545,8 +556,6 @@ Android bundle keeps being checked so the app stays cross-platform).
 - Mobile: Expo Go on the App Store will move to SDK 59 when it is released;
   the app must be upgraded then to keep opening in Expo Go. Phase 7.8's
   development build removes this dependency.
-- Email: until Phase 7.7 verifies a domain, auth emails only reach the
-  Resend account's own address (`docs/auth-setup.md`).
 - Mobile: tab screens are placeholders until Phase 6; Add birthday only
   checks details. Tested on iPhone only; Android not yet tried on a device.
 - Mobile: if the app is closed between "Create account" and entering the
