@@ -108,6 +108,11 @@ export type Database = {
           id: string; // = auth.users.id
           display_name: string | null;
           time_zone: string;
+          // The user's own birthday (Phase 7.9); month and day both or neither.
+          birthday_month: number | null;
+          birthday_day: number | null;
+          birthday_year: number | null;
+          show_age: boolean;
           created_at: string;
           updated_at: string;
         };
@@ -121,6 +126,10 @@ export type Database = {
           id?: never;
           display_name?: string | null;
           time_zone?: string;
+          birthday_month?: number | null;
+          birthday_day?: number | null;
+          birthday_year?: number | null;
+          show_age?: boolean;
         };
         Relationships: [];
       };
@@ -170,6 +179,34 @@ export type Database = {
         Relationships: [];
       };
       // Written only by the server worker (no app access).
+      // Server only (no client grants): birthday greetings sent.
+      own_birthday_deliveries: {
+        Row: {
+          id: number;
+          user_id: string;
+          birthday_date: string;
+          channel: "push" | "email";
+          status: "sending" | "sent" | "failed";
+          attempts: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: never;
+          user_id: string;
+          birthday_date: string;
+          channel: "push" | "email";
+          status?: "sending" | "sent" | "failed";
+          attempts?: number;
+        };
+        Update: {
+          id?: never;
+          status?: "sending" | "sent" | "failed";
+          attempts?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       reminder_deliveries: {
         Row: {
           id: number;

@@ -45,7 +45,7 @@ const person = (id: number, circleId: number | null): Person => ({
 
 describe("getDayMarkers", () => {
   it("has nothing without birthdays", () => {
-    expect(getDayMarkers([], circles)).toEqual({ fill: null, dots: [], count: 0, circleNames: [] });
+    expect(getDayMarkers([], circles)).toEqual({ fill: null, isOwnBirthday: false, dots: [], count: 0, circleNames: [] });
   });
   it("uses the circle's tint when everyone shares it", () => {
     const markers = getDayMarkers([person(1, 1), person(2, 1)], circles);
@@ -66,6 +66,22 @@ describe("getDayMarkers", () => {
   it("switches to a count from four people", () => {
     const four = getDayMarkers([1, 2, 3, 4].map((id) => person(id, 2)), circles);
     expect(four).toMatchObject({ fill: "#f2d8a6", dots: [], count: 4 });
+  });
+  it("marks your own birthday in ink without counting you", () => {
+    expect(getDayMarkers([], circles, { isOwnBirthday: true })).toMatchObject({
+      fill: "#3b2419", // ink
+      isOwnBirthday: true,
+      dots: [],
+      count: 0,
+    });
+    const withOthers = getDayMarkers([person(1, 1), person(2, 2)], circles, { isOwnBirthday: true });
+    expect(withOthers.dots).toEqual(["#c0492f", "#e0a33c"]);
+    expect(withOthers.fill).toBe("#3b2419");
+    const many = getDayMarkers([1, 2, 3, 4].map((id) => person(id, 2)), circles, { isOwnBirthday: true });
+    expect(many).toMatchObject({ isOwnBirthday: true, count: 4, dots: [] });
+    expect(formatDayLabel(new Date(2026, 11, 19), withOthers)).toBe(
+      "19 December, your birthday, 2 birthdays: family, Uni",
+    );
   });
   it("describes the day without relying on colour", () => {
     const markers = getDayMarkers([person(1, 2), person(2, 1)], circles);

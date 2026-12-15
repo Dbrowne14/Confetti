@@ -281,6 +281,33 @@ export type ReminderMessage = {
   personId?: number;
 };
 
+// On the user's own birthday (Phase 7.9): one message that greets them
+// first. "Happy birthday, Sam" / "34 today. Also celebrating: Tess and
+// Ana." Any other reminders due that day follow, as in the grouped message.
+export const formatBirthdayGreeting = (
+  greeting: { title: string; turning: number | null },
+  reminders: DueReminder[],
+): ReminderMessage => {
+  const today = reminders.filter((r) => r.kind === "on_the_day").map((r) => fullName(r.person));
+  const later = (["day_before", "week_before"] as const)
+    .map((kind) => {
+      const names = reminders.filter((r) => r.kind === kind).map((r) => fullName(r.person));
+      if (names.length === 0) return null;
+      const label = when[kind];
+      return `${label[0].toUpperCase()}${label.slice(1)}: ${listNames(names)}.`;
+    })
+    .filter((line): line is string => line !== null);
+  const lines = [
+    greeting.turning === null ? null : `${greeting.turning} today.`,
+    today.length > 0 ? `Also celebrating: ${listNames(today)}.` : null,
+    ...later,
+  ].filter((line): line is string => line !== null);
+  return {
+    title: greeting.title,
+    body: lines.length > 0 ? lines.join(" ") : "Enjoy every bit of it.",
+  };
+};
+
 // One message for everything due in a run: specific for a single reminder,
 // grouped by day for several.
 export const formatReminderMessage = (reminders: DueReminder[]): ReminderMessage => {

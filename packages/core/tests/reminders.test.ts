@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_REMINDER_SETTINGS,
   formatDeliveryTime,
+  formatBirthdayGreeting,
   formatReminderMessage,
   getDueDeliveryDate,
   getPersonSchedule,
@@ -142,5 +143,24 @@ describe("parsing settings from clients", () => {
       on_the_day: true,
     });
     expect(parseReminderOverrides({ week_before: 1, day_before: null, on_the_day: null })).toBeNull();
+  });
+});
+
+describe("formatBirthdayGreeting", () => {
+  const date = "2026-12-19";
+  it("greets alone", () => {
+    expect(formatBirthdayGreeting({ title: "Happy birthday, Sam", turning: 34 }, [])).toEqual({
+      title: "Happy birthday, Sam",
+      body: "34 today.",
+    });
+    expect(formatBirthdayGreeting({ title: "Happy birthday", turning: null }, []).body).toBe("Enjoy every bit of it.");
+  });
+  it("adds anyone sharing the day, then the other reminders", () => {
+    const message = formatBirthdayGreeting({ title: "Happy birthday, Sam", turning: null }, [
+      { person: person(1, "Tess", 12, 19), kind: "on_the_day", birthdayDate: date },
+      { person: person(2, "Ana", 12, 19), kind: "on_the_day", birthdayDate: date },
+      { person: person(3, "Kim", 12, 20), kind: "day_before", birthdayDate: "2026-12-20" },
+    ]);
+    expect(message.body).toBe("Also celebrating: Tess and Ana. Tomorrow: Kim.");
   });
 });
