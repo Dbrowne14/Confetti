@@ -19,7 +19,7 @@ of each phase or milestone.
 | 7.6 — Adding people to circles | **Done** (14 Dec 2026) |
 | 7.6b — Web catch-up (Phase 7.5 changes on the web) | **Done** (14 Dec 2026) |
 | 7.7 — Own domain and email sending | **Done** (15 Dec 2026) |
-| 7.9 — Ten circle colours and your own birthday | **In progress**: part 1 (colours) merged; part 2 (your birthday) in review (`docs/phase-7.9-plan.md`) |
+| 7.9 — Ten circle colours and your own birthday | **Done** (PRs #18, #19); hex-column clean-up still to do (`docs/phase-7.9-plan.md`) |
 | 7.8 — Native iOS builds, push and TestFlight | Not started (not yet enrolled with Apple; after 7.7) |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
@@ -509,8 +509,8 @@ decisions, migrations and tests: `docs/phase-7.9-plan.md`.
   Picker labels (owner decision, 15 Dec 2026): no colour names or
   "Selected" on screen; only the owning circle's name under taken colours
   and "Current" when editing. Screen readers still hear the colour names.
-- [ ] Part 2: your own birthday, "The burst" (migration, web, mobile, greeting):
-  built, in review. Owner applies `20261217120000_own_birthday.sql` and runs
+- [x] Part 2: your own birthday, "The burst" (migration, web, mobile, greeting):
+  merged (PR #19), migration applied and tested. Owner applies `20261217120000_own_birthday.sql` and runs
   `supabase/tests/own_birthday.sql` (and `rls_isolation.sql`) before the
   merge. The apps read profiles with `select("*")`, so they still load
   before it's applied (the birthday then reads as not set); saving a
