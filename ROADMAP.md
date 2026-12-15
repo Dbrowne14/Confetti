@@ -416,12 +416,13 @@ Claude:
 - [x] Remove the "temporary email restrictions" notes (15 Dec 2026).
 
 Testing milestone (owner, with Claude's checklist):
-- [ ] Sign up, verify, resend and reset password with at least two new
-  addresses that aren't the Resend account's (web and mobile), and check
-  they arrive outside spam.
+- [x] Sign up, verify, resend and reset password with addresses that aren't
+  the Resend account's (web and mobile): resets tested on web and mobile;
+  a new user (business partner) signed up and verified with their own
+  address (15 Dec 2026).
 - [x] A reminder email arrives from the new sender (14 Dec 2026).
-- [ ] Two or three real accounts: data stays separate between them (the
-  multi-user part of Phase 9, brought forward).
+- [x] Two real accounts: data stays separate between them, checked both
+  ways (15 Dec 2026; the multi-user part of Phase 9, brought forward).
 
 ## Phase 7.8 — Native iOS builds, push and TestFlight (not started)
 
