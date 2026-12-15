@@ -346,7 +346,8 @@ is tracked separately below and in Phases 7.7 and 7.8.
 | Web app address | `nevermissaday.app` (`www` redirects to it; the old `confetti-rho-blue.vercel.app` still works) | **Done** (14 Dec 2026) |
 | Email sending | Resend, verified sending subdomain `mail.nevermissaday.app`: `hello@mail.nevermissaday.app` for auth, `reminders@mail.nevermissaday.app` for reminders | **Done** (14 Dec 2026) |
 | Resend plan | Free plan until usage justifies an upgrade | Agreed (current plan) |
-| Apple Developer Program | Annual membership, **individual** enrolment (assumed; final confirmation pending) | Agreed; **not yet enrolled** |
+| Apple Developer Program | Annual membership, **individual** enrolment, through the Apple Developer app | **Enrolled and paid** (15 Dec 2026); awaiting Apple's approval |
+| App Store seller | Individual for now (the owner's legal name shows as seller). Before the public launch (Phase 10), decide whether to convert the same membership to an organisation (needs a registered company and a free D-U-N-S number; Apple Support converts it, the app stays). No second developer account needed; the business partner can be added to the team in App Store Connect → Users and Access at no cost | Agreed (15 Dec 2026); decide by Phase 10 |
 | iOS bundle identifier | `app.nevermissaday.confetti` (subject to availability and final confirmation; permanent once the app exists in App Store Connect) | Agreed; not registered |
 | Android | Google Play registration and Android publication deferred until the iOS app is stable; cross-platform compatibility kept throughout (shared core, Android bundle builds, Expo Go/emulator checks) | Agreed |
 
@@ -367,6 +368,8 @@ checked.
 - [x] Mobile `EXPO_PUBLIC_WEB_URL` set to `https://nevermissaday.app`
   (local `.env` and `.env.example`); mobile password reset by
   emailed code tested (14 Dec 2026)
+- [x] Apple Developer Program enrolment submitted and paid, individual
+  (15 Dec 2026); confirmation email received
 - [ ] Apple Developer Program enrolment approved (needed for 7.8)
 - [ ] Bundle identifier `app.nevermissaday.confetti` registered (7.8)
 
@@ -443,8 +446,9 @@ Depends on: Apple Developer membership being active; Phase 7.7 (universal
 links use `nevermissaday.app`).
 
 Owner steps:
-- [ ] Confirm individual enrolment, enrol in the Apple Developer Program
-  and wait for approval (identity checks can take from a day to a couple of
+- [x] Confirm individual enrolment and enrol in the Apple Developer Program
+  (15 Dec 2026, Apple Developer app).
+- [ ] Wait for approval (identity checks can take from a day to a couple of
   weeks).
 - [ ] Confirm the bundle identifier `app.nevermissaday.confetti` is
   available; App Store Connect: accept the agreements and create the app
