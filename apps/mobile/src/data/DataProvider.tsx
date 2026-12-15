@@ -12,20 +12,24 @@ import { getIsoDateInTimeZone, parseIsoDate } from "@confetti/core/dates";
 import {
   CIRCLE_GONE,
   CIRCLE_GONE_CHOOSE,
+  COLOUR_TAKEN,
   created,
   describeDatabaseError,
   DUPLICATE_CIRCLE,
   failed,
   GENERIC_ERROR,
+  isColourClash,
   NO_ONE_PICKED,
   OFFLINE_ERROR,
   PERSON_GONE,
   saved,
   SESSION_ENDED,
   type CreatedResult,
+  type SaveFailure,
   type SaveResult,
 } from "@confetti/core/errors";
 import { parsePersonIds } from "@confetti/core/addPeople";
+import { planColourSave, validateCircleColour, type CircleColourKey } from "@confetti/core/palette";
 import {
   DEFAULT_REMINDER_SETTINGS,
   parseReminderOverrides,
@@ -42,6 +46,7 @@ import {
   parseCircleInput,
   parseGiftNotes,
   parsePersonInput,
+  toCircleColumns,
   type CircleInput,
   type PersonInput,
 } from "@confetti/core/validation/records";
@@ -225,6 +230,22 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
   const value = useMemo<DataContextValue>(() => {
     const signedIn = () => userId;
 
+    // The database refused a colour another device saved first: reload so
+    // the picker shows it as taken, and name the circle that has it.
+    const colourClash = async (
+      error: PostgrestError,
+      key: CircleColourKey,
+      editingId?: number,
+    ): Promise<SaveFailure | null> => {
+      if (error.code !== "23505" || !isColourClash(error)) return null;
+      const reply = await supabase.from("circles").select(CIRCLE_COLUMNS);
+      if (userId) await load(userId);
+      const message = reply.data
+        ? validateCircleColour(key, reply.data.map(toCircle), editingId)
+        : null;
+      return failed(message ?? COLOUR_TAKEN);
+    };
+
     return {
       status,
       people,
@@ -300,12 +321,17 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
         if (!owner) return failed(SESSION_ENDED);
         const circle = parseCircleInput(input);
         if (!circle.ok) return failed(circle.error);
+        // One colour per circle: checked here, and by the database.
+        const plan = planColourSave(circle.data.colourKey, circles);
+        if (plan.error) return failed(plan.error);
         const { data, error } = await supabase
           .from("circles")
-          .insert({ user_id: owner, ...circle.data })
+          .insert({ user_id: owner, ...toCircleColumns(circle.data) })
           .select("id")
           .single();
         if (error) {
+          const clash = await colourClash(error, circle.data.colourKey);
+          if (clash) return clash;
           const result = describe("addCircle", error, { duplicate: DUPLICATE_CIRCLE });
           return failed(result.error ?? GENERIC_ERROR);
         }
@@ -319,13 +345,26 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
         if (!owner) return failed(SESSION_ENDED);
         const circle = parseCircleInput(input);
         if (!circle.ok) return failed(circle.error);
+        const editing = circles.find((c) => c.id === id);
+        if (!editing) return failed(CIRCLE_GONE);
+        // Keeping its colour always saves; a different colour must be free;
+        // a flagged circle whose colour is free again claims it.
+        const plan = planColourSave(circle.data.colourKey, circles, editing);
+        if (plan.error) return failed(plan.error);
         const { data, error } = await supabase
           .from("circles")
-          .update(circle.data)
+          .update({
+            ...toCircleColumns(circle.data),
+            ...(plan.claim ? { needs_colour: false as const } : {}),
+          })
           .eq("id", id)
           .eq("user_id", owner)
           .select("id");
-        if (error) return describe("editCircle", error, { duplicate: DUPLICATE_CIRCLE });
+        if (error) {
+          const clash = await colourClash(error, circle.data.colourKey, id);
+          if (clash) return clash;
+          return describe("editCircle", error, { duplicate: DUPLICATE_CIRCLE });
+        }
         return afterSave(data.length === 0 ? failed(CIRCLE_GONE) : saved());
       },
 
@@ -390,7 +429,7 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
         return afterSave(data.length === 0 ? failed(PERSON_GONE) : saved());
       },
     };
-  }, [status, people, circles, reminderSettings, today, refreshing, refresh, userId, afterSave]);
+  }, [status, people, circles, reminderSettings, today, refreshing, refresh, userId, afterSave, load]);
 
   return <DataContext value={value}>{children}</DataContext>;
 };

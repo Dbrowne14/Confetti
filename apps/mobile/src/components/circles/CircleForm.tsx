@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { getSharedColourNote } from "@confetti/core/addPeople";
+import { countFreeColours, formatFreeColours, type CircleColourKey } from "@confetti/core/palette";
 import { LIMITS } from "@confetti/core/validation/records";
 import type { Circle } from "@confetti/core/types";
 import { Banner } from "@/components/auth/Banner";
@@ -11,17 +11,16 @@ import { TextField } from "@/components/ui/TextField";
 import { useData } from "@/data/DataProvider";
 import { PalettePicker } from "./PalettePicker";
 
-// New circle, step 1 (name and one of the five palette colours; step 2 adds
-// people), or Rename for an existing circle (name only; its colour has its
-// own picker).
+// New circle, step 1 (name and a free colour; step 2 adds people), or
+// Rename for an existing circle (name only; its colour has its own picker).
 export const CircleForm = ({ circle }: { circle?: Circle }) => {
   const { circles, addCircle, editCircle } = useData();
   const [name, setName] = useState(circle?.name ?? "");
-  const [colour, setColour] = useState(circle?.colour ?? "");
+  const [colour, setColour] = useState<CircleColourKey | "">(circle?.colourKey ?? "");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const pick = (value: string) => {
+  const pick = (value: CircleColourKey) => {
     setColour(value);
     setError(null);
   };
@@ -50,8 +49,6 @@ export const CircleForm = ({ circle }: { circle?: Circle }) => {
     router.replace({ pathname: "/circle/pick/[id]", params: { id: result.id, step: "new" } });
   };
 
-  const sharedNote = circle ? null : getSharedColourNote(colour, circles);
-
   return (
     <>
       {error ? <Banner tone="error" message={error} /> : null}
@@ -71,16 +68,18 @@ export const CircleForm = ({ circle }: { circle?: Circle }) => {
         />
       </FormSection>
       {circle ? null : (
-        <FormSection label="Colour">
+        <FormSection
+          label="Colour"
+          action={
+            <AppText variant="caption" tone="muted">
+              {formatFreeColours(countFreeColours(circles))}
+            </AppText>
+          }
+        >
           <AppText variant="small" tone="muted">
             Marks this circle’s birthdays on the calendar.
           </AppText>
-          <PalettePicker value={colour} onChange={pick} />
-          {sharedNote ? (
-            <AppText variant="small" tone="muted" accessibilityLiveRegion="polite">
-              {sharedNote}
-            </AppText>
-          ) : null}
+          <PalettePicker value={colour} onChange={pick} circles={circles} />
         </FormSection>
       )}
       <Button label={circle ? "Save" : "Next: add people"} onPress={save} loading={busy} />
