@@ -72,9 +72,10 @@ describe("getOwnBirthday", () => {
     expect(isOwnBirthdayOn(bday(2, 29), new Date(2027, 1, 28))).toBe(true);
     expect(isOwnBirthdayOn(null, new Date(2027, 1, 28))).toBe(false);
   });
-  it("is soon within 30 days", () => {
-    expect(isOwnBirthdaySoon(getOwnBirthday(bday(1, 14), new Date(2026, 11, 15)))).toBe(true);
-    expect(isOwnBirthdaySoon(getOwnBirthday(bday(1, 15), new Date(2026, 11, 15)))).toBe(false);
+  it("is soon within 7 days", () => {
+    expect(isOwnBirthdaySoon(getOwnBirthday(bday(12, 22), new Date(2026, 11, 15)))).toBe(true);
+    expect(isOwnBirthdaySoon(getOwnBirthday(bday(12, 23), new Date(2026, 11, 15)))).toBe(false);
+    expect(isOwnBirthdaySoon(getOwnBirthday(bday(1, 14), new Date(2026, 11, 15)))).toBe(false);
     expect(isOwnBirthdaySoon(getOwnBirthday(null, new Date(2026, 11, 15)))).toBe(false);
   });
 });
