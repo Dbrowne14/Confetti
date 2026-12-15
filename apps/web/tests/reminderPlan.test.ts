@@ -3,6 +3,7 @@ import { DEFAULT_REMINDER_SETTINGS, NO_OVERRIDES } from "@confetti/core/reminder
 import type { Person } from "@confetti/core/types";
 import {
   buildDeliveries,
+  getBirthdayGreeting,
   deliveryKey,
   getDueUsers,
   getUserReminders,
@@ -83,5 +84,41 @@ describe("reminders and deliveries", () => {
     expect(deliveries).toHaveLength(1);
     expect(deliveries[0].message.title).toBe("2 birthdays coming up");
     expect(deliveryKey(reminders[0], "push")).toBe("2|2027-01-22|week_before|push");
+  });
+});
+
+describe("your own birthday greeting", () => {
+  const user = {
+    ownBirthday: { month: 1, day: 15, year: 1992, showAge: true },
+    displayName: "Sam Taylor",
+  };
+  it("is due only on the day, never before", () => {
+    expect(getBirthdayGreeting(user, "2027-01-15")).toEqual({ title: "Happy birthday, Sam", turning: 35 });
+    expect(getBirthdayGreeting(user, "2027-01-14")).toBeNull();
+    expect(getBirthdayGreeting(user, "2027-01-08")).toBeNull();
+    expect(getBirthdayGreeting({ ownBirthday: null, displayName: "Sam" }, "2027-01-15")).toBeNull();
+    expect(getBirthdayGreeting({ ...user, ownBirthday: { ...user.ownBirthday, showAge: false } }, "2027-01-15")).toEqual({
+      title: "Happy birthday, Sam",
+      turning: null,
+    });
+  });
+  it("leads the message on each channel it was claimed for", () => {
+    const reminders = getUserReminders("2027-01-15", [person(1, 1, 15)], DEFAULT_REMINDER_SETTINGS);
+    const greeting = getBirthdayGreeting(user, "2027-01-15")!;
+    const deliveries = buildDeliveries(
+      new Map([["email", reminders], ["push", reminders]]),
+      new Map([["email", greeting]]),
+    );
+    const email = deliveries.find((d) => d.channel === "email")!;
+    expect(email.greeting).toBe(true);
+    expect(email.message.title).toBe("Happy birthday, Sam");
+    expect(email.message.body).toMatch(/^35 today\. Also celebrating: /);
+    // Push already had its greeting: a normal reminder.
+    expect(deliveries.find((d) => d.channel === "push")!.greeting).toBe(false);
+  });
+  it("sends the greeting alone when nobody else is due", () => {
+    const deliveries = buildDeliveries(new Map([["email", []]]), new Map([["email", { title: "Happy birthday", turning: null }]]));
+    expect(deliveries).toHaveLength(1);
+    expect(deliveries[0].message).toEqual({ title: "Happy birthday", body: "Enjoy every bit of it." });
   });
 });
