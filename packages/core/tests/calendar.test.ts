@@ -28,8 +28,8 @@ describe("getCalendarWeeks with fixed weeks", () => {
 });
 
 const circles: Circle[] = [
-  { id: 1, name: "family", description: null, colour: "#c0492f" },
-  { id: 2, name: "Uni", description: null, colour: "#e0a33c" },
+  { id: 1, name: "family", description: null, colourKey: "red", colour: "#c0492f", needsColour: false },
+  { id: 2, name: "Uni", description: null, colourKey: "amber", colour: "#e0a33c", needsColour: false },
 ];
 const person = (id: number, circleId: number | null): Person => ({
   id,

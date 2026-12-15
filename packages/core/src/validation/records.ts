@@ -8,7 +8,7 @@
 import { validateBirthDate } from "../birthdays";
 import { getIsoDateInTimeZone, parseIsoDate } from "../dates";
 import type { PersonDetails } from "../database";
-import { isPaletteColour } from "../palette";
+import { getPaletteColour, isCircleColourKey, type CircleColourKey } from "../palette";
 
 export const LIMITS = {
   personName: 60,
@@ -87,17 +87,14 @@ export const parsePersonInput = (
   };
 };
 
+// `colour` is a palette key ("teal"), as the pickers send it.
 export type CircleInput = { name: unknown; colour: unknown; description: unknown };
 
 export type CircleDetails = {
   name: string;
-  colour: string;
+  colourKey: CircleColourKey;
   description: string | null;
 };
-
-const HEX_COLOUR = /^#[0-9a-f]{6}$/i;
-
-export const isHexColour = (value: string) => HEX_COLOUR.test(value);
 
 export const parseCircleInput = (input: CircleInput): Parsed<CircleDetails> => {
   const name = readText(input.name);
@@ -106,10 +103,8 @@ export const parseCircleInput = (input: CircleInput): Parsed<CircleDetails> => {
     return fail(`Circle names can be up to ${LIMITS.circleName} characters.`);
   }
 
-  const colour = readText(input.colour);
-  if (!colour || !isHexColour(colour) || !isPaletteColour(colour)) {
-    return fail("Choose a colour.");
-  }
+  const colourKey = readText(input.colour);
+  if (!isCircleColourKey(colourKey)) return fail("Choose a colour.");
 
   const description = readText(input.description);
   if (description && description.length > LIMITS.circleDescription) {
@@ -118,8 +113,17 @@ export const parseCircleInput = (input: CircleInput): Parsed<CircleDetails> => {
     );
   }
 
-  return { ok: true, data: { name, colour: colour.toLowerCase(), description } };
+  return { ok: true, data: { name, colourKey, description } };
 };
+
+// Circle details as columns for insert/update. The hex is sent too so it
+// matches the key; the database trigger keeps them in step either way.
+export const toCircleColumns = ({ name, colourKey, description }: CircleDetails) => ({
+  name,
+  description,
+  colour_key: colourKey,
+  colour: getPaletteColour(colourKey).colour,
+});
 
 export const isValidId = (id: unknown): id is number =>
   typeof id === "number" && Number.isInteger(id) && id > 0;

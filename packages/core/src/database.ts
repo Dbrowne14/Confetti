@@ -9,7 +9,7 @@
 //   npx supabase gen types typescript --project-id <project-ref> --schema public
 // and keep the mappers at the bottom of this file.
 
-import { toPaletteColour } from "./palette";
+import { resolveCircleColour } from "./palette";
 import type { Circle, Person } from "./types";
 
 type NoEntries = { [_ in never]: never };
@@ -76,14 +76,20 @@ export type Database = {
           user_id: string;
           name: string;
           description: string | null;
+          // Hex, kept in step with colour_key by a trigger until a later
+          // clean-up migration removes it (Phase 7.9).
           colour: string;
+          colour_key: string | null;
+          needs_colour: boolean;
         };
         Insert: {
           id?: never;
           user_id: string;
           name: string;
           description?: string | null;
-          colour: string;
+          colour?: string;
+          colour_key: string;
+          needs_colour?: never; // set only by the database
         };
         Update: {
           id?: never;
@@ -91,6 +97,9 @@ export type Database = {
           name?: string;
           description?: string | null;
           colour?: string;
+          colour_key?: string;
+          // Only `false`: claim the circle's own colour once it's free.
+          needs_colour?: false;
         };
         Relationships: [];
       };
@@ -213,7 +222,7 @@ export type Tables<T extends keyof Database["public"]["Tables"]> =
 // Columns to select for a Person / Circle; pass to .select().
 export const PERSON_COLUMNS =
   "id, first_name, surname, birth_month, birth_day, birth_year, circle_id, gift_notes, remind_week_before, remind_day_before, remind_on_the_day";
-export const CIRCLE_COLUMNS = "id, name, description, colour";
+export const CIRCLE_COLUMNS = "id, name, description, colour, colour_key, needs_colour";
 
 export type PersonRow = Omit<Tables<"people">, "user_id">;
 export type CircleRow = Omit<Tables<"circles">, "user_id">;
@@ -234,13 +243,17 @@ export const toPerson = (row: PersonRow): Person => ({
   },
 });
 
-export const toCircle = (row: CircleRow): Circle => ({
-  id: row.id,
-  name: row.name,
-  description: row.description,
-  // Older circles may hold any colour; show the nearest palette colour.
-  colour: toPaletteColour(row.colour).colour,
-});
+export const toCircle = (row: CircleRow): Circle => {
+  const colour = resolveCircleColour(row.colour_key, row.colour);
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    colourKey: colour.key,
+    colour: colour.colour,
+    needsColour: row.needs_colour,
+  };
+};
 
 // The editable birthday fields of a person, as columns for insert/update.
 export type PersonDetails = Pick<
