@@ -506,6 +506,9 @@ decisions, migrations and tests: `docs/phase-7.9-plan.md`.
   and the merge (the new code reads `colour_key`).
   Found while building: a flagged circle can claim its own colour once it's
   free (clients may clear `needs_colour`, never set it).
+  Picker labels (owner decision, 15 Dec 2026): no colour names or
+  "Selected" on screen; only the owning circle's name under taken colours
+  and "Current" when editing. Screen readers still hear the colour names.
 - [ ] Part 2: your own birthday, "The burst" (migration, web, mobile, greeting)
 - [ ] Later clean-up: drop the old hex colour column (needs approval)
 

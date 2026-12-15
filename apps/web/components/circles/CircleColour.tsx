@@ -13,7 +13,8 @@ import { FormSection } from "@/components/ui/FormSection";
 // The ten circle colours as a radio group (5 × 2), submitted as `colour`
 // (a key). One colour per circle: colours other circles use stay visible,
 // faded and crossed through with the owner's name, and choosing one explains
-// why instead of selecting it. Editing, the circle's own colour is "Current"
+// why instead of selecting it. No colour names on screen (owner decision,
+// 15 Dec 2026); screen readers hear them. Editing, the circle's own colour is "Current"
 // and always selectable. `editing` is only read on mount; the parent
 // remounts this (via `key`) to show a different circle.
 export const CircleColour = ({
@@ -50,13 +51,9 @@ export const CircleColour = ({
           {entries.map((entry) => {
             const isSelected = colour === entry.key;
             const isTaken = entry.status === "taken";
-            const note = isTaken
-              ? entry.takenBy
-              : entry.status === "current"
-                ? "Current"
-                : isSelected
-                  ? "Selected"
-                  : null;
+            // Only what the swatch can't show: who has a taken colour, and
+            // which is the circle's own. Colour names are for screen readers.
+            const note = isTaken ? entry.takenBy : entry.status === "current" ? "Current" : null;
             return (
               <label
                 key={entry.key}
@@ -96,9 +93,18 @@ export const CircleColour = ({
                     </svg>
                   )}
                 </span>
-                <span className="text-xs font-semibold text-confetti-ink">{entry.name}</span>
-                <span className="-mt-1 line-clamp-2 min-h-[1lh] text-[11px] leading-tight wrap-anywhere text-confetti-muted">
-                  {note ?? <span className="sr-only">Available</span>}
+                <span className="sr-only">
+                  {isTaken
+                    ? `${entry.name}, used by`
+                    : entry.status === "current"
+                      ? `${entry.name}, current`
+                      : entry.name}
+                </span>
+                <span
+                  aria-hidden={!isTaken || undefined}
+                  className="line-clamp-2 min-h-[1lh] text-[11px] leading-tight wrap-anywhere text-confetti-muted"
+                >
+                  {note}
                 </span>
               </label>
             );

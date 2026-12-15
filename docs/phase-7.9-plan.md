@@ -217,6 +217,7 @@ commit;
   - `addCircle` and `editCircle` re-check availability against the database
     before writing;
   - the duplicate error message maps as above.
+- **Picker labels (changed 15 Dec 2026, owner):** no colour names or "Selected" under the swatches; only the owning circle's name under taken colours and "Current" when editing. Screen readers still hear the names.
 - **`CircleColour.tsx`:**
   - a 5 × 2 grid of 46px swatches with names, and "{n} of 10 free";
   - Selected and Current shown as a ring with a page-colour gap;

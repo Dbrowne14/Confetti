@@ -16,7 +16,8 @@ const RING = 2;
 
 // The ten circle colours, 5 × 2, as a radio group. One colour per circle:
 // colours other circles use stay visible, faded and crossed through with
-// the owner's name; tapping one explains why instead of selecting it.
+// the owner's name; tapping one explains why instead of selecting it. No
+// colour names on screen (owner decision, 15 Dec 2026); VoiceOver reads them.
 // Editing (`editing`), the circle's own colour is "Current" and always
 // selectable.
 export const PalettePicker = ({
@@ -45,18 +46,20 @@ export const PalettePicker = ({
         {entries.map((entry) => {
           const isSelected = value === entry.key;
           const isTaken = entry.status === "taken";
-          const note = isTaken
-            ? entry.takenBy
-            : entry.status === "current"
-              ? "Current"
-              : isSelected
-                ? "Selected"
-                : null;
+          // Only what the swatch can't show: who has a taken colour, and
+          // which is the circle's own. Colour names are for screen readers.
+          const note = isTaken ? entry.takenBy : entry.status === "current" ? "Current" : null;
           return (
             <Pressable
               key={entry.key}
               accessibilityRole="radio"
-              accessibilityLabel={isTaken ? `${entry.name}, used by ${entry.takenBy}` : entry.name}
+              accessibilityLabel={
+                isTaken
+                  ? `${entry.name}, used by ${entry.takenBy}`
+                  : entry.status === "current"
+                    ? `${entry.name}, current`
+                    : entry.name
+              }
               accessibilityState={{ checked: isSelected, disabled: disabled || isTaken }}
               disabled={disabled}
               onPress={() => {
@@ -78,9 +81,6 @@ export const PalettePicker = ({
                   ) : null}
                 </View>
               </View>
-              <AppText variant="caption" style={styles.name} numberOfLines={1}>
-                {entry.name}
-              </AppText>
               <AppText variant="caption" tone="muted" style={styles.note} numberOfLines={2}>
                 {note ?? " "}
               </AppText>
@@ -115,7 +115,6 @@ const styles = StyleSheet.create({
   ringSelected: { borderColor: colours.ink },
   swatch: { width: SWATCH, height: SWATCH, borderRadius: radius.full, overflow: "hidden" },
   taken: { opacity: 0.32 },
-  name: { fontSize: 11, color: colours.ink, textAlign: "center" },
   note: { fontSize: 10, lineHeight: 12, textAlign: "center", minHeight: 12 },
   hint: { backgroundColor: colours.neutral, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10 },
 });
