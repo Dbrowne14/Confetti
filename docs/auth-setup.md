@@ -171,7 +171,8 @@ emails) until usage justifies an upgrade.
    - TXT `resend._domainkey.mail` → the DKIM public key (`p=…`)
    Check that every name ends in `.mail`: the automatic setup once added the
    root domain instead, which had to be deleted and redone. A DMARC record
-   is optional (added later for deliverability). To add records by hand
+   on the root domain covers the subdomain too: TXT `_dmarc` →
+   `v=DMARC1; p=none;` (monitor only; added 15 Dec 2026). To add records by hand
    instead, in Vercel → **Domains** → `nevermissaday.app` → **DNS Records**,
    add each one with **Add**:
    - Type: as Resend shows (CNAME, MX or TXT).

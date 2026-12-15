@@ -18,7 +18,7 @@ of each phase or milestone.
 | 7.5 — UI tweaks | **Done** (14 Dec 2026) |
 | 7.6 — Adding people to circles | **Done** (14 Dec 2026) |
 | 7.6b — Web catch-up (Phase 7.5 changes on the web) | **Done** (14 Dec 2026) |
-| 7.7 — Own domain and email sending | **In progress** (email, web app and mobile moved and tested; a new-user sign-up test left) |
+| 7.7 — Own domain and email sending | **Done** (15 Dec 2026) |
 | 7.8 — Native iOS builds, push and TestFlight | Not started (not yet enrolled with Apple; after 7.7) |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
@@ -370,7 +370,7 @@ checked.
 - [ ] Apple Developer Program enrolment approved (needed for 7.8)
 - [ ] Bundle identifier `app.nevermissaday.confetti` registered (7.8)
 
-## Phase 7.7 — Own domain and email sending (not started)
+## Phase 7.7 — Own domain and email sending (done)
 
 Goal: auth and reminder emails sent from Confetti's own verified domain, so
 any user can receive verification and password-reset emails. Mostly
@@ -393,7 +393,8 @@ Owner steps (in order, guided one at a time; reference: `docs/auth-setup.md`
   `hello@mail.nevermissaday.app` and the new key; tested (14 Dec 2026).
 - [x] Delete the old test key in Resend (14 Dec 2026). Only
   `confetti-mail-nevermissaday` remains.
-- [ ] Optional: DMARC record `_dmarc` TXT `v=DMARC1; p=none;` in Vercel DNS.
+- [x] DMARC record `_dmarc` TXT `v=DMARC1; p=none;` in Vercel DNS; visible
+  publicly (15 Dec 2026).
 - [x] Supabase → Auth → Rate Limits: keep the default 30 an hour (decided
   15 Dec 2026; Resend's free plan caps at 100 a day, 3,000 a month, shared
   by auth and reminder emails, so a higher hourly limit wouldn't help).
@@ -423,6 +424,14 @@ Testing milestone (owner, with Claude's checklist):
 - [x] A reminder email arrives from the new sender (14 Dec 2026).
 - [x] Two real accounts: data stays separate between them, checked both
   ways (15 Dec 2026; the multi-user part of Phase 9, brought forward).
+
+Follow-up for later phases (not part of 7.7):
+- A receiving address such as `support@nevermissaday.app` (the domain only
+  sends; it has no mailboxes). Needed by Phase 8 (privacy policy and support
+  contact) and Phase 10 (App Store listing). Options to decide then: email
+  forwarding to the owner's inbox, or a paid mailbox (Google Workspace,
+  Fastmail, iCloud+ custom domain). Must not clash with Resend's records on
+  `mail.`.
 
 ## Phase 7.8 — Native iOS builds, push and TestFlight (not started)
 
