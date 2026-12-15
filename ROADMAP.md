@@ -19,6 +19,7 @@ of each phase or milestone.
 | 7.6 — Adding people to circles | **Done** (14 Dec 2026) |
 | 7.6b — Web catch-up (Phase 7.5 changes on the web) | **Done** (14 Dec 2026) |
 | 7.7 — Own domain and email sending | **Done** (15 Dec 2026) |
+| 7.9 — Ten circle colours and your own birthday | **Planned**, awaiting approval (`docs/phase-7.9-plan.md`); built before 7.8 |
 | 7.8 — Native iOS builds, push and TestFlight | Not started (not yet enrolled with Apple; after 7.7) |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
@@ -490,6 +491,18 @@ Not in this phase: external TestFlight testers (need Apple's beta review
 and the privacy policy from Phase 8), App Store submission (Phase 10),
 Android builds and Google Play (deferred until the iOS app is stable; the
 Android bundle keeps being checked so the app stays cross-platform).
+
+## Phase 7.9 — Ten circle colours and your own birthday (planned)
+
+Owner request, 15 Dec 2026. Spec: `docs/phase 7.5/confetti_colours_and_your_bday.md`
+and its PDF (they call it "Phase 7.7"; renamed because 7.7 became the domain
+work). Built before Phase 7.8 while Apple reviews the enrolment. Plan, agreed
+decisions, migrations and tests: `docs/phase-7.9-plan.md`.
+
+- [ ] Plan approved
+- [ ] Part 1: ten circle colours, one per circle (migration, web, mobile)
+- [ ] Part 2: your own birthday, "The burst" (migration, web, mobile, greeting)
+- [ ] Later clean-up: drop the old hex colour column (needs approval)
 
 ## Technical decisions
 
