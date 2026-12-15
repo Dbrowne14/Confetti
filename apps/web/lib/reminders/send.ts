@@ -59,7 +59,7 @@ export const sendEmail = async (to: string, message: ReminderMessage, appUrl: st
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
     body: JSON.stringify({
-      from: process.env.REMINDER_EMAIL_FROM || "Confetti <onboarding@resend.dev>",
+      from: process.env.REMINDER_EMAIL_FROM || "Confetti <reminders@mail.nevermissaday.app>",
       to,
       subject: message.title,
       text: `${message.title}\n\n${message.body}\n\nOpen Confetti: ${appUrl}\n\nTo stop these emails, turn off Email on ${remindersUrl}`,

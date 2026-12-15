@@ -394,9 +394,9 @@ Owner steps (in order, guided one at a time; reference: `docs/auth-setup.md`
 - [x] Delete the old test key in Resend (14 Dec 2026). Only
   `confetti-mail-nevermissaday` remains.
 - [ ] Optional: DMARC record `_dmarc` TXT `v=DMARC1; p=none;` in Vercel DNS.
-- [ ] Supabase → Auth → Rate Limits: raise the email limit to suit testing
-  (Resend free plan: 100 emails a day, 3,000 a month, shared by auth and
-  reminder emails).
+- [x] Supabase → Auth → Rate Limits: keep the default 30 an hour (decided
+  15 Dec 2026; Resend's free plan caps at 100 a day, 3,000 a month, shared
+  by auth and reminder emails, so a higher hourly limit wouldn't help).
 - [x] Vercel → env var `REMINDER_EMAIL_FROM` =
   `Confetti <reminders@mail.nevermissaday.app>` (added) and
   `RESEND_API_KEY` set to the domain-limited key; redeployed; test
@@ -410,9 +410,10 @@ Owner steps (in order, guided one at a time; reference: `docs/auth-setup.md`
   switched). Mobile: `EXPO_PUBLIC_WEB_URL` points at the new address.
 
 Claude:
-- [ ] Update docs and checklists for the new sender and URLs; check that no
-  code assumes `onboarding@resend.dev` or the `vercel.app` address.
-- [ ] Remove the "temporary email restrictions" notes once verified.
+- [x] Update docs and checklists for the new sender and URLs; no code
+  assumes the `vercel.app` address, and the reminder sender's fallback is
+  now `reminders@mail.nevermissaday.app` (15 Dec 2026).
+- [x] Remove the "temporary email restrictions" notes (15 Dec 2026).
 
 Testing milestone (owner, with Claude's checklist):
 - [ ] Sign up, verify, resend and reset password with at least two new
@@ -545,8 +546,6 @@ Android bundle keeps being checked so the app stays cross-platform).
 - Mobile: Expo Go on the App Store will move to SDK 59 when it is released;
   the app must be upgraded then to keep opening in Expo Go. Phase 7.8's
   development build removes this dependency.
-- Email: until Phase 7.7 verifies a domain, auth emails only reach the
-  Resend account's own address (`docs/auth-setup.md`).
 - Mobile: tab screens are placeholders until Phase 6; Add birthday only
   checks details. Tested on iPhone only; Android not yet tried on a device.
 - Mobile: if the app is closed between "Create account" and entering the
