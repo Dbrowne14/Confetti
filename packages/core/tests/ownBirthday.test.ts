@@ -14,6 +14,7 @@ import {
   toOwnBirthdayColumns,
   type OwnBirthday,
 } from "../src/ownBirthday";
+import { groupUpcomingEntries } from "../src/upcoming";
 
 const bday = (month: number, day: number, year: number | null = null, showAge = true): OwnBirthday => ({
   month,
@@ -115,5 +116,41 @@ describe("parseOwnBirthdayInput", () => {
     expect(parseOwnBirthdayInput({ month: 1, day: 1, year: 2027, showAge: true }, today).ok).toBe(false);
     expect(parseOwnBirthdayInput({ month: 1, day: 1, year: 1850, showAge: true }, today).ok).toBe(false);
     expect(parseOwnBirthdayInput({ month: 1, day: 1, year: "abc", showAge: true }, today).ok).toBe(false);
+  });
+});
+
+describe("groupUpcomingEntries", () => {
+  const today = new Date(2026, 11, 15); // Tuesday
+  const entry = (id: number, month: number, day: number) => ({
+    person: {
+      id,
+      firstName: `P${id}`,
+      surname: null,
+      birthDay: day,
+      birthMonth: month,
+      birthYear: null,
+      circleId: null,
+      giftNotes: null,
+      reminders: { week_before: null, day_before: null, on_the_day: null },
+    },
+    date: new Date(month === 12 ? 2026 : 2027, month - 1, day),
+  });
+  it("puts your birthday in date order, before others that day", () => {
+    const groups = groupUpcomingEntries(
+      [entry(1, 12, 16), entry(2, 12, 19), entry(3, 1, 5)],
+      new Date(2026, 11, 19),
+      today,
+    );
+    expect([...groups.keys()]).toEqual(["This Week", "January 2027"]);
+    expect(groups.get("This Week")!.map((e) => (e.kind === "own" ? "own" : e.birthday.person.id))).toEqual([
+      1,
+      "own",
+      2,
+    ]);
+  });
+  it("adds it at the end, or alone, and leaves it out with null", () => {
+    expect([...groupUpcomingEntries([], new Date(2027, 2, 1), today).keys()]).toEqual(["March 2027"]);
+    const groups = groupUpcomingEntries([entry(1, 12, 16)], null, today);
+    expect(groups.get("This Week")).toHaveLength(1);
   });
 });

@@ -10,6 +10,7 @@ import { getAccountSummary } from "@/lib/fetches/getAccount";
 import { getAccountInitials } from "@confetti/core/account";
 import { TodayProvider } from "@/components/layout/TodayProvider";
 import { getIsoDateInTimeZone } from "@confetti/core/dates";
+import { OwnBirthdayProvider } from "@/components/ownBirthday/OwnBirthdayProvider";
 
 // Shell for the signed-in app: header, nav and the overlays every page can
 // open. Routes outside this group (e.g. /login) render without any of it.
@@ -30,6 +31,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     // padding keeps the end of every page clear of it.
     <div className="flex flex-1 flex-col pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0">
       <TodayProvider today={today}>
+      <OwnBirthdayProvider birthday={account.ownBirthday} displayName={account.displayName}>
       <BirthdayFormProvider>
         <ProfileProvider>
           <Header
@@ -40,6 +42,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           {children}
         </ProfileProvider>
       </BirthdayFormProvider>
+      </OwnBirthdayProvider>
       </TodayProvider>
     </div>
   );

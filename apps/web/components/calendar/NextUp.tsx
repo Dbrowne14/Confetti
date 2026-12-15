@@ -12,6 +12,11 @@ import { useProfile } from "../profile/ProfileProvider";
 import { useToday } from "@/components/layout/TodayProvider";
 import { NoBirthdays } from "@/components/birthday/NoBirthdays";
 import { ArrowButton } from "@/components/ui/ArrowButton";
+import { useOwnBirthday } from "@/components/ownBirthday/OwnBirthdayProvider";
+import { OwnBirthdayCard, OwnBirthdayGreeting } from "@/components/ownBirthday/OwnBirthdayCards";
+import { isOwnBirthdaySoon } from "@confetti/core/ownBirthday";
+
+type Slide = { key: string; node: React.ReactNode };
 
 type NextUpProps = {
   people: Person[];
@@ -25,48 +30,52 @@ export const NextUp = ({
   circles,
 }: NextUpProps) => {
   const today = useToday();
+  const { status } = useOwnBirthday();
   // Everyone on the soonest date. Empty when there are no birthdays yet.
   const next = getNextBirthdays(people, today);
-  const first = next.at(0);
+  // Your birthday within 30 days comes first (Phase 7.9); on the day it's
+  // the greeting above instead.
+  const slides: Slide[] = [
+    ...(isOwnBirthdaySoon(status) && !status.isToday
+      ? [{ key: "own", node: <OwnBirthdayCard status={status} /> }]
+      : []),
+    ...next.map((birthday) => ({
+      key: `person-${birthday.person.id}`,
+      node: <NextBirthdayButton birthday={birthday} circles={circles} today={today} />,
+    })),
+  ];
+  const first = slides.at(0);
   return (
-    <section className="flex flex-col gap-1 rounded-3xl bg-confetti-surface p-3 sm:gap-3 sm:p-6">
-      {next.length > 1 ? (
-        <NextUpCarousel birthdays={next} circles={circles} today={today} />
-      ) : (
-        <>
-          <h2 className={`flex ${labelClass}`}>Next Up</h2>
-          {first ? (
-            <NextBirthdayButton birthday={first} circles={circles} today={today} />
-          ) : (
-            <NoBirthdays />
-          )}
-        </>
-      )}
-    </section>
+    <div className="flex flex-col gap-4">
+      {status?.isToday && <OwnBirthdayGreeting status={status} />}
+      <section className="flex flex-col gap-1 rounded-3xl bg-confetti-surface p-3 sm:gap-3 sm:p-6">
+        {slides.length > 1 ? (
+          <NextUpCarousel slides={slides} />
+        ) : (
+          <>
+            <h2 className={`flex ${labelClass}`}>Next Up</h2>
+            {first ? first.node : <NoBirthdays />}
+          </>
+        )}
+      </section>
+    </div>
   );
 };
 
-// Several people share the next date: one card per person, swiped with
+// Several cards (people sharing the next date, and your birthday when it's
+// close): one card each, swiped with
 // native scroll-snap (so the browser keeps vertical page scrolling), with
 // dots, and arrows for mouse users, in the label row so the section keeps its
 // height. Never advances on its own.
-const NextUpCarousel = ({
-  birthdays,
-  circles,
-  today,
-}: {
-  birthdays: UpcomingBirthday[];
-  circles: Circle[];
-  today: Date;
-}) => {
+const NextUpCarousel = ({ slides }: { slides: Slide[] }) => {
   const scrollerRef = useRef<HTMLDivElement>(null);
-  // Tracked by person, so the same person stays in view when the list
-  // changes (a filter, an add, edit or delete); otherwise back to the first.
-  const [activeId, setActiveId] = useState<number | null>(null);
-  const found = birthdays.findIndex((b) => b.person.id === activeId);
+  // Tracked by card, so the same card stays in view when the list changes
+  // (an add, edit or delete); otherwise back to the first.
+  const [activeKey, setActiveKey] = useState<string | null>(null);
+  const found = slides.findIndex((slide) => slide.key === activeKey);
   const activeIndex = found === -1 ? 0 : found;
-  const count = birthdays.length;
-  const slidesKey = birthdays.map((b) => b.person.id).join(",");
+  const count = slides.length;
+  const slidesKey = slides.map((slide) => slide.key).join(",");
 
   // Slides are one scroller width apart (slide width plus the gap that
   // matches the scroller's padding), so the index is scrollLeft / width.
@@ -87,8 +96,8 @@ const NextUpCarousel = ({
     const scroller = scrollerRef.current;
     if (!scroller || scroller.clientWidth === 0) return;
     const index = Math.round(scroller.scrollLeft / scroller.clientWidth);
-    const birthday = birthdays[Math.min(Math.max(index, 0), count - 1)];
-    if (birthday) setActiveId(birthday.person.id);
+    const slide = slides[Math.min(Math.max(index, 0), count - 1)];
+    if (slide) setActiveKey(slide.key);
   };
 
   const goTo = (index: number) => {
@@ -116,9 +125,9 @@ const NextUpCarousel = ({
         <h2 className={`flex ${labelClass}`}>Next Up</h2>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1" aria-hidden>
-            {birthdays.map((b, index) => (
+            {slides.map((slide, index) => (
               <span
-                key={b.person.id}
+                key={slide.key}
                 className={`size-1.5 rounded-full transition-colors motion-reduce:transition-none ${
                   index === activeIndex ? "bg-confetti-ink" : "bg-confetti-ink/20"
                 }`}
@@ -151,9 +160,9 @@ const NextUpCarousel = ({
         onScroll={handleScroll}
         className="-m-1 flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {birthdays.map((birthday, index) => (
+        {slides.map((slide, index) => (
           <div
-            key={birthday.person.id}
+            key={slide.key}
             role="group"
             aria-roledescription="slide"
             aria-label={`${index + 1} of ${count}`}
@@ -161,7 +170,7 @@ const NextUpCarousel = ({
             inert={index !== activeIndex}
             className="w-full shrink-0 snap-center snap-always"
           >
-            <NextBirthdayButton birthday={birthday} circles={circles} today={today} />
+            {slide.node}
           </div>
         ))}
       </div>

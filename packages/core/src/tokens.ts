@@ -26,6 +26,8 @@ export const colours = {
   neutral: "#efe6d8", // calendar day with mixed or Uncategorised birthdays
   tabBar: "rgba(230,218,201,0.94)", // mobile tab bar background
   line: "rgba(59,36,25,0.10)", // card and tab bar borders
+  // Phase 7.9: the user's own birthday (coral is reserved for it and actions)
+  coralLight: "#fde7df", // own-birthday rows and the logo's disc
 } as const;
 
 // Decorative pastels (auth illustrations, success accents). Circles use the

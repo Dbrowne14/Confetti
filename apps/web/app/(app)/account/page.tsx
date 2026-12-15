@@ -14,6 +14,7 @@ export default async function AccountPage() {
       email={account.email}
       emailVerified={account.emailVerified}
       displayName={account.displayName}
+      ownBirthday={account.ownBirthday}
       timeZone={account.timeZone}
       timeZoneLabel={formatTimeZoneLabel(account.timeZone, now)}
       timeZoneGroups={getTimeZoneGroups(now, [account.timeZone])}
