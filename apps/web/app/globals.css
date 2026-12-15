@@ -23,6 +23,7 @@
   --color-confetti-neutral: #efe6d8; /* day with mixed or Uncategorised birthdays */
   --color-confetti-tab-bar: rgba(230,218,201,0.94); /* mobile tab bar */
   --color-confetti-line: rgba(59,36,25,0.10); /* card and tab bar borders */
+  --color-confetti-coral-light: #fde7df; /* own-birthday rows and the logo's disc */
 
   /* --- Decorative pastels (auth illustrations) ------------------------- */
   --color-circle-pink: #f2b6c6;
@@ -77,5 +78,49 @@ body {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Your own birthday (Phase 7.9): the logo's confetti pieces burst out from
+   the square once per day, then settle. Each piece is a <g> with --burst-x
+   / --burst-y (where it starts, towards the square) and --burst-r (spin).
+   Reduced motion: the pieces are simply there. */
+@keyframes confetti-burst {
+  from {
+    opacity: 0;
+    transform: translate(var(--burst-x, -6px), var(--burst-y, 6px)) rotate(var(--burst-r, 90deg)) scale(0.3);
+  }
+
+  55% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.confetti-burst > g {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: confetti-burst 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.confetti-burst > g:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.confetti-burst > g:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.confetti-burst > g:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-burst > g {
+    animation: none;
   }
 }

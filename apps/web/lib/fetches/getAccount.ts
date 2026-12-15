@@ -2,12 +2,16 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { createClient } from "../supabase/server";
 import { DEFAULT_TIME_ZONE } from "@confetti/core/timeZones";
+import { toOwnBirthday } from "@confetti/core/ownBirthday";
+import type { Database } from "@confetti/core/database";
 
-type ProfileRow = { display_name: string | null; time_zone: string };
+type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 
 // Reads the signed-in user's profile row (RLS limits it to their own).
 // Before the profiles migration is applied the table doesn't exist; fall back
-// to the signup metadata so the app keeps working, and report it.
+// to the signup metadata so the app keeps working, and report it. select("*")
+// so a profile from before the Phase 7.9 birthday columns still loads (the
+// birthday then reads as not set).
 const getProfile = async (
   supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
@@ -15,7 +19,7 @@ const getProfile = async (
 ) => {
   const { data, error } = await supabase
     .from("profiles")
-    .select("display_name, time_zone")
+    .select("*")
     .eq("id", userId)
     .maybeSingle<ProfileRow>();
 
@@ -27,6 +31,7 @@ const getProfile = async (
         ? metadataName.trim()
         : null),
     timeZone: data?.time_zone ?? DEFAULT_TIME_ZONE,
+    ownBirthday: toOwnBirthday(data),
     profileAvailable: !error,
   };
 };
@@ -47,6 +52,7 @@ export const getAccountSummary = async () => {
     email: typeof claims.email === "string" ? claims.email : "",
     displayName: profile.displayName,
     timeZone: profile.timeZone,
+    ownBirthday: profile.ownBirthday,
   };
 };
 

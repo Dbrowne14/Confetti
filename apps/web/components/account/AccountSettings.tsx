@@ -15,14 +15,18 @@ import { NamePanel, namePanelTitleId } from "./NamePanel";
 import { TimeZonePanel, timeZonePanelTitleId } from "./TimeZonePanel";
 import { ChangePasswordPanel, changePasswordTitleId } from "./ChangePasswordPanel";
 import { DeleteAccountPanel, deleteAccountTitleId } from "./DeleteAccountPanel";
+import { BirthdayPanel, birthdayPanelTitleId } from "./BirthdayPanel";
+import { LogoMark } from "@/components/ownBirthday/LogoMark";
+import { formatOwnBirthdaySetting, type OwnBirthday } from "@confetti/core/ownBirthday";
 
-const panels = ["name", "timezone", "password", "delete"] as const;
+const panels = ["name", "birthday", "timezone", "password", "delete"] as const;
 type Panel = (typeof panels)[number];
 
 export type AccountSettingsProps = {
   email: string;
   emailVerified: boolean;
   displayName: string | null;
+  ownBirthday: OwnBirthday | null;
   timeZone: string;
   timeZoneLabel: string;
   timeZoneGroups: TimeZoneGroup[];
@@ -35,6 +39,7 @@ export const AccountSettings = ({
   email,
   emailVerified,
   displayName,
+  ownBirthday,
   timeZone,
   timeZoneLabel,
   timeZoneGroups,
@@ -118,6 +123,38 @@ export const AccountSettings = ({
             value={name || "Not set"}
             onClick={() => open("name")}
           />
+          <button
+            type="button"
+            onClick={() => open("birthday")}
+            className="flex min-h-14.5 w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-confetti-ink/3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-confetti-ink active:bg-confetti-ink/5"
+          >
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-[15px] font-semibold text-confetti-ink">Birthday</span>
+              {ownBirthday ? (
+                <span className="flex items-center gap-1.5 text-[13px] text-confetti-muted">
+                  <LogoMark className="size-4" />
+                  {formatOwnBirthdaySetting(ownBirthday)}
+                </span>
+              ) : (
+                <span className="flex items-center gap-1.5 text-[13px] font-semibold text-confetti-ink">
+                  <LogoMark className="size-4" />
+                  Add yours
+                </span>
+              )}
+            </span>
+            <svg
+              aria-hidden
+              viewBox="0 0 16 16"
+              className="size-3.5 shrink-0 text-confetti-muted"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M6 3.5L10.5 8 6 12.5" />
+            </svg>
+          </button>
           <SettingsStaticRow
             title="Email"
             value={email}
@@ -171,6 +208,20 @@ export const AccountSettings = ({
         mobile="sheet"
       >
         <NamePanel currentName={name} onClose={close} onSaved={handleSaved} />
+      </ResponsiveDialog>
+
+      <ResponsiveDialog
+        isOpen={panel === "birthday"}
+        onClose={close}
+        labelledBy={birthdayPanelTitleId}
+        mobile="sheet"
+      >
+        <BirthdayPanel
+          key={ownBirthday ? `${ownBirthday.month}-${ownBirthday.day}-${ownBirthday.year}` : "none"}
+          current={ownBirthday}
+          onClose={close}
+          onSaved={handleSaved}
+        />
       </ResponsiveDialog>
 
       <ResponsiveDialog

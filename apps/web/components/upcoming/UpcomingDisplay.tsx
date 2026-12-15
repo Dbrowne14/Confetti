@@ -10,13 +10,16 @@ import { UpcomingBirthdayRow } from "@/components/birthday/UpcomingBirthdayRow";
 import { formatPeopleCount, getCircleForPerson } from "@confetti/core/circles";
 import { getDaysUntil } from "@confetti/core/dates";
 import { searchPeople } from "@confetti/core/search";
-import { groupUpcomingBirthdays } from "@confetti/core/upcoming";
+import { groupUpcomingEntries } from "@confetti/core/upcoming";
+import { useOwnBirthday } from "@/components/ownBirthday/OwnBirthdayProvider";
+import { OwnBirthdayRow } from "@/components/ownBirthday/OwnBirthdayCards";
 import { useToday } from "@/components/layout/TodayProvider";
 import { NoBirthdays } from "@/components/birthday/NoBirthdays";
 import { sectionLabelClass } from "@/components/ui/sectionLabel";
 
 // Everyone, grouped This week / later this month / month by month. With a
-// search, the matching people instead, under "{n} people".
+// search, the matching people instead, under "{n} people". Your own
+// birthday sits in date order (Phase 7.9), but never in search results.
 export const UpcomingDisplay = ({
   people,
   circles,
@@ -27,6 +30,7 @@ export const UpcomingDisplay = ({
   query: string;
 }) => {
   const today = useToday();
+  const { status: own } = useOwnBirthday();
   const search = query.trim();
 
   const row = (birthday: UpcomingBirthday, highlight?: string) => (
@@ -58,16 +62,23 @@ export const UpcomingDisplay = ({
   }
 
   const upcoming = getUpcomingBirthdays(people, today);
-  if (upcoming.length === 0) return <NoBirthdays />;
+  if (upcoming.length === 0 && !own) return <NoBirthdays />;
 
   return (
     <div className="flex flex-col gap-6">
-      {Array.from(groupUpcomingBirthdays(upcoming, today), ([label, group]) => (
+      {Array.from(groupUpcomingEntries(upcoming, own?.date ?? null, today), ([label, entries]) => (
         <section key={label} className="flex flex-col gap-2">
           <h2 className={sectionLabelClass}>{label}</h2>
-          {group.birthdays.map((birthday) => row(birthday))}
+          {entries.map((entry) =>
+            entry.kind === "own" && own ? (
+              <OwnBirthdayRow key="own" status={own} />
+            ) : entry.kind === "person" ? (
+              row(entry.birthday)
+            ) : null,
+          )}
         </section>
       ))}
+      {upcoming.length === 0 && <NoBirthdays />}
     </div>
   );
 };

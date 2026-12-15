@@ -4,6 +4,8 @@ import { ArrowButton } from "@/components/ui/ArrowButton";
 import type { Circle } from "@confetti/core/types";
 import type { Person } from "@confetti/core/types";
 import { CalendarDay } from "./CalendarDay";
+import { useOwnBirthday } from "@/components/ownBirthday/OwnBirthdayProvider";
+import { isOwnBirthdayOn } from "@confetti/core/ownBirthday";
 import { useToday } from "@/components/layout/TodayProvider";
 import { monthNames } from "@confetti/core/dates";
 import { weekdayLabels } from "@confetti/core/calendar";
@@ -31,6 +33,7 @@ export const MonthCalendar = ({
   onSelectDay,
 }: MonthCalendarProps) => {
   const today = useToday();
+  const { birthday: ownBirthday, pieces } = useOwnBirthday();
   const firstMonth = new Date(today.getFullYear(), today.getMonth(), 1);
   const lastMonth = new Date(
     today.getFullYear(),
@@ -91,7 +94,10 @@ export const MonthCalendar = ({
             isCurrentMonth={date.getMonth() === month}
             isToday={isSameDay(date, today)}
             isSelected={selectedDay !== null && isSameDay(date, selectedDay)}
-            markers={getDayMarkers(getBirthdaysForDate(people, date), circles)}
+            markers={getDayMarkers(getBirthdaysForDate(people, date), circles, {
+              isOwnBirthday: isOwnBirthdayOn(ownBirthday, date),
+            })}
+            pieces={pieces}
             onSelect={onSelectDay}
           />
         ))}

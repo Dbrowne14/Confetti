@@ -14,6 +14,10 @@ import type { Circle, Person } from "@confetti/core/types";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons/Icons";
 import { AppText } from "@/components/ui/AppText";
 import { IconButton } from "@/components/ui/IconButton";
+import Svg, { Circle as SvgCircle, Path, Rect } from "react-native-svg";
+import { isOwnBirthdayOn } from "@confetti/core/ownBirthday";
+import { Burst } from "@/components/ownBirthday/Burst";
+import { useOwnBirthday, type Pieces } from "@/data/OwnBirthdayProvider";
 import { colours, fontFamily, radius, space } from "@/theme";
 
 // How far ahead of the current month the user can browse (as the web).
@@ -34,7 +38,9 @@ const OUT_OF_MONTH_OPACITY = 0.55;
 
 // The month: six fixed rows so it never changes height. Each day shows its
 // birthdays with a fill and markers (rules in @confetti/core/calendar);
-// today has a solid outline, the last tapped day a dashed one.
+// today has a solid outline, the last tapped day a dashed one. Your own
+// birthday (Phase 7.9) is the logo: an ink square, cream number, and four
+// confetti pieces breaking out of its top-right corner.
 export const MonthCalendar = ({
   people,
   circles,
@@ -57,6 +63,7 @@ export const MonthCalendar = ({
   const year = shown.getFullYear();
   const month = shown.getMonth();
   const weeks = getCalendarWeeks(year, month, { fixedWeeks: true });
+  const { birthday: ownBirthday, pieces } = useOwnBirthday();
 
   return (
     <View style={styles.card}>
@@ -100,7 +107,10 @@ export const MonthCalendar = ({
                 isCurrentMonth={date.getMonth() === month}
                 isToday={isSameDay(date, today)}
                 isSelected={selected !== null && isSameDay(date, selected)}
-                markers={getDayMarkers(getBirthdaysForDate(people, date), circles)}
+                markers={getDayMarkers(getBirthdaysForDate(people, date), circles, {
+                  isOwnBirthday: isOwnBirthdayOn(ownBirthday, date),
+                })}
+                pieces={pieces}
                 onPress={() => {
                   setSelected(date);
                   onSelectDay(date);
@@ -120,6 +130,7 @@ const CalendarDay = ({
   isToday,
   isSelected,
   markers,
+  pieces,
   onPress,
 }: {
   date: Date;
@@ -127,8 +138,10 @@ const CalendarDay = ({
   isToday: boolean;
   isSelected: boolean;
   markers: DayMarkers;
+  pieces: Pieces;
   onPress: () => void;
 }) => {
+  const own = markers.isOwnBirthday;
   const faded = isCurrentMonth ? null : styles.faded;
   return (
     <Pressable
@@ -156,13 +169,15 @@ const CalendarDay = ({
           <AppText
             style={[
               styles.number,
-              isToday && styles.todayNumber,
+              (isToday || own) && styles.todayNumber,
               !isCurrentMonth && styles.outOfMonthNumber,
+              own && styles.ownNumber,
             ]}
             maxFontSizeMultiplier={1.15}
           >
             {date.getDate()}
           </AppText>
+          {own ? <CellPieces pieces={pieces} faded={!isCurrentMonth} /> : null}
           <Markers markers={markers} style={faded} />
         </View>
       )}
@@ -246,6 +261,10 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   todayNumber: { fontFamily: fontFamily.extrabold },
+  ownNumber: { color: colours.surface },
+  visible: { overflow: "visible" },
+  // The spec's 46pt cell, whose 38pt square starts at 4,4.
+  pieces: { position: "absolute", left: -4, top: -4, width: CELL_HEIGHT, height: CELL_HEIGHT },
   outOfMonthNumber: { color: colours.outOfMonth },
   markers: { position: "absolute", left: -8, right: -8, alignItems: "center" },
   dots: { flexDirection: "row", justifyContent: "center", gap: 5 - DOT_RING * 2 },
@@ -275,3 +294,22 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
 });
+
+// The spec's four pieces, in the 46pt cell's coordinates; they overflow
+// into the row gap above and the margin on the right.
+const CellPieces = ({ pieces, faded }: { pieces: Pieces; faded: boolean }) => (
+  <Burst pieces={pieces} origin="91% 9%" style={[styles.pieces, faded && styles.faded]}>
+    <Svg width={CELL_HEIGHT} height={CELL_HEIGHT} viewBox="0 0 46 46" style={styles.visible}>
+      <Rect x={37} y={-4} width={9} height={3.8} rx={1.4} fill={colours.coral} transform="rotate(-32 41.5 -2.1)" />
+      <Path d="M29.5 -5.5 35.5 -4 31.2 .2z" fill="#e0a33c" />
+      <SvgCircle cx={46.6} cy={10} r={2.4} fill="#2e4a6b" />
+      <Path
+        d="M43.6 21.5c1.2-1.5 2.4 1.5 3.6 0s2.4 1.5 3.6 0"
+        stroke="#6e9e6a"
+        strokeWidth={2}
+        strokeLinecap="round"
+        fill="none"
+      />
+    </Svg>
+  </Burst>
+);

@@ -1,3 +1,4 @@
+import { colours } from "./tokens";
 import { isBirthdayOn } from "./birthdays";
 import { monthNames } from "./dates";
 import { getCircleTint, NEUTRAL_DAY_FILL, UNCATEGORISED_COLOUR } from "./palette";
@@ -55,14 +56,24 @@ export const MAX_DAY_DOTS = 3;
 
 export type DayMarkers = {
   fill: string | null;
+  // The user's own birthday (Phase 7.9): an ink square with the logo's
+  // confetti. Not counted in `count`; other people's markers stay.
+  isOwnBirthday: boolean;
   dots: string[]; // empty when there are none, or a count bubble instead
   count: number;
   // Each circle once, in dot order ("Uncategorised" for people without one).
   circleNames: string[];
 };
 
-export const getDayMarkers = (birthdays: Person[], circles: Circle[]): DayMarkers => {
-  if (birthdays.length === 0) return { fill: null, dots: [], count: 0, circleNames: [] };
+export const getDayMarkers = (
+  birthdays: Person[],
+  circles: Circle[],
+  { isOwnBirthday = false }: { isOwnBirthday?: boolean } = {},
+): DayMarkers => {
+  const own = isOwnBirthday ? colours.ink : null;
+  if (birthdays.length === 0) {
+    return { fill: own, isOwnBirthday, dots: [], count: 0, circleNames: [] };
+  }
 
   // Group by circle, in the circles' own order, Uncategorised last.
   const rank = (person: Person) => {
@@ -77,7 +88,8 @@ export const getDayMarkers = (birthdays: Person[], circles: Circle[]): DayMarker
   const single = ranks.size === 1 ? circles[sorted[0].rank] : undefined;
 
   return {
-    fill: single ? getCircleTint(single.colour) : NEUTRAL_DAY_FILL,
+    fill: own ?? (single ? getCircleTint(single.colour) : NEUTRAL_DAY_FILL),
+    isOwnBirthday,
     dots:
       birthdays.length > MAX_DAY_DOTS
         ? []
@@ -96,6 +108,7 @@ export const formatDayLabel = (
   const parts = [`${date.getDate()} ${monthNames[date.getMonth()]}`];
   if (isToday) parts.push("today");
   if (isSelected) parts.push("selected");
+  if (markers.isOwnBirthday) parts.push("your birthday");
   if (markers.count > 0) {
     parts.push(`${formatBirthdayCount(markers.count)}: ${markers.circleNames.join(", ")}`);
   }

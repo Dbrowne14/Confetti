@@ -18,7 +18,10 @@ and PR:
 ## Decisions (agreed 15 Dec 2026)
 
 The six defaults in the spec (page 7 of the PDF):
-1. **Next up:** your birthday is the first card when it's within 30 days. On
+1. **Next up:** your birthday shows only when it really is the next
+   birthday, alongside anyone on the same day; it never jumps ahead of a
+   sooner one (owner decision, 16 Dec 2026, replacing "first within 30
+   days"). On
    the day, it becomes the greeting.
 2. **Notification:** one on the day, on by default. No week-before or
    day-before reminders for yourself.
@@ -50,7 +53,7 @@ Clarifications agreed with the owner:
 
   If they've turned email reminders off, they don't get it. There's no
   separate switch for it.
-- **Next up order:** if your birthday is within 30 days, your card comes
+- **Next up order (superseded, see decision 1):** if your birthday is within 7 days, your card comes
   first even if someone else's birthday is sooner.
 
 ---
@@ -375,7 +378,7 @@ commit;
   - other people's dots stay on the square's edge;
   - the today and selected outlines still apply.
 - **Next up (`NextUp.tsx`):**
-  - **Within 30 days:** a "Your birthday" card goes first in the carousel:
+  - **Within 7 days:** a "Your birthday" card goes first in the carousel:
     raised background, coral border, the mark on a light-coral disc, a coral
     countdown pill.
   - **On the day:** a "TODAY" greeting card, with:
@@ -445,7 +448,7 @@ commit;
 - **Manual, both apps:**
   - setting, editing and removing your birthday;
   - the calendar cell alone, with others, as today and as the selected day;
-  - Next up within and beyond 30 days, and the greeting on the day (tested
+  - Next up within and beyond 7 days, and the greeting on the day (tested
     by setting your birthday to today);
   - Reduce Motion on and off, and the burst running once per day;
   - Upcoming row, search excluding you;

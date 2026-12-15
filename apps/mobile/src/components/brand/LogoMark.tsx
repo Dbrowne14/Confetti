@@ -3,9 +3,10 @@ import { colours } from "@/theme";
 
 // The "burst from the square" mark: the ink square with four pieces of
 // confetti breaking out of its top-right corner, in circle colours. At 16pt
-// and below the pieces are too small to read, so the plain square is used.
-export const LogoMark = ({ size }: { size: number }) =>
-  size <= 16 ? (
+// and below the pieces are too small to read, so the plain square is used,
+// except with `withPieces` (on the user's birthday, Phase 7.9).
+export const LogoMark = ({ size, withPieces = false }: { size: number; withPieces?: boolean }) =>
+  size <= 16 && !withPieces ? (
     <Svg width={size} height={size} viewBox="0 0 48 48" accessible={false}>
       <Rect x={4} y={4} width={40} height={40} rx={11} fill={colours.ink} />
     </Svg>

@@ -12,6 +12,9 @@ type SubmitButtonProps = {
   type?: "submit" | "button";
   onClick?: () => void;
   className?: string;
+  // Sent with the form when this button submits it (e.g. intent=remove).
+  name?: string;
+  value?: string;
 };
 
 export const SubmitButton = ({
@@ -23,9 +26,13 @@ export const SubmitButton = ({
   type = "submit",
   onClick,
   className = "",
+  name,
+  value,
 }: SubmitButtonProps) => (
   <button
     type={type}
+    name={name}
+    value={value}
     onClick={onClick}
     disabled={pending || disabled}
     aria-disabled={pending || disabled}

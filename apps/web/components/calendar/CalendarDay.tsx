@@ -1,4 +1,6 @@
 import { formatDayLabel, type DayMarkers } from "@confetti/core/calendar";
+import { BurstPieces } from "@/components/ownBirthday/LogoMark";
+import type { Pieces } from "@/components/ownBirthday/OwnBirthdayProvider";
 
 type CalendarDayProps = {
   date: Date;
@@ -6,6 +8,9 @@ type CalendarDayProps = {
   isToday: boolean;
   isSelected: boolean;
   markers: DayMarkers;
+  // Your birthday's confetti: still, bursting (first visit that day) or not
+  // yet known.
+  pieces?: Pieces;
   onSelect: (date: Date) => void;
 };
 
@@ -13,15 +18,19 @@ type CalendarDayProps = {
 // square filled with the circle's tint (rules in @confetti/core/calendar),
 // with dots for 1–3 people or a count bubble for 4+ on its bottom edge.
 // Today has a solid outline; the selected day a dashed one. Days outside
-// the month are faded.
+// the month are faded. Your own birthday (Phase 7.9) is the logo: an ink
+// square with a cream number and four confetti pieces breaking out of its
+// top-right corner; other people's dots stay on its edge.
 export const CalendarDay = ({
   date,
   isCurrentMonth,
   isToday,
   isSelected,
   markers,
+  pieces = "still",
   onSelect,
 }: CalendarDayProps) => {
+  const own = markers.isOwnBirthday;
   const faded = isCurrentMonth ? "" : "opacity-55";
   return (
     <button
@@ -50,16 +59,49 @@ export const CalendarDay = ({
         />
         <span
           className={`relative text-base tabular-nums sm:text-[17px] ${
-            isToday ? "font-extrabold" : "font-medium"
-          } ${isCurrentMonth ? "text-confetti-ink" : "text-confetti-out-of-month"}`}
+            isToday || own ? "font-extrabold" : "font-medium"
+          } ${own ? "text-confetti-surface" : isCurrentMonth ? "text-confetti-ink" : "text-confetti-out-of-month"}`}
         >
           {date.getDate()}
         </span>
+        {own && <CellPieces pieces={pieces} className={faded} />}
         <Markers markers={markers} className={faded} />
       </span>
     </button>
   );
 };
+
+// The spec's pieces, in the coordinates of a 46-unit cell whose square is
+// 4–42: the SVG is the square plus 4/38 on each side, overflowing above and
+// to the right into the row and column gaps.
+const CellPieces = ({ pieces, className }: { pieces: Pieces; className: string }) => (
+  <svg
+    aria-hidden
+    viewBox="0 0 46 46"
+    className={`pointer-events-none absolute -inset-[10.5%] size-[121%] overflow-visible ${className}`}
+  >
+    <BurstPieces pieces={pieces}>
+      <g style={{ "--burst-x": "-6px", "--burst-y": "7px" } as React.CSSProperties}>
+        <rect x="37" y="-4" width="9" height="3.8" rx="1.4" fill="#f5866b" transform="rotate(-32 41.5 -2.1)" />
+      </g>
+      <g style={{ "--burst-x": "-2px", "--burst-y": "8px" } as React.CSSProperties}>
+        <path d="M29.5 -5.5 35.5 -4 31.2 .2z" fill="#e0a33c" />
+      </g>
+      <g style={{ "--burst-x": "-8px", "--burst-y": "2px" } as React.CSSProperties}>
+        <circle cx="46.6" cy="10" r="2.4" fill="#2e4a6b" />
+      </g>
+      <g style={{ "--burst-x": "-8px", "--burst-y": "-1px" } as React.CSSProperties}>
+        <path
+          d="M43.6 21.5c1.2-1.5 2.4 1.5 3.6 0s2.4 1.5 3.6 0"
+          stroke="#6e9e6a"
+          strokeWidth="2"
+          strokeLinecap="round"
+          fill="none"
+        />
+      </g>
+    </BurstPieces>
+  </svg>
+);
 
 // Dots (1–3 people) or a count bubble (4+), centred on the shape's bottom edge.
 const Markers = ({ markers, className }: { markers: DayMarkers; className: string }) => {

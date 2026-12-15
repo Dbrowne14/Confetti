@@ -1,14 +1,18 @@
 import "server-only";
 import { PERSON_COLUMNS, toPerson, type PersonRow } from "@confetti/core/database";
 import type { DueReminder } from "@confetti/core/reminders";
+import type { IsoDate } from "@confetti/core/dates";
+import { toOwnBirthday } from "@confetti/core/ownBirthday";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   buildDeliveries,
   deliveryKey,
+  getBirthdayGreeting,
   getDueUsers,
   getUserReminders,
   toReminderSettings,
   type Channel,
+  type Greeting,
   type ReminderUser,
 } from "./plan";
 import { isEmailConfigured, sendEmail, sendPush } from "./send";
@@ -18,7 +22,8 @@ import { isEmailConfigured, sendEmail, sendPush } from "./send";
 // reminders are never sent. Each reminder is claimed in reminder_deliveries
 // before sending; the unique key means overlapping or repeated runs can't
 // send it twice. Failed sends are retried by later runs within the catch-up
-// window, up to MAX_ATTEMPTS.
+// window, up to MAX_ATTEMPTS. On the user's own birthday a greeting leads
+// the message (Phase 7.9), claimed the same way in own_birthday_deliveries.
 
 const MAX_ATTEMPTS = 3;
 const KEEP_DELIVERIES_DAYS = 400;
@@ -51,7 +56,8 @@ export const runReminders = async (now: Date, appUrl: string): Promise<RunSummar
   ]);
   if (candidates.size === 0) return summary;
 
-  const profilesReply = await db.from("profiles").select("id, time_zone").in("id", [...candidates]);
+  // select("*"): works before and after the Phase 7.9 birthday columns exist.
+  const profilesReply = await db.from("profiles").select("*").in("id", [...candidates]);
   if (profilesReply.error) throw profilesReply.error;
 
   const users: ReminderUser[] = profilesReply.data.map((profile) => ({
@@ -59,6 +65,8 @@ export const runReminders = async (now: Date, appUrl: string): Promise<RunSummar
     timeZone: profile.time_zone,
     settings: toReminderSettings(settingsByUser.get(profile.id)),
     hasDevices: tokensByUser.has(profile.id),
+    ownBirthday: toOwnBirthday(profile),
+    displayName: profile.display_name,
   }));
   const due = getDueUsers(now, users, emailAvailable);
   summary.dueUsers = due.length;
@@ -77,18 +85,28 @@ export const runReminders = async (now: Date, appUrl: string): Promise<RunSummar
   for (const user of due) {
     const people = (peopleByUser.get(user.userId) ?? []).map(toPerson);
     const reminders = getUserReminders(user.date, people, user.settings);
-    if (reminders.length === 0) continue;
+    const greeting = getBirthdayGreeting(user, user.date);
+    if (reminders.length === 0 && !greeting) continue;
 
     // Claim each reminder per channel; only claimed ones are sent.
     const claimed = new Map<Channel, DueReminder[]>();
     const claimedIds = new Map<Channel, number[]>();
+    const greetings = new Map<Channel, Greeting>();
+    const greetingIds = new Map<Channel, number>();
     for (const channel of user.channels) {
-      const ids = await claim(db, user.userId, reminders, channel);
+      const ids = reminders.length > 0 ? await claim(db, user.userId, reminders, channel) : new Map<string, number>();
       claimed.set(channel, reminders.filter((r) => ids.has(deliveryKey(r, channel))));
       claimedIds.set(channel, [...ids.values()]);
+      if (greeting) {
+        const id = await claimGreeting(db, user.userId, user.date, channel);
+        if (id !== null) {
+          greetings.set(channel, greeting);
+          greetingIds.set(channel, id);
+        }
+      }
     }
 
-    for (const delivery of buildDeliveries(claimed)) {
+    for (const delivery of buildDeliveries(claimed, greetings)) {
       let ok = false;
       if (delivery.channel === "push") {
         const result = await sendPush(tokensByUser.get(user.userId) ?? [], delivery.message);
@@ -101,18 +119,20 @@ export const runReminders = async (now: Date, appUrl: string): Promise<RunSummar
         ok = data.user?.email ? await sendEmail(data.user.email, delivery.message, appUrl) : false;
       }
       const ids = claimedIds.get(delivery.channel) ?? [];
-      await db
-        .from("reminder_deliveries")
-        .update({ status: ok ? "sent" : "failed", updated_at: new Date().toISOString() })
-        .in("id", ids);
-      if (ok) summary.sent += delivery.reminders.length;
-      else summary.failed += delivery.reminders.length;
+      const result = { status: ok ? ("sent" as const) : ("failed" as const), updated_at: new Date().toISOString() };
+      if (ids.length > 0) await db.from("reminder_deliveries").update(result).in("id", ids);
+      const greetingId = delivery.greeting ? greetingIds.get(delivery.channel) : undefined;
+      if (greetingId !== undefined) await db.from("own_birthday_deliveries").update(result).eq("id", greetingId);
+      const count = delivery.reminders.length + (delivery.greeting ? 1 : 0);
+      if (ok) summary.sent += count;
+      else summary.failed += count;
     }
   }
 
   // Housekeeping: old delivery records are no longer needed.
   const cutoff = new Date(now.getTime() - KEEP_DELIVERIES_DAYS * 86_400_000).toISOString();
   await db.from("reminder_deliveries").delete().lt("created_at", cutoff);
+  await db.from("own_birthday_deliveries").delete().lt("created_at", cutoff);
 
   return summary;
 };
@@ -169,4 +189,44 @@ const claim = async (
     if (!retried.error && retried.data.length === 1) claimed.set(key, row.id);
   }
   return claimed;
+};
+
+// The birthday greeting for one channel: a new "sending" row, or an earlier
+// failure with attempts left (claimed back with a conditional update, so two
+// runs can't both send it). Null when it was sent already or is in flight.
+const claimGreeting = async (
+  db: Admin,
+  userId: string,
+  date: IsoDate,
+  channel: Channel,
+): Promise<number | null> => {
+  const inserted = await db
+    .from("own_birthday_deliveries")
+    .upsert(
+      { user_id: userId, birthday_date: date, channel },
+      { onConflict: "user_id,birthday_date,channel", ignoreDuplicates: true },
+    )
+    .select("id");
+  if (inserted.error) throw inserted.error;
+  if (inserted.data.length === 1) return inserted.data[0].id;
+
+  const failed = await db
+    .from("own_birthday_deliveries")
+    .select("id, attempts")
+    .eq("user_id", userId)
+    .eq("birthday_date", date)
+    .eq("channel", channel)
+    .eq("status", "failed")
+    .lt("attempts", MAX_ATTEMPTS)
+    .maybeSingle();
+  if (failed.error) throw failed.error;
+  if (!failed.data) return null;
+  const retried = await db
+    .from("own_birthday_deliveries")
+    .update({ status: "sending", attempts: failed.data.attempts + 1, updated_at: new Date().toISOString() })
+    .eq("id", failed.data.id)
+    .eq("status", "failed")
+    .eq("attempts", failed.data.attempts)
+    .select("id");
+  return !retried.error && retried.data.length === 1 ? failed.data.id : null;
 };

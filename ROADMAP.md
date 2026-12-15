@@ -19,7 +19,7 @@ of each phase or milestone.
 | 7.6 — Adding people to circles | **Done** (14 Dec 2026) |
 | 7.6b — Web catch-up (Phase 7.5 changes on the web) | **Done** (14 Dec 2026) |
 | 7.7 — Own domain and email sending | **Done** (15 Dec 2026) |
-| 7.9 — Ten circle colours and your own birthday | **In progress**: plan approved; part 1 (colours) in review (`docs/phase-7.9-plan.md`) |
+| 7.9 — Ten circle colours and your own birthday | **In progress**: part 1 (colours) merged; part 2 (your birthday) in review (`docs/phase-7.9-plan.md`) |
 | 7.8 — Native iOS builds, push and TestFlight | Not started (not yet enrolled with Apple; after 7.7) |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
@@ -492,7 +492,7 @@ and the privacy policy from Phase 8), App Store submission (Phase 10),
 Android builds and Google Play (deferred until the iOS app is stable; the
 Android bundle keeps being checked so the app stays cross-platform).
 
-## Phase 7.9 — Ten circle colours and your own birthday (planned)
+## Phase 7.9 — Ten circle colours and your own birthday
 
 Owner request, 15 Dec 2026. Spec: `docs/phase 7.5/confetti_colours_and_your_bday.md`
 and its PDF (they call it "Phase 7.7"; renamed because 7.7 became the domain
@@ -500,8 +500,8 @@ work). Built before Phase 7.8 while Apple reviews the enrolment. Plan, agreed
 decisions, migrations and tests: `docs/phase-7.9-plan.md`.
 
 - [x] Plan approved (15 Dec 2026)
-- [ ] Part 1: ten circle colours, one per circle (migration, web, mobile):
-  built, in review. Owner applies `20261216120000_circle_colour_keys.sql`
+- [x] Part 1: ten circle colours, one per circle (migration, web, mobile):
+  merged (PR #18), database tests passed. Owner applies `20261216120000_circle_colour_keys.sql`
   and runs `supabase/tests/circle_colours.sql` **before** the preview test
   and the merge (the new code reads `colour_key`).
   Found while building: a flagged circle can claim its own colour once it's
@@ -509,7 +509,22 @@ decisions, migrations and tests: `docs/phase-7.9-plan.md`.
   Picker labels (owner decision, 15 Dec 2026): no colour names or
   "Selected" on screen; only the owning circle's name under taken colours
   and "Current" when editing. Screen readers still hear the colour names.
-- [ ] Part 2: your own birthday, "The burst" (migration, web, mobile, greeting)
+- [ ] Part 2: your own birthday, "The burst" (migration, web, mobile, greeting):
+  built, in review. Owner applies `20261217120000_own_birthday.sql` and runs
+  `supabase/tests/own_birthday.sql` (and `rls_isolation.sql`) before the
+  merge. The apps read profiles with `select("*")`, so they still load
+  before it's applied (the birthday then reads as not set); saving a
+  birthday and the greeting email need it.
+  Owner decisions, 16 Dec 2026: Next up shows your card only when your
+  birthday really is next (alongside anyone on the same day), never ahead
+  of a sooner one; "Add yours" on Account is ink with the logo mark.
+  Changes from the plan: `own_birthday_deliveries` also has `status` and
+  `attempts`, so a failed greeting retries like other reminders; the
+  database also refuses 29 February in a non-leap year and a full date in
+  the future; the greeting uses the app's serif (Fraunces), not the spec's
+  Newsreader; on mobile the Birthday setting is a screen in the Account
+  sheet, like Name and Time zone; the burst on mobile animates the pieces
+  as one group (scale and fade from the square's corner).
 - [ ] Later clean-up: drop the old hex colour column (needs approval)
 
 ## Technical decisions

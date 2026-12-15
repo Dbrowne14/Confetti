@@ -1,6 +1,7 @@
 -- Confetti: data-isolation check between two real users.
 -- Run in the Supabase SQL Editor AFTER the migrations (including Phase 7.9's
--- 20261216120000_circle_colour_keys), with at least two users in auth.users.
+-- 20261216120000_circle_colour_keys and 20261217120000_own_birthday), with
+-- at least two users in auth.users.
 --
 -- It gives user B a temporary circle and birthday, then acts as user A and
 -- tries to read and change B's rows. All of it runs in a block that is always
@@ -39,6 +40,9 @@ begin
     if b_circle is null then raise exception 'User B uses all ten colours; delete one of B''s circles first'; end if;
     insert into public.people (user_id, first_name, birth_day, birth_month, circle_id)
     values (user_b, 'rls-test', 1, 1, b_circle);
+    -- B's own birthday (Phase 7.9).
+    update public.profiles set birthday_month = 3, birthday_day = 14, birthday_year = 1990
+    where id = user_b;
 
     -- Act as user A, exactly as the Data API would.
     execute 'set local role authenticated';
@@ -55,6 +59,14 @@ begin
     update public.profiles set display_name = 'rls-test' where id = user_b;
     get diagnostics n = row_count;
     if n <> 0 then raise exception 'profiles: A updated B''s profile'; end if;
+
+    -- B's own birthday: A can't see it or change it.
+    select count(*) into n from public.profiles where id = user_b and birthday_month is not null;
+    if n <> 0 then raise exception 'profiles: A can read B''s birthday'; end if;
+    update public.profiles set birthday_month = 1, birthday_day = 1 where id = user_b;
+    get diagnostics n = row_count;
+    if n <> 0 then raise exception 'profiles: A changed B''s birthday'; end if;
+    notes := array_append(notes, 'OK: A can''t read or change B''s birthday');
 
     begin
       insert into public.profiles (id) values (user_b);

@@ -2,6 +2,9 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { getAccountInitials } from "@confetti/core/account";
+import { formatOwnBirthdaySetting } from "@confetti/core/ownBirthday";
+import { LogoMark } from "@/components/brand/LogoMark";
+import { useOwnBirthday } from "@/data/OwnBirthdayProvider";
 import { formatTimeZoneLabel } from "@confetti/core/timeZones";
 import { useAuth } from "@/auth/AuthProvider";
 import { SheetHeader } from "@/components/navigation/SheetHeader";
@@ -20,6 +23,8 @@ export default function AccountScreen() {
   const email = session?.user.email ?? "";
   const verified = Boolean(session?.user.email_confirmed_at);
   const name = profile?.displayName ?? null;
+  const birthday = profile?.ownBirthday ?? null;
+  const isBirthdayToday = useOwnBirthday().status?.isToday ?? false;
 
   const logOut = async () => {
     setLoggingOut(true);
@@ -46,6 +51,21 @@ export default function AccountScreen() {
 
       <SettingsGroup label="Profile">
         <SettingsRow label="Name" value={name ?? "Not set"} onPress={() => router.push("/account/name")} />
+        <SettingsRow
+          label="Birthday"
+          value={birthday ? formatOwnBirthdaySetting(birthday) : undefined}
+          accessory={
+            birthday ? (
+              <LogoMark size={16} withPieces={isBirthdayToday} />
+            ) : (
+              <View style={styles.addYours}>
+                <LogoMark size={16} />
+                <AppText variant="bodyStrong">Add yours</AppText>
+              </View>
+            )
+          }
+          onPress={() => router.push("/account/birthday")}
+        />
         <SettingsRow label="Email" value={verified ? `${email} · Verified` : `${email} · Not verified`} />
       </SettingsGroup>
 
@@ -79,4 +99,5 @@ export default function AccountScreen() {
 const styles = StyleSheet.create({
   identity: { flexDirection: "row", alignItems: "center", gap: space.md },
   identityText: { flex: 1, minWidth: 0 },
+  addYours: { flexDirection: "row", alignItems: "center", gap: 6 },
 });

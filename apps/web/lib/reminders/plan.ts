@@ -2,8 +2,15 @@
 // on which channels, and what the message says. No I/O, so it's unit tested
 // (tests/reminderPlan.test.ts); run.ts does the reading and sending.
 
-import { getIsoDateInTimeZone, type IsoDate } from "@confetti/core/dates";
+import { getIsoDateInTimeZone, parseIsoDate, type IsoDate } from "@confetti/core/dates";
 import {
+  formatHappyBirthday,
+  getOwnBirthday,
+  isOwnBirthdayOn,
+  type OwnBirthday,
+} from "@confetti/core/ownBirthday";
+import {
+  formatBirthdayGreeting,
   formatReminderMessage,
   getDueDeliveryDate,
   getRemindersOn,
@@ -23,6 +30,25 @@ export type ReminderUser = {
   timeZone: string;
   settings: ReminderSettings;
   hasDevices: boolean;
+  // The user's own birthday and name, for the greeting (Phase 7.9).
+  ownBirthday?: OwnBirthday | null;
+  displayName?: string | null;
+};
+
+export type Greeting = { title: string; turning: number | null };
+
+// "Happy birthday, Sam" when `date` (the user's local date) is their own
+// birthday. Only on the day: never a week or a day before.
+export const getBirthdayGreeting = (
+  user: Pick<ReminderUser, "ownBirthday" | "displayName">,
+  date: IsoDate,
+): Greeting | null => {
+  const day = parseIsoDate(date);
+  if (!user.ownBirthday || !isOwnBirthdayOn(user.ownBirthday, day)) return null;
+  return {
+    title: formatHappyBirthday(user.displayName ?? null),
+    turning: getOwnBirthday(user.ownBirthday, day)?.turning ?? null,
+  };
 };
 
 // Users whose delivery time is due at `now`, with the local date it's for.
@@ -53,12 +79,30 @@ export const getUserReminders = (date: IsoDate, people: Person[], settings: Remi
 export const deliveryKey = (reminder: { person: { id: number }; birthdayDate: string; kind: string }, channel: Channel) =>
   `${reminder.person.id}|${reminder.birthdayDate}|${reminder.kind}|${channel}`;
 
-export type Delivery = { channel: Channel; reminders: DueReminder[]; message: ReminderMessage };
+export type Delivery = {
+  channel: Channel;
+  reminders: DueReminder[];
+  greeting: boolean;
+  message: ReminderMessage;
+};
 
-// One message per channel for the reminders this run claimed.
-export const buildDeliveries = (claimed: Map<Channel, DueReminder[]>): Delivery[] =>
-  Array.from(claimed, ([channel, reminders]) => ({
-    channel,
-    reminders,
-    message: formatReminderMessage(reminders),
-  })).filter((delivery) => delivery.reminders.length > 0);
+// One message per channel for what this run claimed. A claimed birthday
+// greeting leads that channel's message, with the day's reminders after it.
+export const buildDeliveries = (
+  claimed: Map<Channel, DueReminder[]>,
+  greetings: Map<Channel, Greeting> = new Map(),
+): Delivery[] => {
+  const channels = new Set<Channel>([...claimed.keys(), ...greetings.keys()]);
+  return [...channels]
+    .map((channel) => {
+      const reminders = claimed.get(channel) ?? [];
+      const greeting = greetings.get(channel);
+      return {
+        channel,
+        reminders,
+        greeting: greeting !== undefined,
+        message: greeting ? formatBirthdayGreeting(greeting, reminders) : formatReminderMessage(reminders),
+      };
+    })
+    .filter((delivery) => delivery.greeting || delivery.reminders.length > 0);
+};
