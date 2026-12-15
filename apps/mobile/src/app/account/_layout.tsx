@@ -16,6 +16,7 @@ export default function AccountLayout() {
     >
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="name" options={{ title: "Name" }} />
+      <Stack.Screen name="birthday" options={{ title: "Your birthday" }} />
       <Stack.Screen name="time-zone" options={{ title: "Time zone" }} />
       <Stack.Screen name="password" options={{ title: "Change password" }} />
       <Stack.Screen name="delete" options={{ title: "Delete account" }} />

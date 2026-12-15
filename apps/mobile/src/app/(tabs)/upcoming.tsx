@@ -3,7 +3,9 @@ import { StyleSheet, View } from "react-native";
 import { getUpcomingBirthdays } from "@confetti/core/birthdays";
 import { formatPeopleCount, getCircleForPerson } from "@confetti/core/circles";
 import { searchPeople } from "@confetti/core/search";
-import { groupUpcomingBirthdays } from "@confetti/core/upcoming";
+import { groupUpcomingEntries } from "@confetti/core/upcoming";
+import { OwnBirthdayRow } from "@/components/ownBirthday/OwnBirthdayCards";
+import { useOwnBirthday } from "@/data/OwnBirthdayProvider";
 import { NoBirthdays } from "@/components/birthday/NoBirthdays";
 import { UpcomingBirthdayRow } from "@/components/birthday/UpcomingBirthdayRow";
 import { SearchIcon } from "@/components/icons/Icons";
@@ -33,6 +35,8 @@ export default function UpcomingScreen() {
 
   const matches = query.trim() ? getUpcomingBirthdays(searchPeople(people, query), today) : [];
   const upcoming = getUpcomingBirthdays(people, today);
+  // Your own birthday sits in date order (Phase 7.9), never in search.
+  const { status: own } = useOwnBirthday();
 
   const card = (birthday: (typeof upcoming)[number], highlight?: string) => (
     <UpcomingBirthdayRow
@@ -77,17 +81,24 @@ export default function UpcomingScreen() {
               )}
             </View>
           ) : null
-        ) : upcoming.length === 0 ? (
-          <NoBirthdays />
         ) : (
-          Array.from(groupUpcomingBirthdays(upcoming, today), ([label, group]) => (
-            <View key={label} style={styles.group}>
-              <AppText variant="label" tone="muted" accessibilityRole="header">
-                {label}
-              </AppText>
-              {group.birthdays.map((birthday) => card(birthday))}
-            </View>
-          ))
+          <>
+            {Array.from(groupUpcomingEntries(upcoming, own?.date ?? null, today), ([label, entries]) => (
+              <View key={label} style={styles.group}>
+                <AppText variant="label" tone="muted" accessibilityRole="header">
+                  {label}
+                </AppText>
+                {entries.map((entry) =>
+                  entry.kind === "own" && own ? (
+                    <OwnBirthdayRow key="own" status={own} />
+                  ) : entry.kind === "person" ? (
+                    card(entry.birthday)
+                  ) : null,
+                )}
+              </View>
+            ))}
+            {upcoming.length === 0 ? <NoBirthdays /> : null}
+          </>
         )}
       </DataState>
     </Screen>

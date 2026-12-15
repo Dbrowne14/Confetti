@@ -13,6 +13,7 @@ import { Geist_700Bold } from "@expo-google-fonts/geist/700Bold";
 import { Geist_800ExtraBold } from "@expo-google-fonts/geist/800ExtraBold";
 import { AuthProvider, useAuth } from "@/auth/AuthProvider";
 import { DataProvider } from "@/data/DataProvider";
+import { OwnBirthdayProvider } from "@/data/OwnBirthdayProvider";
 import { PushSetup } from "@/notifications/PushSetup";
 import { AppText } from "@/components/ui/AppText";
 import { ToastProvider } from "@/components/ui/Toast";
@@ -37,11 +38,13 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <DataProvider>
+        <OwnBirthdayProvider>
         <ToastProvider>
           <StatusBar style="dark" />
           <RootStack fontsReady={fontsReady} />
           <PushSetup />
         </ToastProvider>
+        </OwnBirthdayProvider>
       </DataProvider>
     </AuthProvider>
   );

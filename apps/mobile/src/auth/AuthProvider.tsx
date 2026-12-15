@@ -2,12 +2,18 @@ import { createContext, use, useCallback, useEffect, useMemo, useState } from "r
 import * as SecureStore from "expo-secure-store";
 import type { Session } from "@supabase/supabase-js";
 import { DEFAULT_TIME_ZONE } from "@confetti/core/timeZones";
+import { toOwnBirthday, type OwnBirthday } from "@confetti/core/ownBirthday";
 import { supabase } from "@/lib/supabase";
 
 // Signed-in state for the whole app. Screens read it with useAuth(); the root
 // layout uses it to decide which routes exist (Stack.Protected).
 
-export type Profile = { displayName: string | null; timeZone: string };
+export type Profile = {
+  displayName: string | null;
+  timeZone: string;
+  // The user's own birthday (Phase 7.9); null when not set.
+  ownBirthday: OwnBirthday | null;
+};
 
 // Between "Create account" / "Forgot password" and entering the emailed code.
 // Kept in memory only: if the app restarts, logging in or "Forgot password"
@@ -46,7 +52,8 @@ const RECOVERY_KEY = "confetti.recovery";
 const loadProfile = async (session: Session): Promise<Profile> => {
   const { data, error } = await supabase
     .from("profiles")
-    .select("display_name, time_zone")
+    // "*" so a profile from before the Phase 7.9 birthday columns still loads.
+    .select("*")
     .eq("id", session.user.id)
     .maybeSingle();
   if (error && __DEV__) console.warn("profiles read failed", error.code, error.message);
@@ -56,6 +63,7 @@ const loadProfile = async (session: Session): Promise<Profile> => {
       data?.display_name ??
       (typeof metadataName === "string" && metadataName.trim() !== "" ? metadataName.trim() : null),
     timeZone: data?.time_zone ?? DEFAULT_TIME_ZONE,
+    ownBirthday: toOwnBirthday(data),
   };
 };
 
