@@ -70,14 +70,18 @@ export const getOwnBirthday = (
 export const isOwnBirthdayOn = (birthday: OwnBirthday | null, date: Date) =>
   birthday !== null && isBirthdayOn(asBirthDate(birthday), date);
 
-// Next up shows "Your birthday" first only this close to it: the same week
-// that other birthdays get the coral "in 3 days" pill (owner decision, 16 Dec
-// 2026; the plan had 30 days, which kept friends' birthdays a swipe away for
-// a month).
-export const OWN_BIRTHDAY_WINDOW_DAYS = 7;
-
-export const isOwnBirthdaySoon = (status: OwnBirthdayStatus | null): status is OwnBirthdayStatus =>
-  status !== null && status.daysUntil <= OWN_BIRTHDAY_WINDOW_DAYS;
+// Next up shows "Your birthday" only when it really is next: no one else's
+// birthday comes sooner (on the same day it sits alongside theirs). It never
+// jumps the queue (owner decision, 16 Dec 2026; the plan put it first within
+// 30 days, which hid the friend you need to act for).
+export const isOwnBirthdayNext = (
+  status: OwnBirthdayStatus | null,
+  nextOthers: { date: Date }[],
+): status is OwnBirthdayStatus => {
+  if (status === null) return false;
+  const first = nextOthers.at(0);
+  return first === undefined || status.date.getTime() <= first.date.getTime();
+};
 
 // ---- Wording ----------------------------------------------------------------
 

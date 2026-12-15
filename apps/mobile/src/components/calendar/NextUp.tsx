@@ -15,7 +15,7 @@ import { TextLink } from "@/components/auth/TextLink";
 import { UpcomingBirthdayRow } from "@/components/birthday/UpcomingBirthdayRow";
 import { AppText } from "@/components/ui/AppText";
 import { Card } from "@/components/ui/Card";
-import { isOwnBirthdaySoon } from "@confetti/core/ownBirthday";
+import { isOwnBirthdayNext } from "@confetti/core/ownBirthday";
 import { OwnBirthdayCard, OwnBirthdayGreeting } from "@/components/ownBirthday/OwnBirthdayCards";
 import { useOwnBirthday } from "@/data/OwnBirthdayProvider";
 import { colours, space } from "@/theme";
@@ -30,8 +30,8 @@ const INACTIVE_DOT = "rgba(59,36,25,0.2)";
 // "NEXT UP" over a single card: the next birthday, with its circle and date.
 // When several people share that date, the cards swipe sideways with dots
 // beside the label. The big countdown lives on the person's screen. Your
-// own birthday within 30 days is the first card (Phase 7.9); on the day it's
-// a greeting above instead.
+// own birthday shows only when it really is next (alongside anyone on the
+// same day); on the day it's a greeting above instead.
 export const NextUp = ({
   people,
   circles,
@@ -44,7 +44,7 @@ export const NextUp = ({
   const { status } = useOwnBirthday();
   const next = getNextBirthdays(people, today);
   const slides: Slide[] = [
-    ...(isOwnBirthdaySoon(status) && !status.isToday
+    ...(isOwnBirthdayNext(status, next) && !status.isToday
       ? [{ key: "own", node: <OwnBirthdayCard status={status} /> }]
       : []),
     ...next.map((birthday) => ({ key: `person-${birthday.person.id}`, node: personCard(birthday, circles, today) })),

@@ -15,7 +15,7 @@ import { Screen } from "@/components/ui/Screen";
 import { SettingsGroup, SettingsRow } from "@/components/ui/Settings";
 import { supabase } from "@/lib/supabase";
 import { unregisterThisDevice } from "@/notifications/push";
-import { colours, space } from "@/theme";
+import { space } from "@/theme";
 
 export default function AccountScreen() {
   const { session, profile } = useAuth();
@@ -58,9 +58,10 @@ export default function AccountScreen() {
             birthday ? (
               <LogoMark size={16} withPieces={isBirthdayToday} />
             ) : (
-              <AppText variant="bodyStrong" style={styles.addYours}>
-                Add yours
-              </AppText>
+              <View style={styles.addYours}>
+                <LogoMark size={16} />
+                <AppText variant="bodyStrong">Add yours</AppText>
+              </View>
             )
           }
           onPress={() => router.push("/account/birthday")}
@@ -98,5 +99,5 @@ export default function AccountScreen() {
 const styles = StyleSheet.create({
   identity: { flexDirection: "row", alignItems: "center", gap: space.md },
   identityText: { flex: 1, minWidth: 0 },
-  addYours: { color: colours.coral },
+  addYours: { flexDirection: "row", alignItems: "center", gap: 6 },
 });

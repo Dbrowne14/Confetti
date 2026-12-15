@@ -8,7 +8,7 @@ import {
   getGreetingName,
   getOwnBirthday,
   isOwnBirthdayOn,
-  isOwnBirthdaySoon,
+  isOwnBirthdayNext,
   parseOwnBirthdayInput,
   toOwnBirthday,
   toOwnBirthdayColumns,
@@ -72,11 +72,16 @@ describe("getOwnBirthday", () => {
     expect(isOwnBirthdayOn(bday(2, 29), new Date(2027, 1, 28))).toBe(true);
     expect(isOwnBirthdayOn(null, new Date(2027, 1, 28))).toBe(false);
   });
-  it("is soon within 7 days", () => {
-    expect(isOwnBirthdaySoon(getOwnBirthday(bday(12, 22), new Date(2026, 11, 15)))).toBe(true);
-    expect(isOwnBirthdaySoon(getOwnBirthday(bday(12, 23), new Date(2026, 11, 15)))).toBe(false);
-    expect(isOwnBirthdaySoon(getOwnBirthday(bday(1, 14), new Date(2026, 11, 15)))).toBe(false);
-    expect(isOwnBirthdaySoon(getOwnBirthday(null, new Date(2026, 11, 15)))).toBe(false);
+  it("is in Next up only when it really is next", () => {
+    const today = new Date(2026, 11, 15);
+    const own = getOwnBirthday(bday(12, 22), today);
+    const on = (day: number) => [{ date: new Date(2026, 11, day) }];
+    expect(isOwnBirthdayNext(own, on(20))).toBe(false); // someone sooner
+    expect(isOwnBirthdayNext(own, on(22))).toBe(true); // same day: alongside
+    expect(isOwnBirthdayNext(own, on(28))).toBe(true); // yours first
+    expect(isOwnBirthdayNext(own, [])).toBe(true); // nobody else
+    expect(isOwnBirthdayNext(getOwnBirthday(bday(3, 1), today), [])).toBe(true); // months away
+    expect(isOwnBirthdayNext(null, [])).toBe(false);
   });
 });
 

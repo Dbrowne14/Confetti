@@ -515,8 +515,9 @@ decisions, migrations and tests: `docs/phase-7.9-plan.md`.
   merge. The apps read profiles with `select("*")`, so they still load
   before it's applied (the birthday then reads as not set); saving a
   birthday and the greeting email need it.
-  Next up shows your card first within **7 days**, not 30 (owner decision,
-  16 Dec 2026).
+  Owner decisions, 16 Dec 2026: Next up shows your card only when your
+  birthday really is next (alongside anyone on the same day), never ahead
+  of a sooner one; "Add yours" on Account is ink with the logo mark.
   Changes from the plan: `own_birthday_deliveries` also has `status` and
   `attempts`, so a failed greeting retries like other reminders; the
   database also refuses 29 February in a non-leap year and a full date in

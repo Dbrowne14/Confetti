@@ -136,7 +136,10 @@ export const AccountSettings = ({
                   {formatOwnBirthdaySetting(ownBirthday)}
                 </span>
               ) : (
-                <span className="text-[13px] font-semibold text-confetti-coral">Add yours</span>
+                <span className="flex items-center gap-1.5 text-[13px] font-semibold text-confetti-ink">
+                  <LogoMark className="size-4" />
+                  Add yours
+                </span>
               )}
             </span>
             <svg

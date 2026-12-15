@@ -14,7 +14,7 @@ import { NoBirthdays } from "@/components/birthday/NoBirthdays";
 import { ArrowButton } from "@/components/ui/ArrowButton";
 import { useOwnBirthday } from "@/components/ownBirthday/OwnBirthdayProvider";
 import { OwnBirthdayCard, OwnBirthdayGreeting } from "@/components/ownBirthday/OwnBirthdayCards";
-import { isOwnBirthdaySoon } from "@confetti/core/ownBirthday";
+import { isOwnBirthdayNext } from "@confetti/core/ownBirthday";
 
 type Slide = { key: string; node: React.ReactNode };
 
@@ -33,10 +33,10 @@ export const NextUp = ({
   const { status } = useOwnBirthday();
   // Everyone on the soonest date. Empty when there are no birthdays yet.
   const next = getNextBirthdays(people, today);
-  // Your birthday within 30 days comes first (Phase 7.9); on the day it's
-  // the greeting above instead.
+  // Your birthday only when it really is next (alongside anyone on the same
+  // day); on the day it's the greeting above instead.
   const slides: Slide[] = [
-    ...(isOwnBirthdaySoon(status) && !status.isToday
+    ...(isOwnBirthdayNext(status, next) && !status.isToday
       ? [{ key: "own", node: <OwnBirthdayCard status={status} /> }]
       : []),
     ...next.map((birthday) => ({
