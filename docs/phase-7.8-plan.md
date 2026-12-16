@@ -3,7 +3,8 @@
 Owner request, 14 Dec 2026 (plan update in `ROADMAP.md`). Unblocked 16 Dec
 2026: the Apple Developer Program enrolment (individual) was approved.
 Phase 7.10 (gift ideas) is paused awaiting approval, so 7.8 comes next.
-**Status: plan, awaiting approval. No code until it's approved.**
+**Status: plan; all six decisions agreed 16 Dec 2026 as proposed. No
+code until the plan is approved.**
 
 Goal: replace Expo Go with Confetti's own iOS builds, turn on push
 reminders, open email links straight in the app, and give internal testers
@@ -11,7 +12,7 @@ the app through TestFlight.
 
 ---
 
-## Decisions needing approval
+## Decisions (agreed 16 Dec 2026, as proposed)
 
 1. **Bundle identifier:** `app.nevermissaday.confetti` (agreed 14 Dec,
    subject to confirmation). It's **permanent** once the app record exists
@@ -38,6 +39,11 @@ the app through TestFlight.
    this phase. Building on your Mac instead would need Xcode installed.
    No extra dependency either way: the EAS command line runs through
    `pnpm dlx eas-cli`.
+   The free plan limits only builds (queue time, monthly count), never the
+   app: the installed app runs natively without Expo's servers. The one
+   Expo service used in production is the free push relay (the reminder
+   worker sends through it to Apple); it could be swapped for sending to
+   Apple directly if ever needed.
 6. **Version:** the first TestFlight build is version **0.1.0** (as now),
    with build numbers counted by EAS (1, 2, 3…). It becomes 1.0.0 at the
    public release (Phase 10).

@@ -451,7 +451,9 @@ Owner steps:
 - [x] Confirm individual enrolment and enrol in the Apple Developer Program
   (15 Dec 2026, Apple Developer app).
 - [x] Wait for approval: approved 16 Dec 2026.
-- [ ] Approve the plan (`docs/phase-7.8-plan.md`) and its decisions.
+- [x] Decisions agreed (16 Dec 2026): all six as proposed.
+- [x] App Store Connect agreements accepted (16 Dec 2026).
+- [ ] Approve the plan (`docs/phase-7.8-plan.md`).
 - [ ] Confirm the bundle identifier `app.nevermissaday.confetti` is
   available; App Store Connect: accept the agreements and create the app
   record with it.
