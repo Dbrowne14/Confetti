@@ -2,8 +2,8 @@
 
 Owner request, 15 Dec 2026. Spec: `docs/additional_phase/additional_phase_gift.md`
 and `Confetti Gift Ideas (5).pdf` (6 pages; the spec wins where they
-disagree). Built before Phase 7.8. **Status: plan, awaiting approval. No code
-until it's approved.**
+disagree). **Status: paused 16 Dec 2026; the feature awaits the owner's
+approval, and Phase 7.8 goes first. No code until it's approved.**
 
 The single "Gift notes" text field becomes **Gift ideas**: a list of specific
 ideas per person, captured from the person page or the + menu, with a quiet
