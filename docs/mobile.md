@@ -194,7 +194,7 @@ works on both.
 - Push notifications: built (Phase 7, `docs/notifications.md`) but they
   can't arrive in Expo Go. They need an EAS development build, which on
   iPhone needs a paid Apple Developer account. Scheduled for Phase 7.8
-  (owner decision, 14 Dec 2026; not yet enrolled). Agreed bundle identifier:
+  (owner decision, 14 Dec 2026; enrolment approved 16 Dec 2026). Bundle identifier:
   `app.nevermissaday.confetti`, subject to availability and confirmation.
 - Android publication: Google Play registration is deferred until the iOS
   app is stable. Keep the app cross-platform meanwhile (shared core, no

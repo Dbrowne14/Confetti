@@ -20,8 +20,8 @@ of each phase or milestone.
 | 7.6b — Web catch-up (Phase 7.5 changes on the web) | **Done** (14 Dec 2026) |
 | 7.7 — Own domain and email sending | **Done** (15 Dec 2026) |
 | 7.9 — Ten circle colours and your own birthday | **Done** (PRs #18, #19); hex-column clean-up still to do (`docs/phase-7.9-plan.md`) |
-| 7.10 — Gift ideas | **Planned**, awaiting approval (`docs/phase-7.10-plan.md`); built before 7.8 |
-| 7.8 — Native iOS builds, push and TestFlight | Not started (enrolment submitted; waiting for Apple's approval) |
+| 7.10 — Gift ideas | **Paused** (16 Dec 2026): the feature awaits the owner's approval; plan in `docs/phase-7.10-plan.md` |
+| 7.8 — Native iOS builds, push and TestFlight | **Planned**, awaiting approval (`docs/phase-7.8-plan.md`); Apple enrolment approved 16 Dec 2026 |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
 | 10 — Public release | Not started |
@@ -372,7 +372,7 @@ checked.
   emailed code tested (14 Dec 2026)
 - [x] Apple Developer Program enrolment submitted and paid, individual
   (15 Dec 2026); confirmation email received
-- [ ] Apple Developer Program enrolment approved (needed for 7.8)
+- [x] Apple Developer Program enrolment approved (16 Dec 2026)
 - [ ] Bundle identifier `app.nevermissaday.confetti` registered (7.8)
 
 ## Phase 7.7 — Own domain and email sending (done)
@@ -438,7 +438,7 @@ Follow-up for later phases (not part of 7.7):
   Fastmail, iCloud+ custom domain). Must not clash with Resend's records on
   `mail.`.
 
-## Phase 7.8 — Native iOS builds, push and TestFlight (not started)
+## Phase 7.8 — Native iOS builds, push and TestFlight (planned)
 
 Goal: replace Expo Go with Confetti's own iOS builds, turn on push
 reminders, open email links straight in the app, and give testers the app
@@ -450,8 +450,10 @@ links use `nevermissaday.app`).
 Owner steps:
 - [x] Confirm individual enrolment and enrol in the Apple Developer Program
   (15 Dec 2026, Apple Developer app).
-- [ ] Wait for approval (identity checks can take from a day to a couple of
-  weeks).
+- [x] Wait for approval: approved 16 Dec 2026.
+- [x] Decisions agreed (16 Dec 2026): all six as proposed.
+- [x] App Store Connect agreements accepted (16 Dec 2026).
+- [ ] Approve the plan (`docs/phase-7.8-plan.md`).
 - [ ] Confirm the bundle identifier `app.nevermissaday.confetti` is
   available; App Store Connect: accept the agreements and create the app
   record with it.
@@ -528,10 +530,11 @@ decisions, migrations and tests: `docs/phase-7.9-plan.md`.
   as one group (scale and fade from the square's corner).
 - [ ] Later clean-up: drop the old hex colour column (needs approval)
 
-## Phase 7.10 — Gift ideas (planned)
+## Phase 7.10 — Gift ideas (paused)
 
 Owner request, 15 Dec 2026. Spec: `docs/additional_phase/additional_phase_gift.md`
-and its PDF. Built before Phase 7.8. Plan, agreed decisions, migration and
+and its PDF. **Paused 16 Dec 2026:** the feature itself needs the owner's
+approval before any build work; Phase 7.8 goes first meanwhile. Plan, agreed decisions, migration and
 tests: `docs/phase-7.10-plan.md`.
 
 - [x] Spec reviewed; decisions agreed (15 Dec 2026): one-line notes become
