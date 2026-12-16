@@ -20,7 +20,8 @@ of each phase or milestone.
 | 7.6b — Web catch-up (Phase 7.5 changes on the web) | **Done** (14 Dec 2026) |
 | 7.7 — Own domain and email sending | **Done** (15 Dec 2026) |
 | 7.9 — Ten circle colours and your own birthday | **Done** (PRs #18, #19); hex-column clean-up still to do (`docs/phase-7.9-plan.md`) |
-| 7.8 — Native iOS builds, push and TestFlight | Not started (not yet enrolled with Apple; after 7.7) |
+| 7.10 — Gift ideas | **Planned**, awaiting approval (`docs/phase-7.10-plan.md`); built before 7.8 |
+| 7.8 — Native iOS builds, push and TestFlight | Not started (enrolment submitted; waiting for Apple's approval) |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
 | 10 — Public release | Not started |
@@ -526,6 +527,23 @@ decisions, migrations and tests: `docs/phase-7.9-plan.md`.
   sheet, like Name and Time zone; the burst on mobile animates the pieces
   as one group (scale and fade from the square's corner).
 - [ ] Later clean-up: drop the old hex colour column (needs approval)
+
+## Phase 7.10 — Gift ideas (planned)
+
+Owner request, 15 Dec 2026. Spec: `docs/additional_phase/additional_phase_gift.md`
+and its PDF. Built before Phase 7.8. Plan, agreed decisions, migration and
+tests: `docs/phase-7.10-plan.md`.
+
+- [x] Spec reviewed; decisions agreed (15 Dec 2026): one-line notes become
+  just the title; the detail sheet saves as you go (Done only); Add
+  birthday gets a one-line "Gift idea" field; deleting an idea asks first;
+  the app's own fonts; `bigint` ids.
+- [ ] Plan approved
+- [ ] Data and core
+- [ ] Person page and detail sheet
+- [ ] The + menu and quick capture
+- [ ] Indicators across the app
+- [ ] Later: drop the old `gift_notes` column (needs approval)
 
 ## Technical decisions
 
