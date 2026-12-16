@@ -38,6 +38,12 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "f75ebc90-b83f-4461-98c7-7342b8ce4774"
+      }
+    },
+    "owner": "dbrowne14"
   }
 }
