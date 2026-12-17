@@ -44,6 +44,13 @@ public values are stored as EAS environment variables for the development,
 preview and production profiles (`pnpm dlx eas-cli env:list`). Change them
 there too if they ever change.
 
+**Email links:** emails asked for in the app link to
+`https://nevermissaday.app/auth/open`, which opens the app on an iPhone that
+has it (universal links; `app/auth/open.tsx`). Apple reads the web's
+`/.well-known/apple-app-site-association` through its CDN, so changes to it
+take a while to reach phones. Expo Go can't open these links; the website
+handles them instead.
+
 ## Run it in Expo Go (older set-up)
 
 Still possible for quick UI checks while the app has no native code beyond
