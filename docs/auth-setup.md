@@ -113,6 +113,8 @@ Dashboard → **Authentication**:
   - Redirect URLs (add all):
     - `http://localhost:3000/auth/confirm`
     - `https://nevermissaday.app/auth/confirm`
+    - `https://nevermissaday.app/auth/open` (emails asked for in the phone
+      app; opens the iOS app when installed, Phase 7.8)
     - `https://confetti-rho-blue.vercel.app/auth/confirm` (old address, kept
       while it still serves the app)
     - `https://*-<your-vercel-team>.vercel.app/auth/confirm` (preview deploys,
@@ -243,7 +245,10 @@ done). The links must point at `/auth/confirm` with the token hash
 (server-side verification, works on any device). `{{ .RedirectTo }}` is the
 `/auth/confirm` URL of whichever site sent the email (local or production), as
 long as it is in the Redirect URLs list. Emails requested from the phone app
-use the production site's link.
+use the production site's `/auth/open` instead (Phase 7.8): on an iPhone with
+the app installed the link opens the app (universal links, declared in
+`apps/web/app/.well-known/apple-app-site-association/route.ts`); elsewhere the
+website handles it exactly like `/auth/confirm`. The templates don't change.
 
 Each email also carries a one-time code (`{{ .Token }}`) for the phone app,
 where people type it instead of tapping the link (added in Phase 5; the

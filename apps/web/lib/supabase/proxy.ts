@@ -8,7 +8,7 @@ import type { Database } from "@confetti/core/database";
 const RECOVERY_COOKIE = "confetti_recovery";
 
 // Paths a user can reach while a password-recovery session is pending.
-const recoveryPaths = ["/reset", "/auth/confirm"];
+const recoveryPaths = ["/reset", "/auth/confirm", "/auth/open"];
 
 export async function updateSession(request: NextRequest) {
   // 1. Create the response
