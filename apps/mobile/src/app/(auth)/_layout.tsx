@@ -3,7 +3,7 @@ import { colours, fontFamily } from "@/theme";
 
 // Signed-out screens. Log in is the starting point; the others push on top
 // with a native back button and swipe.
-export const unstable_settings = { initialRouteName: "login" };
+export const unstable_settings = { anchor: "login" };
 
 export default function AuthLayout() {
   return (

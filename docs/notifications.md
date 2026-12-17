@@ -173,8 +173,12 @@ then merge, then the cron job.
 
 ### Push on iPhone (Phase 7.8, with the Apple Developer account)
 
-Status: agreed, not done (not yet enrolled; individual enrolment assumed;
-bundle identifier `app.nevermissaday.confetti`, subject to confirmation).
+Status: **done** (17 Dec 2026): a reminder arrived on the iPhone in the
+development build and tapping it opened the person. Individual enrolment,
+bundle identifier `app.nevermissaday.confetti`, Expo project
+`@dbrowne14/confetti`. The push key (APNs) was created by EAS during the
+first build and is stored in EAS; it serves development and TestFlight
+builds alike. Apple allows two push keys per account: don't create others.
 
 1. Join the Apple Developer Program.
 2. `pnpm --filter @confetti/mobile exec eas init` (creates the EAS project
