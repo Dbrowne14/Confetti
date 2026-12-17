@@ -77,15 +77,15 @@ function RootStack({ fontsReady }: { fontsReady: boolean }) {
           headerBackButtonDisplayMode: "minimal",
         }}
       >
-        <Stack.Protected guard={!signedIn} redirectTo="/">
+        <Stack.Protected guard={!signedIn} redirectTo="(tabs)">
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         </Stack.Protected>
-        <Stack.Protected guard={signedIn && recovery} redirectTo={signedIn ? "/" : "/login"}>
+        <Stack.Protected guard={signedIn && recovery} redirectTo={signedIn ? "(tabs)" : "(auth)"}>
           <Stack.Screen name="reset-password" options={{ headerShown: false, gestureEnabled: false }} />
         </Stack.Protected>
         <Stack.Protected
           guard={signedIn && !recovery}
-          redirectTo={signedIn ? "/reset-password" : "/login"}
+          redirectTo={signedIn ? "reset-password" : "(auth)"}
         >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         {/* Full forms: a native page sheet on iOS (swipe down to close). */}

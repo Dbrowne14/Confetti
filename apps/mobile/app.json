@@ -9,7 +9,12 @@
     "userInterfaceStyle": "light",
     "backgroundColor": "#f5eee2",
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "app.nevermissaday.confetti",
+      "appleTeamId": "4A625Y7ZXN",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -33,6 +38,12 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "f75ebc90-b83f-4461-98c7-7342b8ce4774"
+      }
+    },
+    "owner": "dbrowne14"
   }
 }

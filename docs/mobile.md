@@ -5,7 +5,50 @@ The native iOS and Android app in `apps/mobile`: Expo SDK 58 (React Native
 tokens with the web app through `@confetti/core`, and will use the same
 Supabase backend (sign-in arrives in Phase 5).
 
-## Run it on your iPhone
+## Run it on your iPhone (development build)
+
+Since Phase 7.8 the app runs as its own **development build** (Expo's dev
+client), not in Expo Go. It's Confetti's own app with its own bundle
+identifier, so push notifications work and Expo Go's SDK version no longer
+matters.
+
+One-time setup (done 16 Dec 2026 for the owner's iPhone):
+
+1. `pnpm install`, and `apps/mobile/.env` from `.env.example` (as below).
+2. Log in to Expo on the Mac: `pnpm dlx eas-cli login` (account
+   `dbrowne14`, project `@dbrowne14/confetti`).
+3. Register the iPhone: `cd apps/mobile && pnpm dlx eas-cli device:create`,
+   open the link on the phone in Safari, then Settings → Profile
+   Downloaded → Install.
+4. Build: `cd apps/mobile && pnpm dlx eas-cli build --profile development
+   --platform ios`. Install it from the build page (Safari on the phone),
+   then turn on Settings → Privacy & Security → **Developer Mode**.
+
+Each time:
+
+1. Mac and iPhone on the **same Wi-Fi**; from the repository root:
+   `pnpm mobile`.
+2. Open **Confetti** on the phone and pick the server under Development
+   servers (or Enter URL manually: `http://<Mac's IP>:8081`). Allow local
+   network access when asked.
+3. Saving a file reloads the app. Shake the phone for the developer menu.
+
+**When a new build is needed:** only for native changes (a new native
+package, permissions, `app.json` settings such as the icon or associated
+domains, an Expo SDK upgrade). Screen and logic changes load from the Mac.
+Run `expo install --check` and the usual checks before every build: the
+free plan allows 15 iOS builds a month.
+
+Cloud builds don't see `apps/mobile/.env` (it's git-ignored). The same
+public values are stored as EAS environment variables for the development,
+preview and production profiles (`pnpm dlx eas-cli env:list`). Change them
+there too if they ever change.
+
+## Run it in Expo Go (older set-up)
+
+Still possible for quick UI checks while the app has no native code beyond
+Expo Go's. In the terminal running `pnpm mobile`, press `s` to switch to
+Expo Go.
 
 One-time setup:
 
@@ -41,8 +84,8 @@ the server and run `pnpm --filter @confetti/mobile exec expo start --tunnel`.
 Expo may ask to install its tunnel helper the first time.
 
 Expo Go only runs projects on its own SDK. When Expo releases SDK 59 the App
-Store version of Expo Go moves to it and stops opening this project until
-the app is upgraded (a routine change; planned once SDK 59 is stable).
+Store version of Expo Go moves to it and stops opening this project; the
+development build isn't affected.
 
 ## Structure
 
@@ -191,11 +234,9 @@ works on both.
   Scheduled for Phase 7.8; codes cover it until then.
 - Offline use: the app needs a connection; lists aren't cached between
   launches.
-- Push notifications: built (Phase 7, `docs/notifications.md`) but they
-  can't arrive in Expo Go. They need an EAS development build, which on
-  iPhone needs a paid Apple Developer account. Scheduled for Phase 7.8
-  (owner decision, 14 Dec 2026; enrolment approved 16 Dec 2026). Bundle identifier:
-  `app.nevermissaday.confetti`, subject to availability and confirmation.
+- Push notifications: work in Confetti's own builds (tested on iPhone,
+  17 Dec 2026), not in Expo Go. Bundle identifier
+  `app.nevermissaday.confetti`.
 - Android publication: Google Play registration is deferred until the iOS
   app is stable. Keep the app cross-platform meanwhile (shared core, no
   iOS-only code paths without an Android equivalent, `pnpm --filter

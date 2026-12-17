@@ -21,7 +21,7 @@ of each phase or milestone.
 | 7.7 — Own domain and email sending | **Done** (15 Dec 2026) |
 | 7.9 — Ten circle colours and your own birthday | **Done** (PRs #18, #19); hex-column clean-up still to do (`docs/phase-7.9-plan.md`) |
 | 7.10 — Gift ideas | **Paused** (16 Dec 2026): the feature awaits the owner's approval; plan in `docs/phase-7.10-plan.md` |
-| 7.8 — Native iOS builds, push and TestFlight | **Planned**, awaiting approval (`docs/phase-7.8-plan.md`); Apple enrolment approved 16 Dec 2026 |
+| 7.8 — Native iOS builds, push and TestFlight | **In progress**: development build and push done (17 Dec 2026); email links and TestFlight next (`docs/phase-7.8-plan.md`) |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
 | 10 — Public release | Not started |
@@ -373,7 +373,8 @@ checked.
 - [x] Apple Developer Program enrolment submitted and paid, individual
   (15 Dec 2026); confirmation email received
 - [x] Apple Developer Program enrolment approved (16 Dec 2026)
-- [ ] Bundle identifier `app.nevermissaday.confetti` registered (7.8)
+- [x] Bundle identifier `app.nevermissaday.confetti` registered with Apple
+  by EAS during the first build (16 Dec 2026)
 
 ## Phase 7.7 — Own domain and email sending (done)
 
@@ -438,7 +439,7 @@ Follow-up for later phases (not part of 7.7):
   Fastmail, iCloud+ custom domain). Must not clash with Resend's records on
   `mail.`.
 
-## Phase 7.8 — Native iOS builds, push and TestFlight (planned)
+## Phase 7.8 — Native iOS builds, push and TestFlight (in progress)
 
 Goal: replace Expo Go with Confetti's own iOS builds, turn on push
 reminders, open email links straight in the app, and give testers the app
@@ -453,25 +454,27 @@ Owner steps:
 - [x] Wait for approval: approved 16 Dec 2026.
 - [x] Decisions agreed (16 Dec 2026): all six as proposed.
 - [x] App Store Connect agreements accepted (16 Dec 2026).
-- [ ] Approve the plan (`docs/phase-7.8-plan.md`).
+- [x] Approve the plan (`docs/phase-7.8-plan.md`): PR #22 merged (16 Dec 2026).
 - [ ] Confirm the bundle identifier `app.nevermissaday.confetti` is
   available; App Store Connect: accept the agreements and create the app
   record with it.
-- [ ] Expo: create or use a free Expo account; run `eas login` when asked
-  (interactive, so typed by you: `! pnpm --filter @confetti/mobile exec
-  eas login`).
-- [ ] Register your iPhone for development builds (EAS walks through it)
-  and turn on Developer Mode on the phone.
+- [x] Expo: free account `dbrowne14`, logged in (16 Dec 2026).
+- [x] iPhone registered for development builds; Developer Mode on
+  (16 Dec 2026).
 - [ ] Add internal TestFlight testers (people in your App Store Connect
   team; no Apple review needed).
 
 Claude (each step proposed and approved first):
-- [ ] EAS set-up: `eas.json` profiles (development, preview, production),
-  bundle identifier and build number in the app config, project ID.
-- [ ] Development build on your iPhone; Expo Go is no longer needed day to
-  day (this also removes the dependency on Expo Go's SDK version).
-- [ ] Push reminders end to end (already built in Phase 7; needs only the
-  build and Apple's push key, which EAS creates).
+- [x] EAS set-up: `eas.json` profiles (development, preview, production;
+  build numbers counted by EAS), bundle identifier, Team ID, export
+  compliance, Expo project `@dbrowne14/confetti`, public settings as EAS
+  environment variables, `expo-dev-client` (16 Dec 2026).
+- [x] Development build on your iPhone; Expo Go is no longer needed day to
+  day (16 Dec 2026).
+- [x] Push reminders end to end: push key created by EAS; a reminder
+  arrived and opened the person (17 Dec 2026).
+- [x] Router deprecations from the SDK patch update: `Protected` redirects
+  use route names, `(auth)` uses `anchor` (17 Dec 2026).
 - [ ] Universal links: the web app serves
   `https://nevermissaday.app/.well-known/apple-app-site-association`; the
   iOS app declares the associated domain `applinks:nevermissaday.app`;
@@ -480,15 +483,16 @@ Claude (each step proposed and approved first):
 - [ ] Preview/production build uploaded to TestFlight for internal testing.
 
 Testing milestone:
-- [ ] The development build runs on your iPhone with the same features as
-  Expo Go.
-- [ ] A push reminder arrives at the set time, and tapping it opens the
-  person.
+- [x] The development build runs on your iPhone with the same features as
+  Expo Go (17 Dec 2026).
+- [x] A push reminder arrives at the set time, and tapping it opens the
+  person (17 Dec 2026). Log out and in, and the reset-code flow, re-tested
+  after the router changes.
 - [ ] Tapping a verification or password-reset email link on the iPhone
   opens the app.
 - [ ] A TestFlight build installs for an internal tester.
-- [ ] Re-test the known issue "frozen refresh spinner after a quick tab
-  switch" in the native build.
+- [x] Re-test the known issue "frozen refresh spinner after a quick tab
+  switch" in the native build: no longer happens (17 Dec 2026).
 
 Not in this phase: external TestFlight testers (need Apple's beta review
 and the privacy policy from Phase 8), App Store submission (Phase 10),
@@ -589,19 +593,11 @@ tests: `docs/phase-7.10-plan.md`.
 | Dec 2026 | Reminders are server-scheduled: Supabase Cron calls `POST /api/reminders/run` every 15 min; reminder_deliveries' unique key prevents duplicates | Always uses current data (deleted birthdays and switched-off reminders are never sent), same settings on every device, email works without a phone. Endpoint rather than Edge Function so the shared tested date rules are reused |
 | Dec 2026 | Delivery time in 15-minute steps; up to 6 hours' catch-up; several reminders in one run become one message | Matches the cron interval; a missed run still delivers, never twice; fewer notifications |
 | Dec 2026 | Per-person reminders set on the profile; null = follow the default schedule | Changing the schedule still applies to everyone who hasn't chosen otherwise |
+| 17 Dec 2026 | iOS builds with EAS Build (cloud, free plan); a development build (`expo-dev-client`) replaces Expo Go day to day; public `EXPO_PUBLIC_*` values stored as EAS environment variables; build numbers counted by EAS (`appVersionSource: remote`) | No Xcode needed; push works; Expo Go's SDK no longer matters. Free plan: 15 iOS builds a month, so builds only for native changes |
 | Dec 2026 | Mobile session in SecureStore, chunked | Keychain/Keystore encryption without extra crypto dependencies; sessions exceed the ~2 KB value limit |
 
 ## Known issues
 
-- iPhone: pulling to refresh, then switching tab within about a second
-  (while the spinner is still closing) leaves the spinner frozen below the
-  status bar when you return to that tab. Cosmetic: the data refreshes
-  correctly. Likely cause: iOS stops the spinner's closing animation when
-  its tab is hidden. Three code-only fixes (ending it on return, swapping in
-  a fresh RefreshControl) didn't help; revisit with the iOS Simulator
-  (needs Xcode) or in the native build in Phase 7.8, as Expo Go may differ.
-- Push reminders can't be received in Expo Go; they need the Apple Developer
-  account and an EAS build (email works meanwhile). Scheduled: Phase 7.8.
 - "Today" is fixed when the page loads: a tab left open past midnight shows
   yesterday until the next navigation or save.
 - Web: the day picker in the birthday form always lists 1–31; impossible
@@ -614,9 +610,6 @@ tests: `docs/phase-7.10-plan.md`.
   zone list falls back to a built-in list (`packages/core/src/timeZoneList.ts`,
   regenerate when the tz database changes). If an engine can't format GMT
   offsets, labels show the city only.
-- Mobile: Expo Go on the App Store will move to SDK 59 when it is released;
-  the app must be upgraded then to keep opening in Expo Go. Phase 7.8's
-  development build removes this dependency.
 - Mobile: tab screens are placeholders until Phase 6; Add birthday only
   checks details. Tested on iPhone only; Android not yet tried on a device.
 - Mobile: if the app is closed between "Create account" and entering the
