@@ -21,7 +21,7 @@ of each phase or milestone.
 | 7.7 — Own domain and email sending | **Done** (15 Dec 2026) |
 | 7.9 — Ten circle colours and your own birthday | **Done** (PRs #18, #19); hex-column clean-up still to do (`docs/phase-7.9-plan.md`) |
 | 7.10 — Gift ideas | **Paused** (16 Dec 2026): the feature awaits the owner's approval; plan in `docs/phase-7.10-plan.md` |
-| 7.8 — Native iOS builds, push and TestFlight | **In progress**: development build and push done (17 Dec 2026); email links and TestFlight next (`docs/phase-7.8-plan.md`) |
+| 7.8 — Native iOS builds, push and TestFlight | **In progress**: development build, push and email links done (17 Dec 2026); TestFlight next (`docs/phase-7.8-plan.md`) |
 | 8 — Production readiness | Not started |
 | 9 — Testing and beta distribution | Not started |
 | 10 — Public release | Not started |
@@ -475,11 +475,15 @@ Claude (each step proposed and approved first):
   arrived and opened the person (17 Dec 2026).
 - [x] Router deprecations from the SDK patch update: `Protected` redirects
   use route names, `(auth)` uses `anchor` (17 Dec 2026).
-- [ ] Universal links: the web app serves
-  `https://nevermissaday.app/.well-known/apple-app-site-association`; the
-  iOS app declares the associated domain `applinks:nevermissaday.app`;
-  verification and reset links open the app (the emailed codes stay as the
-  fallback). Needs Supabase Redirect URLs for the app links.
+- [x] Universal links (17 Dec 2026): the web serves
+  `/.well-known/apple-app-site-association` claiming only `/auth/open`
+  (PR #24; Apple's CDN has it); the app declares
+  `applinks:nevermissaday.app`, handles links in `app/auth/open.tsx` with the
+  shared rules in `@confetti/core/emailLinks`, and asks for emails with
+  `/auth/open` links. Website emails keep `/auth/confirm` and stay in the
+  browser. Emailed codes still work. Redirect URL added in Supabase.
+- [x] App icon: the burst mark on the page colour, as on the web (iOS, and
+  the Android adaptive foreground). The splash is unchanged.
 - [ ] Preview/production build uploaded to TestFlight for internal testing.
 
 Testing milestone:
@@ -488,8 +492,8 @@ Testing milestone:
 - [x] A push reminder arrives at the set time, and tapping it opens the
   person (17 Dec 2026). Log out and in, and the reset-code flow, re-tested
   after the router changes.
-- [ ] Tapping a verification or password-reset email link on the iPhone
-  opens the app.
+- [x] Tapping a password-reset email link on the iPhone opens the app on
+  Choose a new password (17 Dec 2026).
 - [ ] A TestFlight build installs for an internal tester.
 - [x] Re-test the known issue "frozen refresh spinner after a quick tab
   switch" in the native build: no longer happens (17 Dec 2026).
@@ -598,6 +602,13 @@ tests: `docs/phase-7.10-plan.md`.
 
 ## Known issues
 
+- Auth emails from the new sending domain can land in junk (a reset email
+  went to junk in Outlook on 17 Dec 2026). Likely the domain's new reputation; marking
+  "Not junk" helps. Review in Phase 8 (headers, DMARC policy, wording) if it
+  keeps happening.
+- Expo patch releases (`expo` 58.1.4, `expo-blur`, `expo-notifications`,
+  `expo-router` 58.1.1) are held by pnpm's minimum release age; install them
+  once they're old enough, before the TestFlight build.
 - "Today" is fixed when the page loads: a tab left open past midnight shows
   yesterday until the next navigation or save.
 - Web: the day picker in the birthday form always lists 1–31; impossible
