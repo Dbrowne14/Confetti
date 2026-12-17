@@ -603,7 +603,7 @@ tests: `docs/phase-7.10-plan.md`.
 ## Known issues
 
 - Auth emails from the new sending domain can land in junk (a reset email
-  went to junk on 17 Dec 2026). Likely the domain's new reputation; marking
+  went to junk in Outlook on 17 Dec 2026). Likely the domain's new reputation; marking
   "Not junk" helps. Review in Phase 8 (headers, DMARC policy, wording) if it
   keeps happening.
 - Expo patch releases (`expo` 58.1.4, `expo-blur`, `expo-notifications`,
