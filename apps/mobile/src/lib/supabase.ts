@@ -1,6 +1,7 @@
 import { AppState } from "react-native";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@confetti/core/database";
+import { APP_EMAIL_LINK_PATH } from "@confetti/core/emailLinks";
 import { env } from "./env";
 import { secureStorage } from "./secureStorage";
 
@@ -23,6 +24,7 @@ AppState.addEventListener("change", (state) => {
   else supabase.auth.stopAutoRefresh();
 });
 
-// Where links in auth emails land: the web app verifies them (in a browser).
-// App users type the code from the same email instead.
-export const authEmailRedirect = `${env.webUrl}/auth/confirm`;
+// Where links in auth emails asked for in the app land. On an iPhone with the
+// app installed the link opens the app (app/auth/open.tsx, universal links);
+// elsewhere the web app verifies it. The emailed code works either way.
+export const authEmailRedirect = `${env.webUrl}${APP_EMAIL_LINK_PATH}`;

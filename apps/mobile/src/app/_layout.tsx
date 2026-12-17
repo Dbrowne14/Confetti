@@ -125,6 +125,8 @@ function RootStack({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="uncategorised" options={{ title: "Uncategorised" }} />
         <Stack.Screen name="design" options={{ title: "Design preview" }} />
         </Stack.Protected>
+        {/* An email link that opened the app: reachable signed in or out. */}
+        <Stack.Screen name="auth/open" options={{ headerShown: false, gestureEnabled: false }} />
       </Stack>
   );
 }

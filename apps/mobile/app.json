@@ -14,7 +14,10 @@
       "appleTeamId": "4A625Y7ZXN",
       "config": {
         "usesNonExemptEncryption": false
-      }
+      },
+      "associatedDomains": [
+        "applinks:nevermissaday.app"
+      ]
     },
     "android": {
       "adaptiveIcon": {
